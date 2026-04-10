@@ -1,0 +1,3731 @@
+﻿namespace = zzzzTB_battle
+
+######################################
+# Thronebreaker — Battle Events
+# Fired from on_commander_combat_finished (to be wired later with staggered delays)
+# Root = commander character
+# scope:combat_side = their combat side
+# scope:victory = whether they won
+#
+# Danger tier (zzzzTB_battle_danger_ratio):
+#   < 40 = stomp (skip)
+#   40-70 = contested
+#   70-100 = matched
+#   100-150 = outnumbered
+#   150+ = desperate
+######################################
+
+######################################
+# 1000 — Stray Arrow
+# Matched+ (ratio >= 70), losing side
+# Commander hit by a stray arrow during retreat
+# Brave: slightly higher death chance (they don't duck)
+# Craven: event shouldn't fire (they're in the back)
+######################################
+zzzzTB_battle.1000 = {
+	type = character_event
+	title = zzzzTB_battle.1000.t
+	desc = zzzzTB_battle.1000.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = pain
+	}
+
+	cooldown = { years = 1 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+		scope:victory = no
+		NOT = { has_trait = craven }
+		# Matched+ danger tier
+		zzzzTB_battle_danger_ratio >= 70
+	}
+
+	weight_multiplier = {
+		base = 1
+		# Braver characters are more exposed
+		modifier = {
+			add = 0.5
+			has_trait = brave
+		}
+		# Higher danger = more likely
+		modifier = {
+			add = 1
+			zzzzTB_battle_danger_ratio >= 100
+		}
+		modifier = {
+			add = 1
+			zzzzTB_battle_danger_ratio >= 150
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+	}
+
+	# Single option — fate already decided
+	option = {
+		name = zzzzTB_battle.1000.a
+		random_list = {
+			# Death — arrow hits its mark
+			20 = {
+				modifier = {
+					factor = 0.7
+					prowess >= 10
+				}
+				modifier = {
+					factor = 0.5
+					prowess >= 15
+				}
+				modifier = {
+					factor = 1.3
+					has_trait = brave
+				}
+				custom_tooltip = zzzzTB_battle.1000.a.death_tt
+				death = {
+					death_reason = death_battle
+				}
+			}
+			# Severely wounded + lost an eye — shield was too low
+			20 = {
+				custom_tooltip = zzzzTB_battle.1000.a.severe_tt
+				add_trait = wounded_2
+				add_trait = one_eyed
+				stress_impact = {
+					base = medium_stress_impact_gain
+					brave = minor_stress_impact_gain
+				}
+			}
+			# Wounded — didn't quite make it
+			30 = {
+				custom_tooltip = zzzzTB_battle.1000.a.wound_tt
+				add_trait = wounded_1
+				stress_impact = {
+					base = minor_stress_impact_gain
+				}
+			}
+			# Blocked — just in time
+			30 = {
+				modifier = {
+					factor = 1.5
+					prowess >= 10
+				}
+				modifier = {
+					factor = 1.5
+					prowess >= 15
+				}
+				custom_tooltip = zzzzTB_battle.1000.a.block_tt
+			}
+		}
+		ai_chance = { base = 100 }
+	}
+}
+
+######################################
+# 1001 — Reckless Charge
+# Outnumbered+ (ratio >= 100), losing side
+# Wrathful/impatient/brave (NOT cautious) commander charges
+# Prowess check determines survival
+######################################
+zzzzTB_battle.1001 = {
+	type = character_event
+	title = zzzzTB_battle.1001.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = wrathful }
+				desc = zzzzTB_battle.1001.desc.wrathful
+			}
+			triggered_desc = {
+				trigger = { has_trait = impatient }
+				desc = zzzzTB_battle.1001.desc.impatient
+			}
+			desc = zzzzTB_battle.1001.desc
+		}
+	}
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = rage
+	}
+
+	cooldown = { years = 1 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+		scope:victory = no
+		OR = {
+			has_trait = wrathful
+			has_trait = impatient
+			AND = {
+				has_trait = brave
+				NOT = { has_trait = cautious_leader }
+			}
+		}
+		# Outnumbered+ danger tier
+		zzzzTB_battle_danger_ratio >= 100
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = {
+			add = 1
+			has_trait = wrathful
+		}
+		modifier = {
+			add = 0.5
+			has_trait = impatient
+		}
+		modifier = {
+			add = 1
+			zzzzTB_battle_danger_ratio >= 150
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+	}
+
+	# CHARGE!
+	option = {
+		name = zzzzTB_battle.1001.a
+		random_list = {
+			# Death — the enemy shatters you
+			20 = {
+				modifier = {
+					factor = 0.7
+					prowess >= 10
+				}
+				modifier = {
+					factor = 0.5
+					prowess >= 15
+				}
+				modifier = {
+					factor = 0.3
+					prowess >= 20
+				}
+				custom_tooltip = zzzzTB_battle.1001.a.death_tt
+				death = {
+					death_reason = death_battle
+				}
+			}
+			# You decimate the enemy unit
+			30 = {
+				modifier = {
+					factor = 1.3
+					prowess >= 10
+				}
+				modifier = {
+					factor = 1.5
+					prowess >= 15
+				}
+				modifier = {
+					factor = 1.8
+					prowess >= 20
+				}
+				custom_tooltip = zzzzTB_battle.1001.a.decimate_tt
+				add_prestige = major_prestige_gain
+				# Remove craven, gain brave
+				if = {
+					limit = { has_trait = craven }
+					remove_trait = craven
+				}
+				if = {
+					limit = { NOT = { has_trait = brave } }
+					add_trait = brave
+				}
+				stress_impact = {
+					brave = minor_stress_impact_loss
+					wrathful = minor_stress_impact_loss
+					impatient = minor_stress_impact_loss
+				}
+				# Fighter trait upgrade — scaled by tier
+				if = {
+					limit = { has_trait = education_martial_prowess_1 }
+					random = {
+						chance = 25
+						remove_trait = education_martial_prowess_1
+						add_trait = education_martial_prowess_2
+					}
+				}
+				else_if = {
+					limit = { has_trait = education_martial_prowess_2 }
+					random = {
+						chance = 15
+						remove_trait = education_martial_prowess_2
+						add_trait = education_martial_prowess_3
+					}
+				}
+				else_if = {
+					limit = { has_trait = education_martial_prowess_3 }
+					random = {
+						chance = 8
+						remove_trait = education_martial_prowess_3
+						add_trait = education_martial_prowess_4
+					}
+				}
+				else_if = {
+					limit = { has_trait = education_martial_prowess_4 }
+					random = {
+						chance = 3
+						remove_trait = education_martial_prowess_4
+						add_trait = education_martial_prowess_5
+					}
+				}
+			}
+			# You route the enemy — nothing special happens
+			50 = {
+				modifier = {
+					factor = 0.8
+					prowess >= 15
+				}
+				modifier = {
+					factor = 0.6
+					prowess >= 20
+				}
+				custom_tooltip = zzzzTB_battle.1001.a.route_tt
+			}
+		}
+		stress_impact = {
+			craven = major_stress_impact_gain
+			patient = minor_stress_impact_gain
+			calm = minor_stress_impact_gain
+		}
+		ai_chance = {
+			base = 80
+			modifier = {
+				add = 20
+				has_trait = wrathful
+			}
+		}
+	}
+
+	# Followers drag you back
+	option = {
+		name = zzzzTB_battle.1001.b
+		add_prestige = medium_prestige_loss
+		stress_impact = {
+			wrathful = major_stress_impact_gain
+			brave = medium_stress_impact_gain
+			impatient = minor_stress_impact_gain
+		}
+		# Glory hound / belligerent vassals lose respect
+		every_vassal = {
+			limit = {
+				OR = {
+					has_vassal_stance = glory_hound
+					has_vassal_stance = belligerent
+				}
+			}
+			add_opinion = {
+				target = root
+				modifier = disappointed_opinion
+				opinion = -10
+			}
+		}
+		ai_chance = {
+			base = 20
+			modifier = {
+				add = 30
+				NOT = { has_trait = wrathful }
+			}
+		}
+	}
+}
+
+######################################
+# 1002 — Heir Falls in Battle
+# Contested+ (ratio >= 40), either side
+# Primary heir must be in knights list on the same side
+# Death chance scales with danger tier
+######################################
+zzzzTB_battle.1002 = {
+	type = character_event
+	title = zzzzTB_battle.1002.t
+	desc = zzzzTB_battle.1002.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = grief
+	}
+	right_portrait = {
+		character = scope:fallen_heir
+		animation = pain
+	}
+
+	cooldown = { years = 3 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+		exists = primary_heir
+		primary_heir = {
+			is_alive = yes
+			is_adult = yes
+			is_child_of = root
+		}
+		# Heir must be a knight on this side
+		scope:combat_side = {
+			any_side_knight = {
+				this = root.primary_heir
+			}
+		}
+		# Contested+ danger tier
+		zzzzTB_battle_danger_ratio >= 40
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = {
+			add = 1
+			zzzzTB_battle_danger_ratio >= 100
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+		primary_heir = { save_scope_as = fallen_heir }
+	}
+
+	# Heir is wounded
+	option = {
+		name = zzzzTB_battle.1002.a
+		scope:fallen_heir = {
+			random_list = {
+				# Wound severity scales with danger tier
+				60 = {
+					modifier = {
+						add = -20
+						zzzzTB_battle_danger_ratio >= 100
+					}
+					add_trait = wounded_1
+				}
+				30 = {
+					modifier = {
+						add = 10
+						zzzzTB_battle_danger_ratio >= 100
+					}
+					add_trait = wounded_2
+				}
+				10 = {
+					modifier = {
+						add = 20
+						zzzzTB_battle_danger_ratio >= 100
+					}
+					modifier = {
+						add = 20
+						zzzzTB_battle_danger_ratio >= 150
+					}
+					# Death
+					death = {
+						death_reason = death_battle
+					}
+				}
+			}
+		}
+		stress_impact = {
+			base = medium_stress_impact_gain
+			compassionate = minor_stress_impact_gain
+		}
+		ai_chance = { base = 100 }
+	}
+}
+
+######################################
+# 1003 — Sworn Shield's Sacrifice
+# Outnumbered+ (ratio >= 100), losing side
+# A knight sworn to you intercepts a killing blow
+# Offscreen duel — fire and forget
+######################################
+zzzzTB_battle.1003 = {
+	type = character_event
+	title = zzzzTB_battle.1003.t
+	desc = zzzzTB_battle.1003.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = shock
+	}
+	right_portrait = {
+		character = scope:brave_shield
+		animation = war_over_win
+	}
+
+	cooldown = { years = 3 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+		scope:victory = no
+		# Outnumbered+ danger tier
+		zzzzTB_battle_danger_ratio >= 100
+		# Must have a knight with decent prowess on this side
+		scope:combat_side = {
+			any_side_knight = {
+				prowess >= 12
+				is_knight_of = root
+				NOT = { this = root }
+			}
+		}
+		# Need an enemy knight for the duel
+		scope:combat_side.enemy_side = {
+			any_side_knight = {
+				is_alive = yes
+			}
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = {
+			add = 1
+			zzzzTB_battle_danger_ratio >= 150
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+		# Find the best knight sworn to us
+		scope:combat_side = {
+			ordered_side_knight = {
+				limit = {
+					prowess >= 12
+					is_knight_of = root
+					NOT = { this = root }
+				}
+				order_by = prowess
+				save_scope_as = brave_shield
+			}
+		}
+		# Random enemy knight as opponent
+		scope:combat_side.enemy_side = {
+			random_side_knight = {
+				limit = { is_alive = yes }
+				save_scope_as = enemy_fighter
+			}
+		}
+	}
+
+	# Watch in horror as your shield fights for your life
+	option = {
+		name = zzzzTB_battle.1003.a
+
+		# Fire offscreen duel — we don't wait for it
+		hidden_effect = {
+			configure_start_single_combat_effect = {
+				SC_INITIATOR = scope:brave_shield
+				SC_ATTACKER = scope:brave_shield
+				SC_DEFENDER = scope:enemy_fighter
+				FATALITY = fatality_possible
+				FIXED = no
+				LOCALE = battlefield
+				OUTPUT_EVENT = zzzzTB_battle.1010
+				INVALIDATION_EVENT = zzzzTB_battle.1010
+			}
+		}
+
+		# You survive regardless — this is the shield doing their job
+		add_prestige = minor_prestige_gain
+		add_opinion = {
+			target = scope:brave_shield
+			modifier = grateful_opinion
+			opinion = 30
+		}
+		stress_impact = {
+			base = minor_stress_impact_gain
+			compassionate = minor_stress_impact_gain
+		}
+		custom_tooltip = zzzzTB_battle.1003.a.duel_tt
+
+		ai_chance = { base = 100 }
+	}
+}
+
+######################################
+# 1010 — Sworn Shield Duel Aftermath (hidden)
+# OUTPUT_EVENT from the offscreen duel in event 1003
+# Root = scope:brave_shield (the initiator)
+# Check if shield survived — fire follow-up on the commander
+######################################
+zzzzTB_battle.1010 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		is_alive = yes
+	}
+
+	immediate = {
+		# The shield survived the duel
+		if = {
+			limit = { is_alive = yes }
+			add_prestige = medium_prestige_gain
+		}
+	}
+}
+
+######################################
+# 1011 — Comrade Avenged Duel Aftermath (hidden)
+# OUTPUT_EVENT from the duel in event 1007
+# Root = the commander (SC_INITIATOR)
+# Check if we survived — apply rewards
+######################################
+zzzzTB_battle.1011 = {
+	type = character_event
+	hidden = yes
+
+	immediate = {
+		if = {
+			limit = { is_alive = yes }
+			# We survived the duel — comrade avenged
+			add_prestige = minor_prestige_gain
+			if = {
+				limit = {
+					NOT = { has_trait = brave }
+					NOT = { has_trait = craven }
+				}
+				random = {
+					chance = 15
+					add_trait = brave
+				}
+			}
+		}
+	}
+}
+
+######################################
+# 1004 — Captured Enemy Commander
+# Matched+ (ratio >= 70), winning side
+# Enemy commander is alive and you personally capture them
+######################################
+zzzzTB_battle.1004 = {
+	type = character_event
+	title = zzzzTB_battle.1004.t
+	desc = zzzzTB_battle.1004.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+	right_portrait = {
+		character = scope:captured_commander
+		animation = fear
+	}
+
+	cooldown = { years = 2 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+		scope:victory = yes
+		# Matched+ danger tier — not a stomp
+		zzzzTB_battle_danger_ratio >= 70
+		# Enemy commander exists and is alive
+		scope:combat_side.enemy_side = {
+			exists = side_commander
+			side_commander = {
+				is_alive = yes
+				is_landed = yes
+				is_imprisoned = no
+			}
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = {
+			add = 0.5
+			zzzzTB_battle_danger_ratio >= 100
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+		scope:combat_side.enemy_side.side_commander = {
+			save_scope_as = captured_commander
+		}
+	}
+
+	# Imprison them
+	option = {
+		name = zzzzTB_battle.1004.a
+		scope:captured_commander = {
+			imprison = {
+				target = root
+				type = house_arrest
+			}
+		}
+		add_prestige = minor_prestige_gain
+		stress_impact = {
+			compassionate = minor_stress_impact_gain
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = just
+			}
+		}
+	}
+
+	# Execute on the field
+	option = {
+		name = zzzzTB_battle.1004.b
+		scope:captured_commander = {
+			death = {
+				death_reason = death_execution
+				killer = root
+			}
+		}
+		add_dread = medium_dread_gain
+		add_prestige = minor_prestige_gain
+		stress_impact = {
+			just = major_stress_impact_gain
+			compassionate = major_stress_impact_gain
+			callous = minor_stress_impact_loss
+			sadistic = medium_stress_impact_loss
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				add = 40
+				OR = {
+					has_trait = callous
+					has_trait = sadistic
+				}
+			}
+			modifier = {
+				add = 20
+				has_relation_rival = scope:captured_commander
+			}
+		}
+	}
+
+	# Release with honor
+	option = {
+		name = zzzzTB_battle.1004.c
+		add_prestige = medium_prestige_gain
+		scope:captured_commander = {
+			add_opinion = {
+				target = root
+				modifier = grateful_opinion
+				opinion = 40
+			}
+		}
+		# Courtly vassals appreciate chivalry
+		every_vassal = {
+			limit = { has_vassal_stance = courtly }
+			add_opinion = {
+				target = root
+				modifier = pleased_opinion
+				opinion = 10
+			}
+		}
+		stress_impact = {
+			vengeful = minor_stress_impact_gain
+			callous = minor_stress_impact_gain
+			compassionate = minor_stress_impact_loss
+		}
+		ai_chance = {
+			base = 20
+			modifier = {
+				add = 30
+				OR = {
+					has_trait = compassionate
+					has_trait = forgiving
+				}
+			}
+			modifier = {
+				factor = 0
+				has_relation_rival = scope:captured_commander
+			}
+		}
+	}
+}
+
+######################################
+# 1005 — Battlefield Epiphany
+# Desperate (ratio >= 150), winning side
+# Winning against impossible odds shakes your worldview
+######################################
+zzzzTB_battle.1005 = {
+	type = character_event
+	title = zzzzTB_battle.1005.t
+	desc = zzzzTB_battle.1005.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+		scope:victory = yes
+		NOT = { has_trait = cynical }
+		# Desperate tier — won against the odds
+		zzzzTB_battle_danger_ratio >= 150
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = {
+			add = 1
+			zzzzTB_battle_danger_ratio >= 200
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+	}
+
+	# The gods delivered us
+	option = {
+		name = zzzzTB_battle.1005.a
+		add_piety = medium_piety_gain
+		stress_impact = {
+			cynical = major_stress_impact_gain
+			zealous = minor_stress_impact_loss
+		}
+		if = {
+			limit = {
+				NOT = { has_trait = zealous }
+				NOT = { has_trait = cynical }
+			}
+			random = {
+				chance = 25
+				add_trait = zealous
+			}
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				add = 40
+				has_trait = zealous
+			}
+			modifier = {
+				add = 20
+				learning >= 12
+			}
+		}
+	}
+
+	# This was my doing
+	option = {
+		name = zzzzTB_battle.1005.b
+		add_prestige = medium_prestige_gain
+		stress_impact = {
+			humble = minor_stress_impact_gain
+		}
+		if = {
+			limit = {
+				NOT = { has_trait = arrogant }
+				NOT = { has_trait = humble }
+			}
+			random = {
+				chance = 20
+				add_trait = arrogant
+			}
+		}
+		if = {
+			limit = {
+				NOT = { has_trait = ambitious }
+				NOT = { has_trait = content }
+			}
+			random = {
+				chance = 15
+				add_trait = ambitious
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				has_trait = ambitious
+			}
+		}
+	}
+
+	# Only horror remains
+	option = {
+		name = zzzzTB_battle.1005.c
+		stress_impact = {
+			base = medium_stress_impact_gain
+			callous = medium_stress_impact_loss
+			sadistic = medium_stress_impact_loss
+			compassionate = minor_stress_impact_gain
+		}
+		if = {
+			limit = {
+				NOT = { has_trait = compassionate }
+				NOT = { has_trait = callous }
+				NOT = { has_trait = sadistic }
+			}
+			random = {
+				chance = 20
+				add_trait = compassionate
+			}
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				add = 30
+				has_trait = compassionate
+			}
+		}
+	}
+}
+
+######################################
+# 1006 — Blood Rage
+# Matched+ (ratio >= 70), winning side
+# Wrathful/sadistic/callous commander loses control
+# Craven characters never get this
+######################################
+zzzzTB_battle.1006 = {
+	type = character_event
+	title = zzzzTB_battle.1006.t
+	desc = zzzzTB_battle.1006.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = rage
+	}
+
+	cooldown = { years = 2 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+		scope:victory = yes
+		NOT = { has_trait = craven }
+		OR = {
+			has_trait = wrathful
+			has_trait = sadistic
+			has_trait = callous
+		}
+		# Matched+ danger tier
+		zzzzTB_battle_danger_ratio >= 70
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = {
+			add = 0.5
+			has_trait = sadistic
+		}
+		modifier = {
+			add = 0.5
+			has_trait = wrathful
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+	}
+
+	# Embrace the fury
+	option = {
+		name = zzzzTB_battle.1006.a
+		add_prestige = minor_prestige_gain
+		add_dread = medium_dread_gain
+		stress_impact = {
+			calm = medium_stress_impact_gain
+			compassionate = major_stress_impact_gain
+			callous = minor_stress_impact_loss
+			sadistic = minor_stress_impact_loss
+			wrathful = minor_stress_impact_loss
+		}
+		if = {
+			limit = {
+				NOT = { has_trait = callous }
+				NOT = { has_trait = compassionate }
+				NOT = { has_trait = sadistic }
+			}
+			random = {
+				chance = 15
+				add_trait = callous
+			}
+		}
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 30
+				has_trait = sadistic
+			}
+		}
+	}
+
+	# Regain control
+	option = {
+		name = zzzzTB_battle.1006.b
+		stress_impact = {
+			wrathful = medium_stress_impact_gain
+			sadistic = minor_stress_impact_gain
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				has_trait = calm
+			}
+		}
+	}
+}
+
+######################################
+# 1007 — Comrade Falls Beside You
+# Matched+ (ratio >= 70), either side
+# A knight fighting beside you is struck down
+######################################
+zzzzTB_battle.1007 = {
+	type = character_event
+	title = zzzzTB_battle.1007.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_relation_friend = scope:fallen_comrade }
+				desc = zzzzTB_battle.1007.desc.friend
+			}
+			desc = zzzzTB_battle.1007.desc
+		}
+	}
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = grief
+	}
+	right_portrait = {
+		character = scope:fallen_comrade
+		animation = pain
+	}
+
+	cooldown = { years = 2 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+		# Matched+ danger tier
+		zzzzTB_battle_danger_ratio >= 70
+		# Need a knight on this side who isn't us
+		scope:combat_side = {
+			any_side_knight = {
+				is_alive = yes
+				NOT = { this = root }
+			}
+		}
+		# Need an enemy knight/commander to duel
+		scope:combat_side.enemy_side = {
+			any_side_knight = {
+				is_alive = yes
+			}
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = {
+			add = 1
+			zzzzTB_battle_danger_ratio >= 100
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+		scope:combat_side = {
+			random_side_knight = {
+				limit = {
+					is_alive = yes
+					NOT = { this = root }
+				}
+				weight = {
+					base = 1
+					modifier = {
+						add = 5
+						has_relation_friend = root
+					}
+				}
+				save_scope_as = fallen_comrade
+			}
+		}
+		# Find the enemy who struck them down
+		scope:combat_side.enemy_side = {
+			random_side_knight = {
+				limit = { is_alive = yes }
+				save_scope_as = comrade_killer
+			}
+		}
+	}
+
+	# Avenge them — duel to the death
+	option = {
+		name = zzzzTB_battle.1007.a
+		hidden_effect = {
+			configure_start_single_combat_effect = {
+				SC_INITIATOR = root
+				SC_ATTACKER = root
+				SC_DEFENDER = scope:comrade_killer
+				FATALITY = fatality_possible
+				FIXED = no
+				LOCALE = battlefield
+				OUTPUT_EVENT = zzzzTB_battle.1011
+				INVALIDATION_EVENT = zzzzTB_battle.1011
+			}
+		}
+		custom_tooltip = zzzzTB_battle.1007.a.duel_tt
+		stress_impact = {
+			compassionate = minor_stress_impact_gain
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = brave
+			}
+			modifier = {
+				add = 20
+				has_relation_friend = scope:fallen_comrade
+			}
+		}
+	}
+
+	# Press on — no time to stop
+	option = {
+		name = zzzzTB_battle.1007.b
+		scope:fallen_comrade = {
+			death = {
+				death_reason = death_battle
+			}
+		}
+		if = {
+			limit = {
+				NOR = {
+					has_trait = callous
+					has_trait = sadistic
+				}
+				has_relation_best_friend = scope:fallen_comrade
+			}
+			stress_impact = {
+				base = major_stress_impact_gain
+				compassionate = medium_stress_impact_gain
+			}
+		}
+		else_if = {
+			limit = {
+				NOR = {
+					has_trait = callous
+					has_trait = sadistic
+				}
+				OR = {
+					has_relation_friend = scope:fallen_comrade
+					has_relation_lover = scope:fallen_comrade
+				}
+			}
+			stress_impact = {
+				base = medium_stress_impact_gain
+				compassionate = minor_stress_impact_gain
+			}
+		}
+		else_if = {
+			limit = {
+				NOR = {
+					has_trait = callous
+					has_trait = sadistic
+				}
+			}
+			stress_impact = {
+				compassionate = medium_stress_impact_gain
+			}
+		}
+		ai_chance = {
+			base = 30
+		}
+	}
+
+	# Carry them to safety
+	option = {
+		name = zzzzTB_battle.1007.c
+		# Martial check — organizing a fighting retreat while carrying someone
+		random_list = {
+			# Both make it out
+			35 = {
+				modifier = {
+					factor = 1.5
+					martial >= 12
+				}
+				modifier = {
+					factor = 1.5
+					martial >= 16
+				}
+				custom_tooltip = zzzzTB_battle.1007.c.success_tt
+				scope:fallen_comrade = {
+					add_opinion = {
+						target = root
+						modifier = grateful_opinion
+						opinion = 30
+					}
+				}
+				if = {
+					limit = {
+						NOT = { has_trait = compassionate }
+						NOT = { has_trait = callous }
+						NOT = { has_trait = sadistic }
+					}
+					random = {
+						chance = 20
+						add_trait = compassionate
+					}
+				}
+			}
+			# You get wounded but comrade survives
+			40 = {
+				custom_tooltip = zzzzTB_battle.1007.c.wound_tt
+				add_trait = wounded_1
+				scope:fallen_comrade = {
+					add_opinion = {
+						target = root
+						modifier = grateful_opinion
+						opinion = 30
+					}
+				}
+			}
+			# Both die — overwhelmed while exposed
+			25 = {
+				modifier = {
+					factor = 0.5
+					martial >= 12
+				}
+				modifier = {
+					factor = 0.5
+					martial >= 16
+				}
+				custom_tooltip = zzzzTB_battle.1007.c.death_tt
+				scope:fallen_comrade = {
+					death = {
+						death_reason = death_battle
+					}
+				}
+				death = {
+					death_reason = death_battle
+				}
+			}
+		}
+		ai_chance = {
+			base = 20
+			modifier = {
+				add = 30
+				has_trait = compassionate
+			}
+			modifier = {
+				add = 20
+				has_relation_friend = scope:fallen_comrade
+			}
+		}
+	}
+}
+
+######################################
+# 1008 — Enemy Recognizes You
+# Outnumbered+ (ratio >= 100), losing side
+# Enemy soldiers spot you — you're being hunted
+# Requires fame (prestige level >= 3 or has nickname)
+######################################
+zzzzTB_battle.1008 = {
+	type = character_event
+	title = zzzzTB_battle.1008.t
+	desc = zzzzTB_battle.1008.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = fear
+	}
+
+	cooldown = { years = 3 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+		scope:victory = no
+		# Outnumbered+ danger tier
+		zzzzTB_battle_danger_ratio >= 100
+		# Must be famous enough to be recognized
+		OR = {
+			prestige_level >= 3
+			has_any_nickname = yes
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = {
+			add = 1
+			prestige_level >= 4
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+	}
+
+	# Rally your guard and fight through
+	option = {
+		name = zzzzTB_battle.1008.a
+		stress_impact = {
+			craven = medium_stress_impact_gain
+			brave = minor_stress_impact_loss
+		}
+		random_list = {
+			# Break through
+			40 = {
+				modifier = {
+					factor = 1.5
+					martial >= 14
+				}
+				modifier = {
+					factor = 1.3
+					prowess >= 12
+				}
+				custom_tooltip = zzzzTB_battle.1008.a.success_tt
+				add_prestige = minor_prestige_gain
+			}
+			# Wounded but escape
+			35 = {
+				custom_tooltip = zzzzTB_battle.1008.a.wound_tt
+				add_trait = wounded_1
+			}
+			# Captured
+			20 = {
+				modifier = {
+					factor = 0.5
+					martial >= 14
+				}
+				custom_tooltip = zzzzTB_battle.1008.a.capture_tt
+				scope:combat_side.enemy_side = {
+					side_primary_participant = {
+						save_scope_as = captor
+					}
+				}
+				imprison = {
+					target = scope:captor
+					type = house_arrest
+				}
+			}
+			# Killed in the press
+			15 = {
+				modifier = {
+					factor = 0.5
+					martial >= 14
+				}
+				modifier = {
+					factor = 0.5
+					prowess >= 12
+				}
+				custom_tooltip = zzzzTB_battle.1008.a.death_tt
+				death = {
+					death_reason = death_battle
+				}
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 20
+				has_trait = brave
+			}
+		}
+	}
+
+	# Disguise yourself
+	option = {
+		name = zzzzTB_battle.1008.b
+		random_list = {
+			# Slip away unnoticed
+			40 = {
+				modifier = {
+					factor = 1.5
+					intrigue >= 12
+				}
+				modifier = {
+					factor = 1.5
+					intrigue >= 16
+				}
+				custom_tooltip = zzzzTB_battle.1008.b.success_tt
+			}
+			# Seen through — captured
+			40 = {
+				modifier = {
+					factor = 0.5
+					intrigue >= 12
+				}
+				modifier = {
+					factor = 0.5
+					intrigue >= 16
+				}
+				custom_tooltip = zzzzTB_battle.1008.b.capture_tt
+				scope:combat_side.enemy_side = {
+					side_primary_participant = {
+						save_scope_as = captor
+					}
+				}
+				imprison = {
+					target = scope:captor
+					type = house_arrest
+				}
+			}
+			# Seen through — killed
+			20 = {
+				modifier = {
+					factor = 0.5
+					intrigue >= 12
+				}
+				custom_tooltip = zzzzTB_battle.1008.b.death_tt
+				death = {
+					death_reason = death_battle
+				}
+			}
+		}
+		stress_impact = {
+			brave = minor_stress_impact_gain
+			honest = minor_stress_impact_gain
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				add = 30
+				intrigue >= 12
+			}
+		}
+	}
+
+	# Surrender with dignity
+	option = {
+		name = zzzzTB_battle.1008.c
+		scope:combat_side.enemy_side = {
+			side_primary_participant = {
+				save_scope_as = captor
+			}
+		}
+		imprison = {
+			target = scope:captor
+			type = house_arrest
+		}
+		add_prestige = minor_prestige_loss
+		stress_impact = {
+			brave = major_stress_impact_gain
+			wrathful = medium_stress_impact_gain
+			craven = minor_stress_impact_loss
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				add = 20
+				has_trait = craven
+			}
+		}
+	}
+}
+
+######################################
+# 1009 — Mercy on the Field
+# Contested+ (ratio >= 40), winning side
+# Wounded enemy at your feet after the battle
+######################################
+zzzzTB_battle.1009 = {
+	type = character_event
+	title = zzzzTB_battle.1009.t
+	desc = zzzzTB_battle.1009.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+	right_portrait = {
+		character = scope:wounded_enemy
+		animation = pain
+	}
+
+	cooldown = { years = 2 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+		scope:victory = yes
+		# Contested+ danger tier — not a stomp
+		zzzzTB_battle_danger_ratio >= 40
+		# Need an enemy knight alive
+		scope:combat_side.enemy_side = {
+			any_side_knight = {
+				is_alive = yes
+				is_landed = yes
+			}
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+		scope:combat_side.enemy_side = {
+			random_side_knight = {
+				limit = {
+					is_alive = yes
+					is_landed = yes
+				}
+				weight = {
+					base = 1
+					modifier = {
+						add = 5
+						has_relation_rival = root
+					}
+				}
+				save_scope_as = wounded_enemy
+			}
+		}
+	}
+
+	# Spare and ransom
+	option = {
+		name = zzzzTB_battle.1009.a
+		add_gold = medium_gold_value
+		scope:wounded_enemy = {
+			add_opinion = {
+				target = root
+				modifier = grateful_opinion
+				opinion = 15
+			}
+		}
+		stress_impact = {
+			greedy = minor_stress_impact_loss
+			generous = minor_stress_impact_gain
+		}
+		if = {
+			limit = {
+				NOT = { has_trait = compassionate }
+				NOT = { has_trait = callous }
+				NOT = { has_trait = sadistic }
+			}
+			random = {
+				chance = 10
+				add_trait = compassionate
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 20
+				has_trait = greedy
+			}
+		}
+	}
+
+	# Execute on the field
+	option = {
+		name = zzzzTB_battle.1009.b
+		scope:wounded_enemy = {
+			death = {
+				death_reason = death_execution
+				killer = root
+			}
+		}
+		add_dread = minor_dread_gain
+		stress_impact = {
+			just = major_stress_impact_gain
+			compassionate = major_stress_impact_gain
+			callous = minor_stress_impact_loss
+			sadistic = medium_stress_impact_loss
+		}
+		ai_chance = {
+			base = 15
+			modifier = {
+				add = 30
+				OR = {
+					has_trait = callous
+					has_trait = sadistic
+				}
+			}
+			modifier = {
+				add = 30
+				has_relation_rival = scope:wounded_enemy
+			}
+		}
+	}
+
+	# Tend their wounds and release
+	option = {
+		name = zzzzTB_battle.1009.c
+		add_prestige = medium_prestige_gain
+		scope:wounded_enemy = {
+			add_opinion = {
+				target = root
+				modifier = grateful_opinion
+				opinion = 40
+			}
+		}
+		every_vassal = {
+			limit = { has_vassal_stance = courtly }
+			add_opinion = {
+				target = root
+				modifier = pleased_opinion
+				opinion = 10
+			}
+		}
+		stress_impact = {
+			vengeful = minor_stress_impact_gain
+			callous = minor_stress_impact_gain
+			compassionate = minor_stress_impact_loss
+			forgiving = minor_stress_impact_loss
+		}
+		if = {
+			limit = {
+				NOT = { has_trait = compassionate }
+				NOT = { has_trait = callous }
+				NOT = { has_trait = sadistic }
+			}
+			random = {
+				chance = 20
+				add_trait = compassionate
+			}
+		}
+		ai_chance = {
+			base = 35
+			modifier = {
+				add = 30
+				has_trait = compassionate
+			}
+			modifier = {
+				factor = 0
+				has_relation_rival = scope:wounded_enemy
+			}
+		}
+	}
+}
+
+######################################
+# 1012 — The Standard Falls
+# Matched+ (ratio >= 70), losing side
+# Your battle standard goes down — troops waver
+# NOT craven (cravens are already running)
+######################################
+zzzzTB_battle.1012 = {
+	type = character_event
+	title = zzzzTB_battle.1012.t
+	desc = zzzzTB_battle.1012.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = war_over_loss
+	}
+
+	cooldown = { years = 2 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+		scope:victory = no
+		NOT = { has_trait = craven }
+		# Matched+ danger tier
+		zzzzTB_battle_danger_ratio >= 70
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = {
+			add = 1
+			zzzzTB_battle_danger_ratio >= 100
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+	}
+
+	# Charge to recover it
+	option = {
+		name = zzzzTB_battle.1012.a
+		random_list = {
+			# Rally the troops
+			40 = {
+				modifier = {
+					factor = 1.5
+					prowess >= 12
+				}
+				modifier = {
+					factor = 1.3
+					prowess >= 16
+				}
+				custom_tooltip = zzzzTB_battle.1012.a.success_tt
+				add_prestige = medium_prestige_gain
+				if = {
+					limit = {
+						NOT = { has_trait = brave }
+						NOT = { has_trait = craven }
+					}
+					random = {
+						chance = 15
+						add_trait = brave
+					}
+				}
+			}
+			# Wounded recovering it
+			35 = {
+				custom_tooltip = zzzzTB_battle.1012.a.wound_tt
+				add_trait = wounded_1
+				add_prestige = minor_prestige_gain
+			}
+			# Killed in the attempt
+			25 = {
+				modifier = {
+					factor = 0.5
+					prowess >= 12
+				}
+				modifier = {
+					factor = 0.5
+					prowess >= 16
+				}
+				custom_tooltip = zzzzTB_battle.1012.a.death_tt
+				death = {
+					death_reason = death_battle
+				}
+			}
+		}
+		stress_impact = {
+			craven = major_stress_impact_gain
+			brave = minor_stress_impact_loss
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				has_trait = brave
+			}
+			modifier = {
+				add = 20
+				prowess >= 14
+			}
+		}
+	}
+
+	# Sound the retreat
+	option = {
+		name = zzzzTB_battle.1012.b
+		add_prestige = medium_prestige_loss
+		stress_impact = {
+			brave = medium_stress_impact_gain
+			wrathful = minor_stress_impact_gain
+			craven = minor_stress_impact_loss
+		}
+		# Glory hound / belligerent vassals lose respect
+		every_vassal = {
+			limit = {
+				OR = {
+					has_vassal_stance = glory_hound
+					has_vassal_stance = belligerent
+				}
+			}
+			add_opinion = {
+				target = root
+				modifier = disappointed_opinion
+				opinion = -10
+			}
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				add = 20
+				has_trait = content
+			}
+		}
+	}
+
+	# Raise your weapon as the new standard
+	option = {
+		name = zzzzTB_battle.1012.c
+		random_list = {
+			# Troops rally around you
+			40 = {
+				modifier = {
+					factor = 1.5
+					diplomacy >= 12
+				}
+				modifier = {
+					factor = 1.5
+					diplomacy >= 16
+				}
+				custom_tooltip = zzzzTB_battle.1012.c.success_tt
+				add_prestige = major_prestige_gain
+			}
+			# They don't buy it — rout continues
+			40 = {
+				custom_tooltip = zzzzTB_battle.1012.c.fail_tt
+				add_prestige = minor_prestige_loss
+			}
+			# You make yourself a target
+			20 = {
+				modifier = {
+					factor = 0.5
+					diplomacy >= 14
+				}
+				custom_tooltip = zzzzTB_battle.1012.c.death_tt
+				death = {
+					death_reason = death_battle
+				}
+			}
+		}
+		stress_impact = {
+			shy = medium_stress_impact_gain
+			gregarious = minor_stress_impact_loss
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				add = 30
+				diplomacy >= 14
+			}
+			modifier = {
+				add = 20
+				has_trait = gregarious
+			}
+		}
+	}
+}
+
+######################################
+# 1013 — Old Wound Reopens
+# Contested+ (ratio >= 40), either side
+# Must already be wounded/maimed
+######################################
+zzzzTB_battle.1013 = {
+	type = character_event
+	title = zzzzTB_battle.1013.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = one_legged }
+				desc = zzzzTB_battle.1013.desc.leg
+			}
+			triggered_desc = {
+				trigger = { has_trait = one_eyed }
+				desc = zzzzTB_battle.1013.desc.eye
+			}
+			triggered_desc = {
+				trigger = { has_trait = disfigured }
+				desc = zzzzTB_battle.1013.desc.disfigured
+			}
+			triggered_desc = {
+				trigger = {
+					OR = {
+						has_trait = wounded_2
+						has_trait = wounded_3
+					}
+				}
+				desc = zzzzTB_battle.1013.desc.severe
+			}
+			desc = zzzzTB_battle.1013.desc
+		}
+	}
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = pain
+	}
+
+	cooldown = { years = 3 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+		# Contested+ danger tier
+		zzzzTB_battle_danger_ratio >= 40
+		# Must have old scars or a maiming
+		OR = {
+			has_trait = scarred
+			has_trait = one_legged
+			has_trait = one_eyed
+			has_trait = disfigured
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = {
+			add = 0.5
+			has_trait = one_legged
+		}
+		modifier = {
+			add = 0.3
+			has_trait_xp = {
+				trait = scarred
+				track = scarred
+				value >= 50
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+	}
+
+	# Push through the pain
+	option = {
+		name = zzzzTB_battle.1013.a
+		random_list = {
+			# Endure — prestige for grit
+			35 = {
+				modifier = {
+					factor = 1.5
+					prowess >= 12
+				}
+				modifier = {
+					factor = 0.5
+					has_trait = one_legged
+				}
+				custom_tooltip = zzzzTB_battle.1013.a.success_tt
+				add_prestige = minor_prestige_gain
+				if = {
+					limit = {
+						NOT = { has_trait = brave }
+						NOT = { has_trait = craven }
+					}
+					random = {
+						chance = 10
+						add_trait = brave
+					}
+				}
+			}
+			# Old scar reopens into a fresh wound
+			40 = {
+				custom_tooltip = zzzzTB_battle.1013.a.worsen_tt
+				add_trait = wounded_1
+			}
+			# Collapse — death
+			25 = {
+				modifier = {
+					factor = 0.5
+					prowess >= 12
+				}
+				modifier = {
+					factor = 2
+					has_trait = one_legged
+				}
+				custom_tooltip = zzzzTB_battle.1013.a.death_tt
+				death = {
+					death_reason = death_battle
+				}
+			}
+		}
+		stress_impact = {
+			brave = minor_stress_impact_loss
+			craven = medium_stress_impact_gain
+		}
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 20
+				has_trait = brave
+			}
+			modifier = {
+				add = -30
+				has_trait = one_legged
+			}
+		}
+	}
+
+	# Fall back to the command tent
+	option = {
+		name = zzzzTB_battle.1013.b
+		# Swap commander if army and a replacement exist
+		if = {
+			limit = {
+				exists = commanding_army
+			}
+			commanding_army = {
+				save_scope_as = tb_army_to_reassign
+			}
+			# Find the best available knight to take over
+			ordered_knight = {
+				limit = {
+					is_alive = yes
+					is_adult = yes
+					NOT = { this = root }
+					can_be_commander_basic_trigger = { ARMY_OWNER = root }
+				}
+				order_by = martial
+				save_scope_as = replacement_commander
+			}
+			if = {
+				limit = { exists = scope:replacement_commander }
+				scope:tb_army_to_reassign = {
+					assign_commander = scope:replacement_commander
+				}
+				custom_tooltip = zzzzTB_battle.1013.b.swap_tt
+			}
+		}
+		stress_impact = {
+			brave = medium_stress_impact_gain
+			wrathful = minor_stress_impact_gain
+		}
+		# Martial vassals lose respect
+		every_vassal = {
+			limit = {
+				OR = {
+					has_vassal_stance = glory_hound
+					has_vassal_stance = belligerent
+				}
+			}
+			add_opinion = {
+				target = root
+				modifier = disappointed_opinion
+				opinion = -15
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				has_trait = one_legged
+			}
+		}
+	}
+}
+
+######################################
+# 1014 — Fog of War
+# Contested+ (ratio >= 40), either side
+# Confusion on the field — friendly fire incident
+# Lower weight — rare event
+######################################
+zzzzTB_battle.1014 = {
+	type = character_event
+	title = zzzzTB_battle.1014.t
+	desc = zzzzTB_battle.1014.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = shock
+	}
+	right_portrait = {
+		character = scope:friendly_casualty
+		animation = pain
+	}
+
+	cooldown = { years = 3 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+		# Contested+ danger tier
+		zzzzTB_battle_danger_ratio >= 40
+		# Need a knight on this side who isn't us
+		scope:combat_side = {
+			any_side_knight = {
+				is_alive = yes
+				NOT = { this = root }
+			}
+		}
+	}
+
+	weight_multiplier = {
+		base = 0.5 # Rare event
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+		scope:combat_side = {
+			random_side_knight = {
+				limit = {
+					is_alive = yes
+					NOT = { this = root }
+				}
+				save_scope_as = friendly_casualty
+			}
+		}
+	}
+
+	# Blame the fog
+	option = {
+		name = zzzzTB_battle.1014.a
+		add_prestige = minor_prestige_loss
+		scope:friendly_casualty = {
+			add_trait = wounded_1
+			add_opinion = {
+				target = root
+				modifier = angry_opinion
+				opinion = -20
+			}
+		}
+		stress_impact = {
+			honest = minor_stress_impact_gain
+			compassionate = minor_stress_impact_gain
+		}
+		ai_chance = {
+			base = 40
+		}
+	}
+
+	# Own the mistake publicly
+	option = {
+		name = zzzzTB_battle.1014.b
+		scope:friendly_casualty = {
+			add_trait = wounded_1
+			add_opinion = {
+				target = root
+				modifier = angry_opinion
+				opinion = -10
+			}
+		}
+		stress_impact = {
+			base = minor_stress_impact_gain
+			arrogant = medium_stress_impact_gain
+		}
+		if = {
+			limit = {
+				NOT = { has_trait = humble }
+				NOT = { has_trait = arrogant }
+			}
+			random = {
+				chance = 10
+				add_trait = humble
+			}
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				add = 30
+				has_trait = honest
+			}
+			modifier = {
+				add = 20
+				has_trait = humble
+			}
+		}
+	}
+
+	# Blame a subordinate
+	option = {
+		name = zzzzTB_battle.1014.c
+		scope:friendly_casualty = {
+			add_trait = wounded_1
+		}
+		random_list = {
+			# They buy it
+			50 = {
+				modifier = {
+					factor = 1.5
+					intrigue >= 12
+				}
+				modifier = {
+					factor = 1.5
+					intrigue >= 16
+				}
+				custom_tooltip = zzzzTB_battle.1014.c.success_tt
+			}
+			# Seen through — lose face
+			50 = {
+				modifier = {
+					factor = 0.5
+					intrigue >= 12
+				}
+				modifier = {
+					factor = 0.5
+					intrigue >= 16
+				}
+				custom_tooltip = zzzzTB_battle.1014.c.fail_tt
+				add_prestige = medium_prestige_loss
+				scope:friendly_casualty = {
+					add_opinion = {
+						target = root
+						modifier = angry_opinion
+						opinion = -30
+					}
+				}
+				if = {
+					limit = {
+						NOT = { has_trait = deceitful }
+						NOT = { has_trait = honest }
+					}
+					random = {
+						chance = 15
+						add_trait = deceitful
+					}
+				}
+			}
+		}
+		stress_impact = {
+			honest = major_stress_impact_gain
+			just = medium_stress_impact_gain
+			deceitful = minor_stress_impact_loss
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				add = 30
+				has_trait = deceitful
+			}
+			modifier = {
+				factor = 0
+				has_trait = honest
+			}
+		}
+	}
+}
+
+######################################
+# CHAIN 14 — Lost on the Battlefield
+# Matched+ (70), losing side, NOT a wipe
+# 5 stages + 3 hidden duel resolution events
+#
+# 2000 — Stage 1: Separated (rally or ride)
+# 2001 — Stage 2: Three soldiers (single option, starts duel chain)
+# 2002 — Duel 1 aftermath (hidden)
+# 2003 — Duel 2 aftermath (hidden)
+# 2004 — Duel 3 aftermath (hidden)
+# 2005 — Stage 3: Cornered (artifact + surrender + shield)
+# 2006 — Stage 4: Breaking free (fight or ally rescue)
+# 2007 — Stage 5: Resolution (trait shifts, artifact upgrade)
+######################################
+
+######################################
+# 2000 — Stage 1: Separated
+# Root = commander, scope:combat_side available
+# Two combat options — both can skip ahead or fail into Stage 2
+######################################
+zzzzTB_battle.2000 = {
+	type = character_event
+	title = zzzzTB_battle.2000.t
+	desc = zzzzTB_battle.2000.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+		# Save enemy commander for culture/faith reference when generating soldiers
+		scope:combat_side.enemy_side = {
+			if = {
+				limit = { exists = side_commander }
+				side_commander = { save_scope_as = enemy_commander }
+			}
+			else = {
+				side_primary_participant = { save_scope_as = enemy_commander }
+			}
+		}
+		# Check for sworn shield availability
+		scope:combat_side = {
+			if = {
+				limit = {
+					any_side_knight = {
+						prowess >= 10
+						is_knight_of = root
+						NOT = { this = root }
+						is_alive = yes
+					}
+				}
+				ordered_side_knight = {
+					limit = {
+						prowess >= 10
+						is_knight_of = root
+						NOT = { this = root }
+						is_alive = yes
+					}
+					order_by = prowess
+					save_scope_as = tb_chain_shield
+				}
+			}
+		}
+		# Check for brave friend/heir in knights
+		if = {
+			limit = {
+				exists = primary_heir
+				primary_heir = {
+					is_alive = yes
+					is_adult = yes
+					has_trait = brave
+					OR = {
+						has_relation_friend = root
+						has_relation_best_friend = root
+					}
+				}
+				scope:combat_side = {
+					any_side_knight = { this = root.primary_heir }
+				}
+			}
+			primary_heir = { save_scope_as = tb_chain_heir }
+		}
+	}
+
+	# Rally nearby soldiers and push toward your lines
+	option = {
+		name = zzzzTB_battle.2000.a
+
+		random_list = {
+			# Success — rally works, skip to Resolution
+			30 = {
+				modifier = {
+					factor = 1.5
+					martial >= 14
+				}
+				modifier = {
+					factor = 1.5
+					martial >= 18
+				}
+				custom_tooltip = zzzzTB_battle.2000.a.success_tt
+				trigger_event = zzzzTB_battle.2007
+			}
+			# Failure — soldiers scatter, on foot
+			70 = {
+				modifier = {
+					factor = 0.7
+					martial >= 14
+				}
+				custom_tooltip = zzzzTB_battle.2000.a.fail_tt
+				trigger_event = zzzzTB_battle.2001
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				martial >= 14
+			}
+		}
+	}
+
+	# Ride hard for the flank
+	option = {
+		name = zzzzTB_battle.2000.b
+
+		random_list = {
+			# Success — break through, skip to Resolution
+			30 = {
+				modifier = {
+					factor = 1.5
+					prowess >= 12
+				}
+				modifier = {
+					factor = 1.5
+					prowess >= 16
+				}
+				custom_tooltip = zzzzTB_battle.2000.b.success_tt
+				trigger_event = zzzzTB_battle.2007
+			}
+			# Failure — horse killed, on foot
+			70 = {
+				modifier = {
+					factor = 0.7
+					prowess >= 12
+				}
+				custom_tooltip = zzzzTB_battle.2000.b.fail_tt
+				trigger_event = zzzzTB_battle.2001
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				prowess >= 12
+			}
+		}
+	}
+}
+
+######################################
+# 2001 — Stage 2: Three Soldiers
+# You're on foot. Three enemy soldiers close in.
+# Single option — begins duel chain against 3 generated characters
+######################################
+zzzzTB_battle.2001 = {
+	type = character_event
+	title = zzzzTB_battle.2001.t
+	desc = zzzzTB_battle.2001.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = rage
+	}
+
+	trigger = {
+		is_alive = yes
+	}
+
+	immediate = {
+		# Generate three enemy soldiers
+		create_character = {
+			location = scope:combat_side.combat.location
+			culture = scope:enemy_commander.culture
+			faith = scope:enemy_commander.faith
+			gender_female_chance = 0
+			age = { 18 40 }
+			random_traits = yes
+			prowess = { 6 23 }
+			save_scope_as = tb_soldier_1
+		}
+		create_character = {
+			location = scope:combat_side.combat.location
+			culture = scope:enemy_commander.culture
+			faith = scope:enemy_commander.faith
+			gender_female_chance = 0
+			age = { 18 40 }
+			random_traits = yes
+			prowess = { 6 23 }
+			save_scope_as = tb_soldier_2
+		}
+		create_character = {
+			location = scope:combat_side.combat.location
+			culture = scope:enemy_commander.culture
+			faith = scope:enemy_commander.faith
+			gender_female_chance = 0
+			age = { 18 40 }
+			random_traits = yes
+			prowess = { 6 23 }
+			save_scope_as = tb_soldier_3
+		}
+	}
+
+	# Fight them
+	option = {
+		name = zzzzTB_battle.2001.a
+
+		# Start duel 1
+		hidden_effect = {
+			configure_start_single_combat_effect = {
+				SC_INITIATOR = root
+				SC_ATTACKER = root
+				SC_DEFENDER = scope:tb_soldier_1
+				FATALITY = fatality_possible
+				FIXED = no
+				LOCALE = battlefield
+				OUTPUT_EVENT = zzzzTB_battle.2002
+				INVALIDATION_EVENT = zzzzTB_battle.2002
+			}
+		}
+		custom_tooltip = zzzzTB_battle.2001.a.duel_tt
+		ai_chance = { base = 100 }
+	}
+}
+
+######################################
+# 2002 — Duel 1 Aftermath (hidden)
+# Root = commander (SC_INITIATOR)
+# Check survival, clean up dead soldier, start duel 2 or end chain
+######################################
+zzzzTB_battle.2002 = {
+	type = character_event
+	hidden = yes
+
+	immediate = {
+		# If soldier 1 survived the duel (we won but didn't kill), kill them
+		if = {
+			limit = {
+				scope:tb_soldier_1 = { is_alive = yes }
+			}
+			scope:tb_soldier_1 = {
+				death = { death_reason = death_vanished }
+			}
+		}
+		# If we're alive, start duel 2
+		if = {
+			limit = { is_alive = yes is_imprisoned = no }
+			configure_start_single_combat_effect = {
+				SC_INITIATOR = root
+				SC_ATTACKER = root
+				SC_DEFENDER = scope:tb_soldier_2
+				FATALITY = fatality_possible
+				FIXED = no
+				LOCALE = battlefield
+				OUTPUT_EVENT = zzzzTB_battle.2003
+				INVALIDATION_EVENT = zzzzTB_battle.2003
+			}
+		}
+		# If we lost and are imprisoned, clean up remaining soldiers
+		else_if = {
+			limit = { is_imprisoned = yes }
+			if = {
+				limit = { scope:tb_soldier_2 = { is_alive = yes } }
+				scope:tb_soldier_2 = { death = { death_reason = death_vanished } }
+			}
+			if = {
+				limit = { scope:tb_soldier_3 = { is_alive = yes } }
+				scope:tb_soldier_3 = { death = { death_reason = death_vanished } }
+			}
+		}
+		# If we died, clean up remaining soldiers
+		else = {
+			if = {
+				limit = { scope:tb_soldier_2 = { is_alive = yes } }
+				scope:tb_soldier_2 = { death = { death_reason = death_vanished } }
+			}
+			if = {
+				limit = { scope:tb_soldier_3 = { is_alive = yes } }
+				scope:tb_soldier_3 = { death = { death_reason = death_vanished } }
+			}
+		}
+	}
+}
+
+######################################
+# 2003 — Duel 2 Aftermath (hidden)
+# Same pattern — clean up soldier 2, start duel 3 or end
+######################################
+zzzzTB_battle.2003 = {
+	type = character_event
+	hidden = yes
+
+	immediate = {
+		if = {
+			limit = {
+				scope:tb_soldier_2 = { is_alive = yes }
+			}
+			scope:tb_soldier_2 = {
+				death = { death_reason = death_vanished }
+			}
+		}
+		# If we're alive, start duel 3
+		if = {
+			limit = { is_alive = yes is_imprisoned = no }
+			configure_start_single_combat_effect = {
+				SC_INITIATOR = root
+				SC_ATTACKER = root
+				SC_DEFENDER = scope:tb_soldier_3
+				FATALITY = fatality_possible
+				FIXED = no
+				LOCALE = battlefield
+				OUTPUT_EVENT = zzzzTB_battle.2004
+				INVALIDATION_EVENT = zzzzTB_battle.2004
+			}
+		}
+		# If imprisoned or dead, clean up soldier 3
+		else = {
+			if = {
+				limit = { scope:tb_soldier_3 = { is_alive = yes } }
+				scope:tb_soldier_3 = { death = { death_reason = death_vanished } }
+			}
+		}
+	}
+}
+
+######################################
+# 2004 — Duel 3 Aftermath (hidden)
+# Clean up soldier 3, proceed to Stage 3 (Cornered) if alive
+######################################
+zzzzTB_battle.2004 = {
+	type = character_event
+	hidden = yes
+
+	immediate = {
+		if = {
+			limit = {
+				scope:tb_soldier_3 = { is_alive = yes }
+			}
+			scope:tb_soldier_3 = {
+				death = { death_reason = death_vanished }
+			}
+		}
+		# If we survived all three duels, proceed to Stage 3
+		if = {
+			limit = { is_alive = yes is_imprisoned = no }
+			trigger_event = zzzzTB_battle.2005
+		}
+	}
+}
+
+######################################
+# 2005 — Stage 3: Cornered
+# Survived the three soldiers but more are coming
+# Spot a battered weapon on the ground
+######################################
+zzzzTB_battle.2005 = {
+	type = character_event
+	title = zzzzTB_battle.2005.t
+	desc = zzzzTB_battle.2005.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = pain
+	}
+
+	trigger = {
+		is_alive = yes
+	}
+
+	immediate = {}
+
+	# Pick up the artifact and fight
+	option = {
+		name = zzzzTB_battle.2005.a
+
+		# Create battered weapon artifact
+		hidden_effect = {
+			create_artifact = {
+				name = tb_battered_weapon_name
+				description = tb_battered_weapon_desc
+				type = sword
+				visuals = sword
+				wealth = 15
+				quality = 15
+				creator = root
+				save_scope_as = tb_battered_artifact
+			}
+			add_character_flag = tb_has_battlefield_artifact
+		}
+		custom_tooltip = zzzzTB_battle.2005.a.pickup_tt
+		random_list = {
+			# Success — fight through with artifact bonus
+			50 = {
+				modifier = {
+					factor = 1.3
+					prowess >= 12
+				}
+				modifier = {
+					factor = 1.3
+					martial >= 12
+				}
+				custom_tooltip = zzzzTB_battle.2005.a.success_tt
+				trigger_event = zzzzTB_battle.2006
+			}
+			# Failure — wounded but push on
+			50 = {
+				modifier = {
+					factor = 0.7
+					prowess >= 12
+				}
+				custom_tooltip = zzzzTB_battle.2005.a.wound_tt
+				add_trait = wounded_1
+				trigger_event = zzzzTB_battle.2006
+			}
+		}
+		ai_chance = { base = 60 }
+	}
+
+	# Fight without it
+	option = {
+		name = zzzzTB_battle.2005.b
+
+		random_list = {
+			# Success
+			40 = {
+				modifier = {
+					factor = 1.5
+					prowess >= 12
+				}
+				modifier = {
+					factor = 1.3
+					martial >= 12
+				}
+				custom_tooltip = zzzzTB_battle.2005.b.success_tt
+				trigger_event = zzzzTB_battle.2006
+			}
+			# Failure — wounded
+			60 = {
+				modifier = {
+					factor = 0.7
+					prowess >= 12
+				}
+				custom_tooltip = zzzzTB_battle.2005.b.wound_tt
+				add_trait = wounded_1
+				trigger_event = zzzzTB_battle.2006
+			}
+		}
+		ai_chance = { base = 20 }
+	}
+
+	# Surrender
+	option = {
+		name = zzzzTB_battle.2005.c
+
+		custom_tooltip = zzzzTB_battle.2005.c.surrender_tt
+		hidden_effect = {
+			random_list = {
+				# Rescued — shield/heir appears before you can surrender
+				20 = {
+					trigger = {
+						OR = {
+							AND = {
+								exists = scope:tb_chain_shield
+								scope:tb_chain_shield = { is_alive = yes }
+							}
+							AND = {
+								exists = scope:tb_chain_heir
+								scope:tb_chain_heir = { is_alive = yes }
+							}
+						}
+					}
+					add_character_flag = tb_chain_shield_used
+					trigger_event = zzzzTB_battle.2008
+				}
+				# Captured
+				55 = {
+					scope:combat_side.enemy_side = {
+						side_primary_participant = { save_scope_as = captor }
+					}
+					imprison = {
+						target = scope:captor
+						type = house_arrest
+					}
+				}
+				# Killed — they don't recognize you
+				25 = {
+					modifier = {
+						factor = 0.5
+						OR = {
+							AND = {
+								exists = scope:tb_chain_shield
+								scope:tb_chain_shield = { is_alive = yes }
+							}
+							AND = {
+								exists = scope:tb_chain_heir
+								scope:tb_chain_heir = { is_alive = yes }
+							}
+						}
+					}
+					death = {
+						death_reason = death_battle
+					}
+				}
+			}
+		}
+		stress_impact = {
+			brave = major_stress_impact_gain
+			craven = minor_stress_impact_loss
+		}
+		ai_chance = {
+			base = 20
+			modifier = {
+				add = 30
+				has_trait = craven
+			}
+		}
+	}
+}
+
+######################################
+# 2006 — Stage 4: Breaking Free
+# One last obstacle between you and friendly lines
+# Single option — tooltip says prowess check
+# Hidden: chance of shield/heir rescue if available and not used in Stage 3
+######################################
+zzzzTB_battle.2006 = {
+	type = character_event
+	title = zzzzTB_battle.2006.t
+	desc = zzzzTB_battle.2006.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = war_over_win
+	}
+
+	trigger = {
+		is_alive = yes
+	}
+
+	immediate = {}
+
+	# Fight through — tooltip promises prowess check
+	option = {
+		name = zzzzTB_battle.2006.a
+
+		custom_tooltip = zzzzTB_battle.2006.a.prowess_tt
+		hidden_effect = {
+			random_list = {
+				# Rescue — shield/heir appears out of nowhere
+				30 = {
+					# Only possible if shield/heir exists, alive, and wasn't used in Stage 3
+					trigger = {
+						OR = {
+							AND = {
+								exists = scope:tb_chain_shield
+								scope:tb_chain_shield = { is_alive = yes }
+								NOT = { has_character_flag = tb_chain_shield_used }
+							}
+							AND = {
+								exists = scope:tb_chain_heir
+								scope:tb_chain_heir = { is_alive = yes }
+							}
+						}
+					}
+					# Fire rescue event
+					trigger_event = zzzzTB_battle.2008
+				}
+				# Escape on your own
+				40 = {
+					modifier = {
+						factor = 1.5
+						prowess >= 12
+					}
+					modifier = {
+						factor = 1.5
+						prowess >= 16
+					}
+					trigger_event = zzzzTB_battle.2007
+				}
+				# Death
+				30 = {
+					modifier = {
+						factor = 0.5
+						prowess >= 12
+					}
+					modifier = {
+						factor = 0.5
+						prowess >= 16
+					}
+					death = {
+						death_reason = death_battle
+					}
+				}
+			}
+		}
+		stress_impact = {
+			brave = minor_stress_impact_loss
+			craven = medium_stress_impact_gain
+		}
+		ai_chance = { base = 100 }
+	}
+}
+
+######################################
+# 2008 — Rescue Event (surprise)
+# Shield or heir appears and leads you to safety
+# Single option → Resolution
+######################################
+zzzzTB_battle.2008 = {
+	type = character_event
+	title = zzzzTB_battle.2008.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					exists = scope:tb_chain_heir
+					scope:tb_chain_heir = { is_alive = yes }
+				}
+				desc = zzzzTB_battle.2008.desc.heir
+			}
+			triggered_desc = {
+				trigger = {
+					exists = scope:tb_chain_shield
+					scope:tb_chain_shield = { is_alive = yes }
+					NOT = { has_character_flag = tb_chain_shield_used }
+				}
+				desc = zzzzTB_battle.2008.desc.shield
+			}
+			desc = zzzzTB_battle.2008.desc
+		}
+	}
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = shock
+	}
+
+	trigger = {
+		is_alive = yes
+	}
+
+	immediate = {}
+
+	option = {
+		name = zzzzTB_battle.2008.a
+
+		trigger_event = zzzzTB_battle.2007
+		ai_chance = { base = 100 }
+	}
+}
+
+######################################
+# 2007 — Stage 5: Resolution
+# You made it back to friendly lines
+# Trait shifts, artifact upgrade, grief for dead allies
+######################################
+zzzzTB_battle.2007 = {
+	type = character_event
+	title = zzzzTB_battle.2007.t
+	desc = zzzzTB_battle.2007.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = war_over_loss
+	}
+
+	trigger = {
+		is_alive = yes
+	}
+
+	immediate = {}
+
+	option = {
+		name = zzzzTB_battle.2007.a
+		# Prestige for surviving
+		add_prestige = minor_prestige_gain
+
+		# Artifact upgrade — 70% chance to Famed if we have it
+		if = {
+			limit = { has_character_flag = tb_has_battlefield_artifact }
+			random = {
+				chance = 70
+				custom_tooltip = zzzzTB_battle.2007.artifact_upgrade_tt
+				scope:tb_battered_artifact = {
+					change_artifact_quality_effect = { AMOUNT = 55 }
+				}
+			}
+			remove_character_flag = tb_has_battlefield_artifact
+		}
+
+		# Grief if sworn shield died
+		if = {
+			limit = {
+				exists = scope:tb_chain_shield
+				scope:tb_chain_shield = { is_alive = no }
+			}
+			stress_impact = {
+				base = medium_stress_impact_gain
+				compassionate = minor_stress_impact_gain
+			}
+			custom_tooltip = zzzzTB_battle.2007.shield_died_tt
+		}
+
+		# Grief if heir died
+		if = {
+			limit = {
+				exists = scope:tb_chain_heir
+				scope:tb_chain_heir = { is_alive = no }
+			}
+			stress_impact = {
+				base = major_stress_impact_gain
+			}
+			custom_tooltip = zzzzTB_battle.2007.heir_died_tt
+		}
+
+		# Trait shifts — brave for surviving this
+		if = {
+			limit = {
+				NOT = { has_trait = brave }
+				NOT = { has_trait = craven }
+			}
+			random = {
+				chance = 20
+				add_trait = brave
+			}
+		}
+
+		ai_chance = { base = 100 }
+	}
+}
+
+######################################
+# CHAIN 16 — Holdout
+# Outnumbered+ (100), losing side, NOT craven
+# Mini-battle: defend a position against 3 waves
+# Tracks tb_holdout_points (tactical success) and tb_holdout_casualties (losses)
+# Casualties worsen later wave checks, resolution weighted by both variables
+#
+# 2100 — Wave 1: Preparation
+# 2101 — Wave 2: Flanked
+# 2102 — Wave 3: Final Stand
+# 2103 — Resolution: Relief at Last
+######################################
+
+######################################
+# 2100 — Wave 1: Preparation
+# Set up your defense before the enemy hits
+######################################
+zzzzTB_battle.2100 = {
+	type = character_event
+	title = zzzzTB_battle.2100.t
+	desc = zzzzTB_battle.2100.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		OR = {
+			is_ruler = yes
+			is_landless_adventurer = yes
+		}
+		NOT = { has_character_flag = tb_battle_event_cooldown }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_battle_event_cooldown
+			years = 1
+		}
+		set_variable = {
+			name = tb_holdout_points
+			value = 0
+		}
+		set_variable = {
+			name = tb_holdout_casualties
+			value = 0
+		}
+	}
+
+	# Defensive positions — safe, martial check
+	option = {
+		name = zzzzTB_battle.2100.a
+
+		duel = {
+			skill = martial
+			value = average_skill_level
+			50 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 2.5
+					min = -49
+				}
+				desc = zzzzTB_battle.2100.a.success
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = zzzzTB_battle.2100.a.success
+					left_icon = root
+					change_variable = { name = tb_holdout_points add = 1 }
+				}
+			}
+			50 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -2.5
+					min = -49
+				}
+				desc = zzzzTB_battle.2100.a.fail
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = zzzzTB_battle.2100.a.fail
+					left_icon = root
+					change_variable = { name = tb_holdout_casualties add = 1 }
+				}
+			}
+		}
+		trigger_event = zzzzTB_battle.2101
+		ai_chance = {
+			base = 50
+			modifier = { add = 30 martial >= 14 }
+		}
+	}
+
+	# Prepare an ambush — intrigue check, high risk/reward
+	option = {
+		name = zzzzTB_battle.2100.b
+
+		duel = {
+			skill = intrigue
+			value = average_skill_level
+			50 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 2.5
+					min = -49
+				}
+				desc = zzzzTB_battle.2100.b.success
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = zzzzTB_battle.2100.b.success
+					left_icon = root
+					change_variable = { name = tb_holdout_points add = 2 }
+				}
+			}
+			50 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -2.5
+					min = -49
+				}
+				desc = zzzzTB_battle.2100.b.fail
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = zzzzTB_battle.2100.b.fail
+					left_icon = root
+					change_variable = { name = tb_holdout_casualties add = 2 }
+				}
+			}
+		}
+		trigger_event = zzzzTB_battle.2101
+		ai_chance = {
+			base = 30
+			modifier = { add = 40 intrigue >= 14 }
+		}
+	}
+
+	# Meet them head on — prowess duel, always costs some casualties
+	option = {
+		name = zzzzTB_battle.2100.c
+
+		duel = {
+			skill = prowess
+			value = average_skill_level
+			50 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 2.5
+					min = -49
+				}
+				desc = zzzzTB_battle.2100.c.success
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = zzzzTB_battle.2100.c.success
+					left_icon = root
+					change_variable = { name = tb_holdout_points add = 2 }
+					change_variable = { name = tb_holdout_casualties add = 1 }
+				}
+			}
+			50 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -2.5
+					min = -49
+				}
+				desc = zzzzTB_battle.2100.c.fail
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = zzzzTB_battle.2100.c.fail
+					left_icon = root
+					change_variable = { name = tb_holdout_casualties add = 2 }
+				}
+			}
+		}
+		stress_impact = {
+			brave = minor_stress_impact_loss
+			craven = minor_stress_impact_gain
+		}
+		trigger_event = zzzzTB_battle.2101
+		ai_chance = {
+			base = 40
+			modifier = { add = 30 prowess >= 14 }
+		}
+	}
+
+	# Create a killbox — trait-locked, guaranteed success
+	option = {
+		name = zzzzTB_battle.2100.d
+		trigger = {
+			OR = {
+				has_trait = military_engineer
+				has_trait = cautious_leader
+				has_trait = logistician
+			}
+		}
+
+		custom_tooltip = zzzzTB_battle.2100.d.success
+		change_variable = { name = tb_holdout_points add = 3 }
+		trigger_event = zzzzTB_battle.2101
+		ai_chance = { base = 1000 }
+	}
+}
+
+######################################
+# 2101 — Wave 2: Flanked!
+# Enemy found a way around — attack from front and back
+# Casualty points worsen checks
+######################################
+zzzzTB_battle.2101 = {
+	type = character_event
+	title = zzzzTB_battle.2101.t
+	desc = zzzzTB_battle.2101.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+
+	trigger = {
+		is_alive = yes
+	}
+
+	immediate = {}
+
+	# Send a detachment to the flankers — martial check, penalized by casualties
+	option = {
+		name = zzzzTB_battle.2101.a
+
+		duel = {
+			skill = martial
+			value = average_skill_level
+			50 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 2.5
+					min = -49
+				}
+				# Casualties make this harder
+				compare_modifier = {
+					value = var:tb_holdout_casualties
+					multiplier = -10
+					min = -30
+				}
+				desc = zzzzTB_battle.2101.a.success
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = zzzzTB_battle.2101.a.success
+					left_icon = root
+					change_variable = { name = tb_holdout_points add = 1 }
+					change_variable = { name = tb_holdout_casualties add = 1 }
+				}
+			}
+			50 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -2.5
+					min = -49
+				}
+				desc = zzzzTB_battle.2101.a.fail
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = zzzzTB_battle.2101.a.fail
+					left_icon = root
+					change_variable = { name = tb_holdout_points add = -1 }
+					change_variable = { name = tb_holdout_casualties add = 2 }
+				}
+			}
+		}
+		trigger_event = zzzzTB_battle.2102
+		ai_chance = {
+			base = 40
+			modifier = { add = 30 martial >= 14 }
+		}
+	}
+
+	# Retreat to safer positions — safe, low reward
+	option = {
+		name = zzzzTB_battle.2101.b
+
+		custom_tooltip = zzzzTB_battle.2101.b.tt
+		change_variable = { name = tb_holdout_points add = 1 }
+		change_variable = { name = tb_holdout_casualties add = 1 }
+		stress_impact = {
+			brave = minor_stress_impact_gain
+		}
+		trigger_event = zzzzTB_battle.2102
+		ai_chance = {
+			base = 30
+		}
+	}
+
+	# Lead the charge on the flank — prowess, high risk/reward, wound possible
+	option = {
+		name = zzzzTB_battle.2101.c
+
+		duel = {
+			skill = prowess
+			value = average_skill_level
+			50 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 2.5
+					min = -49
+				}
+				compare_modifier = {
+					value = var:tb_holdout_casualties
+					multiplier = -10
+					min = -30
+				}
+				desc = zzzzTB_battle.2101.c.success
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = zzzzTB_battle.2101.c.success
+					left_icon = root
+					change_variable = { name = tb_holdout_points add = 3 }
+				}
+			}
+			50 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -2.5
+					min = -49
+				}
+				desc = zzzzTB_battle.2101.c.fail
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = zzzzTB_battle.2101.c.fail
+					left_icon = root
+					change_variable = { name = tb_holdout_casualties add = 3 }
+					add_trait = wounded_1
+				}
+			}
+		}
+		stress_impact = {
+			craven = medium_stress_impact_gain
+			brave = minor_stress_impact_loss
+		}
+		trigger_event = zzzzTB_battle.2102
+		ai_chance = {
+			base = 30
+			modifier = { add = 40 prowess >= 14 }
+		}
+	}
+}
+
+######################################
+# 2102 — Wave 3: Final Stand
+# Last wave — hold or push
+######################################
+zzzzTB_battle.2102 = {
+	type = character_event
+	title = zzzzTB_battle.2102.t
+	desc = zzzzTB_battle.2102.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = rage
+	}
+
+	trigger = {
+		is_alive = yes
+	}
+
+	immediate = {}
+
+	# Push them back — aggressive, prowess
+	option = {
+		name = zzzzTB_battle.2102.a
+
+		duel = {
+			skill = prowess
+			value = good_skill_level
+			50 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 2.5
+					min = -49
+				}
+				compare_modifier = {
+					value = var:tb_holdout_casualties
+					multiplier = -10
+					min = -30
+				}
+				desc = zzzzTB_battle.2102.a.success
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = zzzzTB_battle.2102.a.success
+					left_icon = root
+					change_variable = { name = tb_holdout_points add = 2 }
+					change_variable = { name = tb_holdout_casualties add = 1 }
+				}
+			}
+			50 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -2.5
+					min = -49
+				}
+				desc = zzzzTB_battle.2102.a.fail
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = zzzzTB_battle.2102.a.fail
+					left_icon = root
+					change_variable = { name = tb_holdout_casualties add = 3 }
+				}
+			}
+		}
+		stress_impact = {
+			brave = minor_stress_impact_loss
+			craven = medium_stress_impact_gain
+		}
+		trigger_event = zzzzTB_battle.2103
+		ai_chance = {
+			base = 50
+			modifier = { add = 30 prowess >= 14 }
+		}
+	}
+
+	# Hold the line — defensive, martial
+	option = {
+		name = zzzzTB_battle.2102.b
+
+		duel = {
+			skill = martial
+			value = good_skill_level
+			50 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 2.5
+					min = -49
+				}
+				compare_modifier = {
+					value = var:tb_holdout_casualties
+					multiplier = -10
+					min = -30
+				}
+				desc = zzzzTB_battle.2102.b.success
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = zzzzTB_battle.2102.b.success
+					left_icon = root
+					change_variable = { name = tb_holdout_points add = 1 }
+				}
+			}
+			50 = {
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = -2.5
+					min = -49
+				}
+				desc = zzzzTB_battle.2102.b.fail
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = zzzzTB_battle.2102.b.fail
+					left_icon = root
+					change_variable = { name = tb_holdout_casualties add = 2 }
+				}
+			}
+		}
+		trigger_event = zzzzTB_battle.2103
+		ai_chance = {
+			base = 50
+			modifier = { add = 30 martial >= 14 }
+		}
+	}
+}
+
+######################################
+# 2103 — Resolution: Relief at Last
+# Outcome weighted by holdout_points vs holdout_casualties
+######################################
+zzzzTB_battle.2103 = {
+	type = character_event
+	title = zzzzTB_battle.2103.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					var:tb_holdout_points >= 5
+					var:tb_holdout_casualties < 4
+				}
+				desc = zzzzTB_battle.2103.desc.legendary
+			}
+			triggered_desc = {
+				trigger = {
+					var:tb_holdout_points >= 3
+					var:tb_holdout_casualties >= 4
+				}
+				desc = zzzzTB_battle.2103.desc.pyrrhic
+			}
+			triggered_desc = {
+				trigger = {
+					var:tb_holdout_points < 3
+					var:tb_holdout_casualties >= 5
+				}
+				desc = zzzzTB_battle.2103.desc.overwhelmed
+			}
+			desc = zzzzTB_battle.2103.desc.held
+		}
+	}
+
+	theme = war
+	left_portrait = {
+		character = root
+		triggered_animation = {
+			trigger = {
+				var:tb_holdout_points >= 5
+				var:tb_holdout_casualties < 4
+			}
+			animation = war_over_win
+		}
+		triggered_animation = {
+			trigger = {
+				var:tb_holdout_casualties >= 5
+			}
+			animation = pain
+		}
+		animation = war_over_loss
+	}
+
+	trigger = {
+		is_alive = yes
+	}
+
+	immediate = {}
+
+	option = {
+		name = zzzzTB_battle.2103.a
+
+		# Legendary — high points, low casualties
+		if = {
+			limit = {
+				var:tb_holdout_points >= 5
+				var:tb_holdout_casualties < 4
+			}
+			add_prestige = major_prestige_gain
+			if = {
+				limit = {
+					NOT = { has_trait = brave }
+					NOT = { has_trait = craven }
+				}
+				add_trait = brave
+			}
+			# Fighter trait upgrade
+			if = {
+				limit = { has_trait = education_martial_prowess_1 }
+				random = {
+					chance = 20
+					remove_trait = education_martial_prowess_1
+					add_trait = education_martial_prowess_2
+				}
+			}
+			else_if = {
+				limit = { has_trait = education_martial_prowess_2 }
+				random = {
+					chance = 12
+					remove_trait = education_martial_prowess_2
+					add_trait = education_martial_prowess_3
+				}
+			}
+			else_if = {
+				limit = { has_trait = education_martial_prowess_3 }
+				random = {
+					chance = 6
+					remove_trait = education_martial_prowess_3
+					add_trait = education_martial_prowess_4
+				}
+			}
+			else_if = {
+				limit = { has_trait = education_martial_prowess_4 }
+				random = {
+					chance = 2
+					remove_trait = education_martial_prowess_4
+					add_trait = education_martial_prowess_5
+				}
+			}
+			# Vassal opinion
+			every_vassal = {
+				limit = {
+					OR = {
+						has_vassal_stance = glory_hound
+						has_vassal_stance = belligerent
+					}
+				}
+				add_opinion = {
+					target = root
+					modifier = pleased_opinion
+					opinion = 15
+				}
+			}
+		}
+
+		# Pyrrhic — high points but heavy losses
+		else_if = {
+			limit = {
+				var:tb_holdout_points >= 3
+				var:tb_holdout_casualties >= 4
+			}
+			add_prestige = medium_prestige_gain
+			if = {
+				limit = { NOT = { has_trait = wounded_1 } }
+				add_trait = wounded_1
+			}
+			stress_impact = {
+				base = minor_stress_impact_gain
+			}
+		}
+
+		# Overwhelmed — low points, high casualties
+		else_if = {
+			limit = {
+				var:tb_holdout_points < 3
+				var:tb_holdout_casualties >= 5
+			}
+			# Weighted by casualty points: more casualties = worse outcome
+			random_list = {
+				# Wounded
+				40 = {
+					modifier = {
+						factor = 0.7
+						var:tb_holdout_casualties >= 7
+					}
+					add_trait = wounded_2
+				}
+				# Captured
+				35 = {
+					modifier = {
+						factor = 1.3
+						var:tb_holdout_casualties >= 6
+					}
+					modifier = {
+						factor = 1.3
+						var:tb_holdout_casualties >= 8
+					}
+					scope:combat_side.enemy_side = {
+						side_primary_participant = { save_scope_as = captor }
+					}
+					imprison = {
+						target = scope:captor
+						type = house_arrest
+					}
+				}
+				# Death
+				25 = {
+					modifier = {
+						factor = 1.5
+						var:tb_holdout_casualties >= 7
+					}
+					modifier = {
+						factor = 2
+						var:tb_holdout_casualties >= 9
+					}
+					death = {
+						death_reason = death_battle
+					}
+				}
+			}
+		}
+
+		# Held — decent but unremarkable
+		else = {
+			add_prestige = minor_prestige_gain
+		}
+
+		# Cleanup
+		remove_variable = tb_holdout_points
+		remove_variable = tb_holdout_casualties
+
+		ai_chance = { base = 100 }
+	}
+}

@@ -1,0 +1,37 @@
+﻿l_english:
+ zzzzTB_review_vassal_stances:0 "Review Vassal Dispositions"
+ zzzzTB_review_vassal_stances_desc:0 "Call upon your spymaster to compile a report on the dispositions and priorities of your vassals. Understanding what drives each faction within your court is the first step to keeping them in line."
+ zzzzTB_review_vassal_stances_tooltip:0 "Review the dispositions of your direct vassals"
+ zzzzTB_review_vassal_stances_confirm:0 "Send for the report"
+
+ zzzzTB_vassal_stance.1000.t:0 "The Disposition of Your Vassals"
+ zzzzTB_vassal_stance.1000.desc:0 "Your spymaster lays the report before you. Through careful observation and discreet inquiries, the dispositions of your vassals have been catalogued. Each group carries its own priorities, its own grievances, and its own measure of what makes a worthy liege."
+
+ zzzzTB_vassal_stance.1000.glory_hound:0 "Glory Hounds"
+ zzzzTB_vassal_stance.1000.courtly:0 "Courtly"
+ zzzzTB_vassal_stance.1000.zealot:0 "Zealots"
+ zzzzTB_vassal_stance.1000.parochial:0 "Parochial"
+ zzzzTB_vassal_stance.1000.belligerent:0 "Belligerents"
+ zzzzTB_vassal_stance.1000.minority:0 "Minorities"
+ zzzzTB_vassal_stance.1000.dismiss:0 "I've seen enough."
+
+ zzzzTB_stance_glory_hound_header_tt:0 "#T Glory Hounds#! — They follow strength and prestige. Judge your martial prowess, your marshal's competence, and your reputation on the battlefield."
+ zzzzTB_stance_courtly_header_tt:0 "#T Courtly#! — They value diplomacy, tradition, and a vibrant court. Judge your chancellor, alliances, succession, and whether you host feasts and tournaments."
+ zzzzTB_stance_zealot_header_tt:0 "#T Zealots#! — They demand piety and virtue. Judge your devotion, your court chaplain, and whether you embody the virtues of the faith."
+ zzzzTB_stance_parochial_header_tt:0 "#T Parochial#! — They want stability, economy, and peace. Judge your steward, treasury, and whether you drag them into reckless wars."
+ zzzzTB_stance_belligerent_header_tt:0 "#T Belligerents#! — They respect raw power and authority. Judge your martial skill, prowess, crown authority, and battlefield performance."
+ zzzzTB_stance_minority_header_tt:0 "#T Minorities#! — Marginalized by faith or culture. Judge your tolerance, whether you know their language, and how the realm treats outsiders."
+
+ zzzzTB_vassal_stance_entry_tt:0 "  • [CHARACTER.GetName]"
+
+ zzzzTB_pruning_enable_mercy:0 "Reconsider Distant Kin"
+ zzzzTB_pruning_enable_mercy_tooltip:0 "Show mercy to your distant kin."
+ zzzzTB_pruning_enable_mercy_desc:0 "Mercy can yet smile on your distant relatives. Perhaps under some circumstances it might be wise to let the sprouts of your kin grow."
+ zzzzTB_pruning_enable_mercy_confirm:0 "Wonder if they will attend my feast."
+ zzzzTB_pruning_enable_mercy_effect_tt:0 "Distant kin will be far less likely to meet unfortunate ends."
+
+ zzzzTB_pruning_disable_mercy:0 "Reconsider Distant Kin"
+ zzzzTB_pruning_disable_mercy_tooltip:0 "Let fate take its course with your distant kin."
+ zzzzTB_pruning_disable_mercy_desc:0 "Time has come for your distant kin to remember about death. They have sprawled across the globe like locusts. It might be time to perform some gardening in your family tree."
+ zzzzTB_pruning_disable_mercy_confirm:0 "I can't even count them anymore!"
+ zzzzTB_pruning_disable_mercy_effect_tt:0 "Distant kin will once again face the harsh realities of life."

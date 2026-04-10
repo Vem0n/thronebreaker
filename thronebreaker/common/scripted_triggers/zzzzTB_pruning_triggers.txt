@@ -1,0 +1,395 @@
+﻿######################################
+# Narrative Pruning — Targeting Triggers
+#
+# Called on a dynasty member (root = character being evaluated)
+# Returns which pruning tier they fall into
+#
+# Design: early-out chain — cheapest checks first
+# Reference: BPC mod trigger ordering, AGOT family_triggers.txt
+# chain walking, More Family Relations mod parent nesting
+######################################
+
+# PHASE 1: Should we skip this character entirely this cycle?
+# These aren't protected — just deferred to next year
+tb_pruning_skip_this_cycle_trigger = {
+	OR = {
+		exists = involved_activity
+		exists = current_travel_plan
+		is_imprisoned = yes
+		# Involved in a scheme as agent or target
+		any_scheme = { any_scheme_agent_character = { this = root } }
+		any_targeting_scheme = { always = yes }
+	}
+}
+
+# PHASE 2: Is this character immune? (never pruned, 0%)
+# Only dynasty extinction prevention — everyone else is at least 3%
+tb_pruning_is_immune_trigger = {
+	dynasty = {
+		any_dynasty_member = {
+			is_alive = yes
+			is_visibly_fertile = yes
+			count < 10
+		}
+	}
+}
+
+# PHASE 3: Is this character in the protected tier? (3%)
+# Rulers, adventurers, noble families, councillors, knights, heirs, spouses, close family of rulers
+tb_pruning_is_protected_trigger = {
+	# Rulers, adventurers, noble families — life happens to everyone
+	trigger_if = {
+		limit = {
+			OR = {
+				is_ruler = yes
+				is_landless_adventurer = yes
+				primary_title ?= { is_noble_family_title = yes }
+			}
+		}
+		always = yes
+	}
+	# Cheap checks — BPC ordering principle
+	trigger_else_if = {
+		limit = { is_councillor = yes }
+		always = yes
+	}
+	trigger_else_if = {
+		limit = { is_knight = yes }
+		always = yes
+	}
+	trigger_else_if = {
+		limit = { is_pregnant = yes }
+		always = yes
+	}
+	trigger_else_if = {
+		limit = { is_betrothed = yes }
+		always = yes
+	}
+	trigger_else_if = {
+		limit = {
+			# Spouse or concubine of any ruler
+			OR = {
+				any_consort = { OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				} }
+				any_spouse = { OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				} }
+			}
+		}
+		always = yes
+	}
+	trigger_else_if = {
+		limit = {
+			# Top 5 in succession for any title
+			any_heir_title = {
+				place_in_line_of_succession = {
+					target = root
+					value <= 5
+				}
+			}
+		}
+		always = yes
+	}
+	trigger_else_if = {
+		limit = {
+			# Sibling of a living ruler in dynasty
+			any_sibling = {
+				is_alive = yes
+				OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				}
+				dynasty = root.dynasty
+			}
+		}
+		always = yes
+	}
+	trigger_else_if = {
+		limit = {
+			# Child of a living ruler (distance 1 down)
+			any_parent = {
+				is_alive = yes
+				OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				}
+				dynasty = root.dynasty
+			}
+		}
+		always = yes
+	}
+	trigger_else_if = {
+		limit = {
+			# Grandchild of a living ruler (distance 2 down)
+			# Walk: parent → parent → is_ruler?
+			any_parent = {
+				even_if_dead = yes
+				any_parent = {
+					is_alive = yes
+					OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				}
+					dynasty = root.dynasty
+				}
+			}
+		}
+		always = yes
+	}
+	# Spouse/concubine of someone who would be protected
+	# Walk: is my spouse a child/grandchild of a ruler, a councillor, knight, heir, etc.
+	trigger_else_if = {
+		limit = {
+			any_spouse = {
+				OR = {
+					is_councillor = yes
+					is_knight = yes
+					any_parent = {
+						is_alive = yes
+						OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				}
+						dynasty = prev.dynasty
+					}
+					any_parent = {
+						even_if_dead = yes
+						any_parent = {
+							is_alive = yes
+							OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				}
+							dynasty = root.dynasty
+						}
+					}
+					any_sibling = {
+						is_alive = yes
+						OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				}
+						dynasty = prev.dynasty
+					}
+					any_heir_title = {
+						place_in_line_of_succession = {
+							target = prev
+							value <= 5
+						}
+					}
+				}
+			}
+		}
+		always = yes
+	}
+	trigger_else = {
+		always = no
+	}
+}
+
+# PHASE 4: Is this character in the extended tier? (15%)
+# Great-grandchildren+, cousins, uncles, niblings of rulers
+tb_pruning_is_extended_trigger = {
+	# Has court position (employed, someone values them)
+	trigger_if = {
+		limit = { has_any_court_position = yes }
+		always = yes
+	}
+	# Great-grandchild of a living ruler (distance 3 down)
+	# Walk: parent → parent → parent → is_ruler?
+	trigger_else_if = {
+		limit = {
+			any_parent = {
+				even_if_dead = yes
+				any_parent = {
+					even_if_dead = yes
+					any_parent = {
+						is_alive = yes
+						OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				}
+						dynasty = root.dynasty
+					}
+				}
+			}
+		}
+		always = yes
+	}
+	# Great-great-grandchild of a living ruler (distance 4 down)
+	# Walk: parent → parent → parent → parent → is_ruler?
+	trigger_else_if = {
+		limit = {
+			any_parent = {
+				even_if_dead = yes
+				any_parent = {
+					even_if_dead = yes
+					any_parent = {
+						even_if_dead = yes
+						any_parent = {
+							is_alive = yes
+							OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				}
+							dynasty = root.dynasty
+						}
+					}
+				}
+			}
+		}
+		always = yes
+	}
+	# Nephew/niece of a living ruler
+	# Engine trigger: is_nibling_of checks if root is nibling of target
+	trigger_else_if = {
+		limit = {
+			any_parent = {
+				even_if_dead = yes
+				any_sibling = {
+					is_alive = yes
+					OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				}
+					dynasty = root.dynasty
+				}
+			}
+		}
+		always = yes
+	}
+	# Uncle/aunt of a living ruler
+	# Sibling of root's parent is a ruler
+	trigger_else_if = {
+		limit = {
+			any_sibling = {
+				even_if_dead = yes
+				any_child = {
+					is_alive = yes
+					OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				}
+					dynasty = root.dynasty
+				}
+			}
+		}
+		always = yes
+	}
+	# Grand-nephew/niece of a living ruler
+	# Walk: parent → parent's sibling is ruler
+	trigger_else_if = {
+		limit = {
+			any_parent = {
+				even_if_dead = yes
+				any_parent = {
+					even_if_dead = yes
+					any_sibling = {
+						is_alive = yes
+						OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				}
+						dynasty = root.dynasty
+					}
+				}
+			}
+		}
+		always = yes
+	}
+	# Grand-uncle/aunt of a living ruler
+	# Sibling of grandparent is a ruler
+	trigger_else_if = {
+		limit = {
+			any_sibling = {
+				even_if_dead = yes
+				any_child = {
+					even_if_dead = yes
+					any_child = {
+						is_alive = yes
+						OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				}
+						dynasty = root.dynasty
+					}
+				}
+			}
+		}
+		always = yes
+	}
+	# First cousin of a living ruler
+	# AGOT pattern: parent's sibling's child
+	trigger_else_if = {
+		limit = {
+			any_parent = {
+				even_if_dead = yes
+				any_sibling = {
+					even_if_dead = yes
+					any_child = {
+						is_alive = yes
+						OR = {
+					is_ruler = yes
+					is_landless_adventurer = yes
+					primary_title ?= { is_noble_family_title = yes }
+				}
+						dynasty = root.dynasty
+					}
+				}
+			}
+		}
+		always = yes
+	}
+	trigger_else = {
+		always = no
+	}
+}
+
+# Master trigger: is this character a valid pruning target at all?
+# Must pass before any tier check
+tb_pruning_is_valid_target_trigger = {
+	is_alive = yes
+	exists = dynasty
+	NOT = { has_character_flag = tb_pruning_cooldown }
+	# Only prune if host's court is above the engine cap for their tier
+	# MAX_COURTIERS_AND_GUESTS_PER_TIER: { 0 0 6 8 12 20 36 }
+	trigger_if = {
+		limit = { exists = host }
+		trigger_if = {
+			limit = { host = { highest_held_title_tier >= tier_empire } }
+			host = { any_courtier = { count > 20 } }
+		}
+		trigger_else_if = {
+			limit = { host = { highest_held_title_tier >= tier_kingdom } }
+			host = { any_courtier = { count > 12 } }
+		}
+		trigger_else_if = {
+			limit = { host = { highest_held_title_tier >= tier_duchy } }
+			host = { any_courtier = { count > 8 } }
+		}
+		trigger_else_if = {
+			limit = { host = { highest_held_title_tier >= tier_county } }
+			host = { any_courtier = { count > 6 } }
+		}
+		trigger_else = {
+			always = no
+		}
+	}
+}

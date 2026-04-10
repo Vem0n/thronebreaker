@@ -1,0 +1,224 @@
+﻿namespace = agot_hf_new_house_name_generation_events
+
+######################################
+# Thronebreaker HF Fix — Old Blood, New Soil
+# Fixes:
+# 1. Flag set in immediate block to prevent queued duplicates from firing
+# 2. Option C (decline) now sets the flag — was missing, causing infinite re-fire
+# 3. Flag no longer expires (was years = 10, causing repeat after decade)
+######################################
+
+agot_hf_new_house_name_generation_events.0003 = {
+	type = character_event
+	title = agot_hf_new_house_name_generation_events.0003.t
+	desc = agot_hf_new_house_name_generation_events.0003.desc
+
+	theme = court
+
+	override_background = {
+		reference = courtyard
+	}
+
+	right_portrait = {
+		character = scope:new_ruler
+		animation = war_defender
+	}
+
+	trigger = {
+		NOT = { has_character_flag = agot_hf_new_house_name_generation_events_0003_sent }
+		NOT = { has_game_rule = agot_hf_cadet_conversion_disabled }
+		exists = scope:new_ruler
+		scope:new_ruler = {
+			exists = capital_county
+			# Only fire if character's culture or faith differs from their capital
+			OR = {
+				NOT = { culture = capital_county.culture }
+				NOT = { faith = capital_county.faith }
+			}
+		}
+	}
+
+	immediate = {
+		# Set flag immediately to prevent queued duplicates from firing
+		add_character_flag = agot_hf_new_house_name_generation_events_0003_sent
+		if = {
+			limit = { NOT = { scope:new_ruler.culture = scope:new_ruler.capital_county.culture } }
+			scope:new_ruler = {
+				add_character_flag = {
+					flag = different_culture
+					days = 40
+				}
+			}
+		}
+	}
+
+	# Option A: Adopt local culture + faith, possibly create cadet branch
+	option = {
+		name = agot_hf_new_house_name_generation_events.0003.a
+		trigger = { NOT = { has_character_flag = valyrian_cadet } }
+
+		scope:new_ruler = {
+			set_culture = scope:new_ruler.capital_county.culture
+			set_character_faith = scope:new_ruler.capital_county.faith
+
+			if = {
+				limit = { any_child = { count > 0 } }
+				every_child = {
+					set_culture = scope:new_ruler.capital_county.culture
+					set_character_faith = scope:new_ruler.capital_county.faith
+				}
+			}
+			if = {
+				limit = { house = { any_house_member = { is_grandchild_of = scope:new_ruler } } }
+				house = {
+					every_house_member = {
+						limit = {
+							is_grandchild_of = scope:new_ruler
+						}
+						set_culture = scope:new_ruler.capital_county.culture
+						set_character_faith = scope:new_ruler.capital_county.faith
+					}
+				}
+			}
+
+			if = {
+				limit = {
+					NOT = { scope:new_ruler = scope:new_ruler.dynasty.dynast }
+					NOT = { scope:new_ruler = scope:new_ruler.house.house_head }
+					scope:new_ruler = { has_character_flag = different_culture }
+					trigger_if = {
+						limit = { exists = scope:new_ruler.dynasty.dynast.primary_heir }
+						NOT = { scope:new_ruler = scope:new_ruler.dynasty.dynast.primary_heir }
+					}
+					trigger_if = {
+						limit = { exists = scope:new_ruler.house.house_head.primary_heir }
+						NOT = { scope:new_ruler = scope:new_ruler.house.house_head.primary_heir }
+					}
+				}
+				custom_tooltip = agot_hf_new_house_name_generation_events.0003.a.tt
+				agot_hf_cadet_generation = yes
+			}
+		}
+
+		ai_chance = {
+			base = 50
+			ai_value_modifier = {
+				ai_rationality = 1
+				ai_sociability = 0.5
+			}
+			# Less likely if Valyrian — proud of heritage
+			modifier = {
+				factor = 0.2
+				scope:new_ruler = {
+					OR = {
+						has_culture = culture:high_valyrian
+						has_culture = culture:westerosi_valyrian
+					}
+				}
+			}
+			# Less likely if liege shares culture — no pressure to assimilate
+			modifier = {
+				factor = 0.3
+				exists = scope:new_ruler.liege
+				scope:new_ruler.liege = {
+					has_culture = scope:new_ruler.culture
+				}
+			}
+			# Less likely if they like their liege — loyalty to shared identity
+			modifier = {
+				factor = 0.5
+				exists = scope:new_ruler.liege
+				scope:new_ruler = {
+					opinion = {
+						target = scope:new_ruler.liege
+						value >= 30
+					}
+				}
+			}
+			# More likely if local culture is dominant in realm
+			modifier = {
+				factor = 2
+				scope:new_ruler.capital_county.culture = {
+					any_culture_county = {
+						count >= 5
+					}
+				}
+			}
+		}
+	}
+
+	# Option B: Valyrian cadet branch (keep culture, form new house)
+	option = {
+		name = agot_hf_new_house_name_generation_events.0003.b
+		trigger = { has_character_flag = valyrian_cadet }
+
+		scope:new_ruler = {
+			if = {
+				limit = {
+					NOT = { scope:new_ruler = scope:new_ruler.dynasty.dynast }
+					NOT = { scope:new_ruler = scope:new_ruler.house.house_head }
+					trigger_if = {
+						limit = { exists = scope:new_ruler.dynasty.dynast.primary_heir }
+						NOT = { scope:new_ruler = scope:new_ruler.dynasty.dynast.primary_heir }
+					}
+					trigger_if = {
+						limit = { exists = scope:new_ruler.house.house_head.primary_heir }
+						NOT = { scope:new_ruler = scope:new_ruler.house.house_head.primary_heir }
+					}
+				}
+				custom_tooltip = agot_hf_new_house_name_generation_events.0003.a.tt
+				agot_hf_cadet_generation = yes
+			}
+		}
+
+		ai_chance = {
+			base = 80
+			ai_value_modifier = {
+				ai_boldness = 0.5
+				ai_honor = 0.5
+			}
+		}
+	}
+
+	# Option C: Decline — keep everything as-is
+	option = {
+		name = agot_hf_new_house_name_generation_events.0003.c
+
+		ai_chance = {
+			base = 30
+			ai_value_modifier = {
+				ai_zeal = 1
+				ai_honor = 0.5
+			}
+			# Valyrians strongly prefer keeping identity
+			modifier = {
+				factor = 5
+				scope:new_ruler = {
+					OR = {
+						has_culture = culture:high_valyrian
+						has_culture = culture:westerosi_valyrian
+					}
+				}
+			}
+			# More likely to decline if liege shares culture
+			modifier = {
+				factor = 3
+				exists = scope:new_ruler.liege
+				scope:new_ruler.liege = {
+					has_culture = scope:new_ruler.culture
+				}
+			}
+			# More likely to decline if high opinion of liege
+			modifier = {
+				factor = 2
+				exists = scope:new_ruler.liege
+				scope:new_ruler = {
+					opinion = {
+						target = scope:new_ruler.liege
+						value >= 30
+					}
+				}
+			}
+		}
+	}
+}

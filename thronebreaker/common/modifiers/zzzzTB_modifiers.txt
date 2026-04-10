@@ -1,0 +1,8 @@
+﻿# Thronebreaker — Character Modifiers
+
+# Granted when a cynical character finds faith during severe illness
+# Negates 50% of disease health penalty — faith literally keeping you alive
+tb_strength_from_higher_power = {
+	icon = health_positive
+	negate_health_penalty_add = 0.5
+}

@@ -1,0 +1,431 @@
+﻿namespace = zzzzTB_pruning
+
+######################################
+# Narrative Pruning Events
+# Root = the character being pruned
+# Visible events with single option
+######################################
+
+######################################
+# INSTANT DEATH EVENTS
+######################################
+
+# 1001 — Found Dead in Bed
+zzzzTB_pruning.1001 = {
+	type = character_event
+	title = zzzzTB_pruning.1001.t
+	desc = zzzzTB_pruning.1001.desc
+	theme = death
+
+	left_portrait = {
+		character = root
+		animation = grief
+	}
+
+	trigger = { is_alive = yes }
+
+	option = {
+		name = zzzzTB_pruning.1001.a
+		death = { death_reason = death_natural_causes }
+	}
+}
+
+# 1002 — Bandit Attack
+zzzzTB_pruning.1002 = {
+	type = character_event
+	title = zzzzTB_pruning.1002.t
+	desc = zzzzTB_pruning.1002.desc
+	theme = death
+
+	left_portrait = {
+		character = root
+		animation = pain
+	}
+
+	trigger = { is_alive = yes }
+
+	option = {
+		name = zzzzTB_pruning.1002.a
+		death = { death_reason = death_bandit_attack }
+	}
+}
+
+# 1003 — Vanished Without Trace
+zzzzTB_pruning.1003 = {
+	type = character_event
+	title = zzzzTB_pruning.1003.t
+	desc = zzzzTB_pruning.1003.desc
+	theme = death
+
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+
+	trigger = { is_alive = yes }
+
+	option = {
+		name = zzzzTB_pruning.1003.a
+		death = { death_reason = death_vanished_horse }
+	}
+}
+
+# 1004 — Fell from the Walls
+zzzzTB_pruning.1004 = {
+	type = character_event
+	title = zzzzTB_pruning.1004.t
+	desc = zzzzTB_pruning.1004.desc
+	theme = death
+
+	left_portrait = {
+		character = root
+		animation = pain
+	}
+
+	trigger = { is_alive = yes }
+
+	option = {
+		name = zzzzTB_pruning.1004.a
+		death = { death_reason = death_crushed_by_boulder }
+	}
+}
+
+# 1005 — Plague Takes Them
+zzzzTB_pruning.1005 = {
+	type = character_event
+	title = zzzzTB_pruning.1005.t
+	desc = zzzzTB_pruning.1005.desc
+	theme = death
+
+	left_portrait = {
+		character = root
+		animation = sick
+	}
+
+	trigger = { is_alive = yes }
+
+	option = {
+		name = zzzzTB_pruning.1005.a
+		death = { death_reason = death_bloody_flux }
+	}
+}
+
+# 1006 — Tavern Brawl
+zzzzTB_pruning.1006 = {
+	type = character_event
+	title = zzzzTB_pruning.1006.t
+	desc = zzzzTB_pruning.1006.desc
+	theme = death
+
+	left_portrait = {
+		character = root
+		animation = rage
+	}
+
+	trigger = { is_alive = yes }
+
+	option = {
+		name = zzzzTB_pruning.1006.a
+		death = { death_reason = death_hacked_to_pieces }
+	}
+}
+
+# 1007 — Hunting Accident
+zzzzTB_pruning.1007 = {
+	type = character_event
+	title = zzzzTB_pruning.1007.t
+	desc = zzzzTB_pruning.1007.desc
+	theme = death
+
+	left_portrait = {
+		character = root
+		animation = pain
+	}
+
+	trigger = { is_alive = yes }
+
+	option = {
+		name = zzzzTB_pruning.1007.a
+		death = { death_reason = death_wild_animal }
+	}
+}
+
+# 1008 — Torn Apart by Wild Animals
+zzzzTB_pruning.1008 = {
+	type = character_event
+	title = zzzzTB_pruning.1008.t
+	desc = zzzzTB_pruning.1008.desc
+	theme = death
+
+	left_portrait = {
+		character = root
+		animation = fear
+	}
+
+	trigger = { is_alive = yes }
+
+	option = {
+		name = zzzzTB_pruning.1008.a
+		death = { death_reason = death_wild_animal }
+	}
+}
+
+######################################
+# SLOW DEATH SENTENCE EVENTS
+######################################
+
+# 1009 — Wasting Sickness
+zzzzTB_pruning.1009 = {
+	type = character_event
+	title = zzzzTB_pruning.1009.t
+	desc = zzzzTB_pruning.1009.desc
+	theme = healthcare
+
+	left_portrait = {
+		character = root
+		animation = sick
+	}
+
+	trigger = { is_alive = yes }
+
+	option = {
+		name = zzzzTB_pruning.1009.a
+		if = {
+			limit = { NOT = { has_trait = consumption } }
+			add_trait = consumption
+		}
+		add_character_modifier = {
+			modifier = infected_wound_modifier
+			years = 5
+		}
+	}
+}
+
+# 1010 — Festering Wound
+zzzzTB_pruning.1010 = {
+	type = character_event
+	title = zzzzTB_pruning.1010.t
+	desc = zzzzTB_pruning.1010.desc
+	theme = healthcare
+
+	left_portrait = {
+		character = root
+		animation = pain
+	}
+
+	trigger = { is_alive = yes }
+
+	option = {
+		name = zzzzTB_pruning.1010.a
+		if = {
+			limit = { NOT = { has_trait = wounded_3 } }
+			add_trait_force_tooltip = wounded_3
+		}
+		add_character_modifier = {
+			modifier = infected_wound_modifier
+			years = 5
+		}
+		random_list = {
+			50 = {
+				trigger = { NOT = { has_trait = one_legged } }
+				add_trait = one_legged
+			}
+			50 = {
+				trigger = { NOT = { has_trait = one_eyed } }
+				add_trait = one_eyed
+			}
+		}
+	}
+}
+
+# 1011 — Brutally Mauled
+zzzzTB_pruning.1011 = {
+	type = character_event
+	title = zzzzTB_pruning.1011.t
+	desc = zzzzTB_pruning.1011.desc
+	theme = healthcare
+
+	left_portrait = {
+		character = root
+		animation = pain
+	}
+
+	trigger = { is_alive = yes }
+
+	option = {
+		name = zzzzTB_pruning.1011.a
+		if = {
+			limit = { NOT = { has_trait = wounded_3 } }
+			add_trait_force_tooltip = wounded_3
+		}
+		if = {
+			limit = { NOT = { has_trait = disfigured } }
+			add_trait = disfigured
+		}
+		if = {
+			limit = { NOT = { has_trait = one_eyed } }
+			add_trait = one_eyed
+		}
+		add_character_modifier = {
+			modifier = infected_wound_modifier
+			years = 5
+		}
+	}
+}
+
+# 1012 — The Shivers
+zzzzTB_pruning.1012 = {
+	type = character_event
+	title = zzzzTB_pruning.1012.t
+	desc = zzzzTB_pruning.1012.desc
+	theme = healthcare
+
+	left_portrait = {
+		character = root
+		animation = sick
+	}
+
+	trigger = { is_alive = yes }
+
+	option = {
+		name = zzzzTB_pruning.1012.a
+		if = {
+			limit = { NOT = { has_trait = typhus } }
+			add_trait = typhus
+		}
+		else = {
+			add_trait_force_tooltip = pneumonic
+		}
+		add_character_modifier = {
+			modifier = infected_wound_modifier
+			years = 5
+		}
+	}
+}
+
+# 1013 — The Bloody Flux
+zzzzTB_pruning.1013 = {
+	type = character_event
+	title = zzzzTB_pruning.1013.t
+	desc = zzzzTB_pruning.1013.desc
+	theme = healthcare
+
+	left_portrait = {
+		character = root
+		animation = sick
+	}
+
+	trigger = { is_alive = yes }
+
+	option = {
+		name = zzzzTB_pruning.1013.a
+		if = {
+			limit = { NOT = { has_trait = pneumonic } }
+			add_trait = pneumonic
+		}
+		else = {
+			add_trait_force_tooltip = typhus
+		}
+		add_character_modifier = {
+			modifier = infected_wound_modifier
+			years = 5
+		}
+	}
+}
+
+# 1014 — Trampled by Horse
+zzzzTB_pruning.1014 = {
+	type = character_event
+	title = zzzzTB_pruning.1014.t
+	desc = zzzzTB_pruning.1014.desc
+	theme = healthcare
+
+	left_portrait = {
+		character = root
+		animation = pain
+	}
+
+	trigger = { is_alive = yes }
+
+	option = {
+		name = zzzzTB_pruning.1014.a
+		if = {
+			limit = { NOT = { has_trait = wounded_3 } }
+			add_trait_force_tooltip = wounded_3
+		}
+		if = {
+			limit = { NOT = { has_trait = one_legged } }
+			add_trait = one_legged
+		}
+		add_character_modifier = {
+			modifier = infected_wound_modifier
+			years = 5
+		}
+	}
+}
+
+######################################
+# AGOT: Dragon-specific pruning events
+# All hidden — AGOT's on_death handles the global popup
+# Custom death reasons provide the narrative
+######################################
+
+# 4001 — Never Returned from the Smoking Sea
+zzzzTB_pruning.4001 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_alive = yes }
+	immediate = {
+		death = { death_reason = death_tb_dragon_smoking_sea }
+	}
+}
+
+# 4002 — Flew East Past Asshai
+zzzzTB_pruning.4002 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_alive = yes }
+	immediate = {
+		death = { death_reason = death_tb_dragon_flew_east }
+	}
+}
+
+# 4003 — Flew West into the Sunset Sea
+zzzzTB_pruning.4003 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_alive = yes }
+	immediate = {
+		death = { death_reason = death_tb_dragon_flew_west }
+	}
+}
+
+# 4004 — Lost in Sothoryos
+zzzzTB_pruning.4004 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_alive = yes }
+	immediate = {
+		death = { death_reason = death_tb_dragon_sothoryos }
+	}
+}
+
+# 4005 — Gone in Ulthos
+zzzzTB_pruning.4005 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_alive = yes }
+	immediate = {
+		death = { death_reason = death_tb_dragon_ulthos }
+	}
+}
+
+# 4006 — Torn Apart by Something Larger
+zzzzTB_pruning.4006 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_alive = yes }
+	immediate = {
+		death = { death_reason = death_tb_dragon_torn_apart }
+	}
+}

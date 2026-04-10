@@ -1,0 +1,2800 @@
+﻿# Thronebreaker — On Actions
+# NOTE: Pulse hooks (quarterly/yearly) must be injected into the file that defines them.
+# For AGOT: thronebreaker_agot/common/on_action/yearly_on_actions.txt
+# For vanilla: override yearly_on_actions.txt directly
+# The on_action definitions below are called from those hooks.
+
+######################################
+# First Pulse Init
+# Runs on the first quarterly pulse per ruler if they haven't been initialized
+# Builds stance lists + applies all opinions in one pass
+# Sets a permanent flag so it only runs once per character
+######################################
+zzzzTB_first_pulse_init = {
+	trigger = {
+		NOT = { has_character_flag = tb_opinion_initialized }
+		any_vassal = { count >= 1 }
+	}
+	effect = {
+		add_character_flag = tb_opinion_initialized
+		save_scope_as = liege_ruler
+		# Build stance lists — vassals self-classify based on engine-assigned stance
+		every_vassal = {
+			limit = { is_alive = yes }
+			zzzzTB_add_to_stance_list_effect = yes
+		}
+	}
+	on_actions = {
+		zzzzTB_yearly_opinion_sync
+	}
+}
+
+######################################
+# Yearly Trait Fluidity Checks
+# Moved from quarterly pulse — memory scans and any_vassal checks
+# don't need quarterly precision (3-year detection windows)
+# Called from random_yearly_playable_pulse (naturally staggered)
+######################################
+zzzzTB_yearly_trait_checks = {
+	on_actions = {
+		zzzzTB_trait_shift_duel_check
+		zzzzTB_trait_shift_torture_check
+		zzzzTB_trait_shift_pilgrimage_check
+		zzzzTB_trait_shift_feast_check
+	}
+}
+
+######################################
+# 5-Year Opinion Safety Net
+# Opinion recalc only — lists are maintained by on_actions (no rebuild needed)
+# Iterates per-list for focused opinion clear+reapply
+# Called from five_year_playable_pulse with delay cascading
+# AI throttled: only player + dukes+ get sync
+######################################
+zzzzTB_yearly_opinion_sync = {
+	effect = {
+		if = {
+			limit = {
+				OR = {
+					is_ai = no
+					highest_held_title_tier >= tier_duchy
+				}
+				any_vassal = { count >= 1 }
+			}
+			save_scope_as = liege_ruler
+
+			# Opinion scaling — penalizes bloated positive opinion stacking
+			# Script value compensates for old penalty via var:tb_opinion_scaling_last
+			every_vassal = {
+				limit = { is_alive = yes }
+				# Clear previous scaling modifier (but keep the variable for compensation)
+				if = {
+					limit = {
+						has_opinion_modifier = {
+							target = scope:liege_ruler
+							modifier = tb_opinion_scaling_penalty
+						}
+					}
+					remove_opinion = {
+						target = scope:liege_ruler
+						modifier = tb_opinion_scaling_penalty
+					}
+				}
+				# Apply new scaling — script value reads current opinion + compensates for old penalty
+				if = {
+					limit = {
+						opinion = {
+							target = scope:liege_ruler
+							value >= 60
+						}
+					}
+					add_opinion = {
+						target = scope:liege_ruler
+						modifier = tb_opinion_scaling_penalty
+						opinion = tb_opinion_scaling_value
+					}
+					# Save what we applied so next pass can compensate
+					set_variable = {
+						name = tb_opinion_scaling_last
+						value = tb_opinion_scaling_value
+					}
+				}
+				else = {
+					# Below threshold — clear the tracking variable
+					remove_variable = tb_opinion_scaling_last
+				}
+			}
+
+			# Tax burden (personality-independent) — all vassals
+			every_vassal = {
+				limit = { vassal_contract_has_modifiable_obligations = yes }
+				zzzzTB_tax_burden_clear_effect = yes
+				zzzzTB_tax_burden_apply_effect = yes
+			}
+
+			# Glory Hound
+			every_in_list = {
+				variable = tb_glory_hound_vassals
+				limit = { is_alive = yes }
+				zzzzTB_warlike_education_clear_effect = yes
+				zzzzTB_warlike_education_apply_effect = yes
+				zzzzTB_warlike_marshal_clear_effect = yes
+				zzzzTB_warlike_marshal_apply_effect = yes
+				zzzzTB_glory_hound_prestige_clear_effect = yes
+				zzzzTB_glory_hound_prestige_apply_effect = yes
+			}
+
+			# Courtly
+			every_in_list = {
+				variable = tb_courtly_vassals
+				limit = { is_alive = yes }
+				zzzzTB_cautious_education_clear_effect = yes
+				zzzzTB_cautious_education_apply_effect = yes
+				zzzzTB_cautious_councillor_clear_effect = yes
+				zzzzTB_cautious_councillor_apply_effect = yes
+				zzzzTB_cautious_alliance_clear_effect = yes
+				zzzzTB_cautious_alliance_apply_effect = yes
+				zzzzTB_cautious_succession_clear_effect = yes
+				zzzzTB_cautious_succession_apply_effect = yes
+				zzzzTB_courtly_activities_clear_effect = yes
+				zzzzTB_courtly_activities_apply_effect = yes
+			}
+
+			# Zealot
+			every_in_list = {
+				variable = tb_zealot_vassals
+				limit = { is_alive = yes }
+				zzzzTB_pious_education_clear_effect = yes
+				zzzzTB_pious_education_apply_effect = yes
+				zzzzTB_pious_chaplain_clear_effect = yes
+				zzzzTB_pious_chaplain_apply_effect = yes
+				zzzzTB_pious_sins_clear_effect = yes
+				zzzzTB_pious_sins_apply_effect = yes
+				zzzzTB_pious_piety_clear_effect = yes
+				zzzzTB_pious_piety_apply_effect = yes
+			}
+
+			# Parochial
+			every_in_list = {
+				variable = tb_parochial_vassals
+				limit = { is_alive = yes }
+				zzzzTB_economical_education_clear_effect = yes
+				zzzzTB_economical_education_apply_effect = yes
+				zzzzTB_economical_steward_clear_effect = yes
+				zzzzTB_economical_steward_apply_effect = yes
+				zzzzTB_economical_treasury_clear_effect = yes
+				zzzzTB_economical_treasury_apply_effect = yes
+				zzzzTB_economical_plague_clear_effect = yes
+				zzzzTB_economical_plague_apply_effect = yes
+				zzzzTB_parochial_warmongering_clear_effect = yes
+				zzzzTB_parochial_warmongering_apply_effect = yes
+			}
+
+			# Belligerent
+			every_in_list = {
+				variable = tb_belligerent_vassals
+				limit = { is_alive = yes }
+				zzzzTB_belligerent_education_clear_effect = yes
+				zzzzTB_belligerent_education_apply_effect = yes
+				zzzzTB_belligerent_marshal_clear_effect = yes
+				zzzzTB_belligerent_marshal_apply_effect = yes
+				zzzzTB_belligerent_prowess_clear_effect = yes
+				zzzzTB_belligerent_prowess_apply_effect = yes
+				zzzzTB_belligerent_authority_clear_effect = yes
+				zzzzTB_belligerent_authority_apply_effect = yes
+			}
+
+			# Minority
+			every_in_list = {
+				variable = tb_minority_vassals
+				limit = { is_alive = yes }
+				zzzzTB_minority_acceptance_clear_effect = yes
+				zzzzTB_minority_acceptance_apply_effect = yes
+				zzzzTB_minority_faith_clear_effect = yes
+				zzzzTB_minority_faith_apply_effect = yes
+				zzzzTB_minority_tolerance_clear_effect = yes
+				zzzzTB_minority_tolerance_apply_effect = yes
+			}
+		}
+	}
+}
+
+# Dynasty scheming preflights (1100/2100/3100) now placed directly in
+# quarterly_playable_pulse random_events block — no intermediary on_action needed.
+
+######################################
+# Vassal Opinion Initialization
+# Code-called on_action — merges across files
+# root = character gaining vassal, scope:vassal = new vassal
+# If vassal already has a stance (transferred from another liege): add to list + apply opinions immediately
+# If no stance yet (newly landed): fire delayed event to wait for RARE_TASK_TICK assignment
+######################################
+on_vassal_gained = {
+	effect = {
+		save_scope_as = liege_ruler
+		scope:vassal = {
+			# Tax burden (personality-independent)
+			if = {
+				limit = { vassal_contract_has_modifiable_obligations = yes }
+				zzzzTB_tax_burden_apply_effect = yes
+			}
+
+			# Vassal already has a stance — add to list + apply opinions now
+			if = {
+				limit = {
+					OR = {
+						has_vassal_stance = glory_hound
+						has_vassal_stance = courtly
+						has_vassal_stance = zealot
+						has_vassal_stance = parochial
+						has_vassal_stance = belligerent
+						has_vassal_stance = minority
+					}
+				}
+				zzzzTB_add_to_stance_list_effect = yes
+				# Apply stance-specific opinions
+				if = {
+					limit = { has_vassal_stance = glory_hound }
+					zzzzTB_warlike_education_apply_effect = yes
+					zzzzTB_warlike_marshal_apply_effect = yes
+					zzzzTB_glory_hound_prestige_apply_effect = yes
+				}
+				else_if = {
+					limit = { has_vassal_stance = courtly }
+					zzzzTB_cautious_education_apply_effect = yes
+					zzzzTB_cautious_councillor_apply_effect = yes
+					zzzzTB_cautious_alliance_apply_effect = yes
+					zzzzTB_cautious_succession_apply_effect = yes
+					zzzzTB_courtly_activities_apply_effect = yes
+				}
+				else_if = {
+					limit = { has_vassal_stance = zealot }
+					zzzzTB_pious_education_apply_effect = yes
+					zzzzTB_pious_chaplain_apply_effect = yes
+					zzzzTB_pious_sins_apply_effect = yes
+					zzzzTB_pious_piety_apply_effect = yes
+				}
+				else_if = {
+					limit = { has_vassal_stance = parochial }
+					zzzzTB_economical_education_apply_effect = yes
+					zzzzTB_economical_steward_apply_effect = yes
+					zzzzTB_economical_treasury_apply_effect = yes
+					zzzzTB_economical_plague_apply_effect = yes
+					zzzzTB_parochial_warmongering_apply_effect = yes
+				}
+				else_if = {
+					limit = { has_vassal_stance = belligerent }
+					zzzzTB_belligerent_education_apply_effect = yes
+					zzzzTB_belligerent_marshal_apply_effect = yes
+					zzzzTB_belligerent_prowess_apply_effect = yes
+					zzzzTB_belligerent_authority_apply_effect = yes
+				}
+				else_if = {
+					limit = { has_vassal_stance = minority }
+					zzzzTB_minority_acceptance_apply_effect = yes
+					zzzzTB_minority_faith_apply_effect = yes
+					zzzzTB_minority_tolerance_apply_effect = yes
+				}
+			}
+			# No stance yet — try after 60 days (mid-game transfers), fall back to 800 (game start)
+			else = {
+				trigger_event = {
+					id = zzzzTB_stance_init.0001
+					days = 60
+				}
+				trigger_event = {
+					id = zzzzTB_stance_init.0001
+					days = 800
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Vassal Removal — Clean Up Stance Lists
+# Code-called on_actions — merge across files
+######################################
+
+# Fires when a vassal changes liege or becomes independent
+# root = vassal, scope:old_liege = previous liege
+on_vassal_change = {
+	effect = {
+		if = {
+			limit = {
+				exists = scope:old_liege
+				scope:old_liege = { is_alive = yes }
+			}
+			save_scope_as = vassal_to_remove
+			# Clear stale opinion modifiers targeting old liege
+			scope:old_liege = { save_scope_as = liege_ruler }
+			zzzzTB_clear_all_stance_opinions_effect = yes
+			# Remove from old liege's stance lists
+			scope:old_liege = {
+				zzzzTB_remove_from_stance_lists_effect = yes
+			}
+		}
+	}
+}
+
+######################################
+# Stance List Cleanup — On Death
+# Wrapped as on_action to merge with existing on_death block
+######################################
+zzzzTB_stance_list_death_cleanup = {
+	effect = {
+		if = {
+			limit = {
+				is_landed = yes
+				exists = liege
+				NOT = { liege = this }
+			}
+			save_scope_as = vassal_to_remove
+			liege = {
+				zzzzTB_remove_from_stance_lists_effect = yes
+			}
+		}
+	}
+}
+
+######################################
+# Border Dispute Event Pool
+# Wrapper on_action for use in random_on_action blocks
+######################################
+zzzzTB_border_dispute_event_pool = {
+	random_events = {
+		100 = zzzzTB_opinion.1000
+	}
+}
+
+######################################
+# Council Changed — Event-Driven Hooks
+# Code-called on_actions — merge across files
+# Recalculate councillor opinions when any council position changes
+######################################
+
+# Fires when a councillor is fired
+# root = the council owner (liege)
+on_fired_from_council = {
+	effect = {
+		zzzzTB_council_changed_recalc_effect = yes
+	}
+}
+
+# Fires when a councillor leaves court (death, departure, etc.)
+# root = the councillor, scope:old_employer = the liege
+on_councillor_left = {
+	effect = {
+		if = {
+			limit = { exists = scope:old_employer }
+			scope:old_employer = {
+				zzzzTB_council_changed_recalc_effect = yes
+			}
+		}
+	}
+}
+
+######################################
+# Alliance Changed — Event-Driven Hooks
+# Code-called on_actions — merge across files
+# scope:first = one character, scope:second = the other
+# Recalculate cautious alliance opinions for both characters' vassals
+######################################
+on_alliance_added = {
+	effect = {
+		scope:first = {
+			if = {
+				limit = { is_ruler = yes }
+				save_scope_as = liege_ruler
+				every_in_list = {
+					variable = tb_courtly_vassals
+					limit = { is_alive = yes }
+					zzzzTB_cautious_alliance_clear_effect = yes
+					zzzzTB_cautious_alliance_apply_effect = yes
+				}
+			}
+		}
+		scope:second = {
+			if = {
+				limit = { is_ruler = yes }
+				save_scope_as = liege_ruler
+				every_in_list = {
+					variable = tb_courtly_vassals
+					limit = { is_alive = yes }
+					zzzzTB_cautious_alliance_clear_effect = yes
+					zzzzTB_cautious_alliance_apply_effect = yes
+				}
+			}
+		}
+	}
+}
+
+on_alliance_removed = {
+	effect = {
+		scope:first = {
+			if = {
+				limit = { is_ruler = yes }
+				save_scope_as = liege_ruler
+				every_in_list = {
+					variable = tb_courtly_vassals
+					limit = { is_alive = yes }
+					zzzzTB_cautious_alliance_clear_effect = yes
+					zzzzTB_cautious_alliance_apply_effect = yes
+				}
+			}
+		}
+		scope:second = {
+			if = {
+				limit = { is_ruler = yes }
+				save_scope_as = liege_ruler
+				every_in_list = {
+					variable = tb_courtly_vassals
+					limit = { is_alive = yes }
+					zzzzTB_cautious_alliance_clear_effect = yes
+					zzzzTB_cautious_alliance_apply_effect = yes
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Piety Level Changed — Event-Driven Hooks
+# Code-called on_actions — merge across files
+# root = the character whose piety level changed
+# Recalculate pious piety opinions for their vassals
+######################################
+on_piety_level_gain = {
+	effect = {
+		if = {
+			limit = { is_ruler = yes }
+			save_scope_as = liege_ruler
+			every_in_list = {
+				variable = tb_zealot_vassals
+				limit = { is_alive = yes }
+				zzzzTB_pious_piety_clear_effect = yes
+				zzzzTB_pious_piety_apply_effect = yes
+			}
+		}
+	}
+}
+
+on_piety_level_loss = {
+	on_actions = {
+		zzzzTB_trait_shift_piety_loss
+	}
+	effect = {
+		if = {
+			limit = { is_ruler = yes }
+			save_scope_as = liege_ruler
+			every_in_list = {
+				variable = tb_zealot_vassals
+				limit = { is_alive = yes }
+				zzzzTB_pious_piety_clear_effect = yes
+				zzzzTB_pious_piety_apply_effect = yes
+			}
+		}
+	}
+}
+
+
+######################################
+# Whispered Doubts — Military Reputation
+# Glory Hound vassals judge your battlefield performance
+######################################
+
+# Root = winning combat side
+on_combat_end_winner = {
+	on_actions = {
+		zzzzTB_whispered_doubts_battle_won
+		zzzzTB_trait_shift_battle_won
+		zzzzTB_battle_post_winner
+	}
+}
+
+######################################
+# Post-Battle Events — Winner Side
+# Root = winning combat side
+# Fires post-battle events on the side commander
+######################################
+zzzzTB_battle_post_winner = {
+	effect = {
+		if = {
+			limit = {
+				exists = side_commander
+				side_commander = {
+					is_alive = yes
+					is_adult = yes
+					OR = {
+						is_ruler = yes
+						is_landless_adventurer = yes
+					}
+					NOT = { has_character_flag = tb_battle_event_cooldown }
+				}
+			}
+			side_commander = {
+				save_scope_as = liege_ruler
+				# Captured Enemy Commander — Matched+ (70)
+				if = {
+					limit = {
+						zzzzTB_battle_danger_ratio >= 70
+						scope:combat_side.enemy_side = {
+							exists = side_commander
+							side_commander = { is_alive = yes is_landed = yes is_imprisoned = no }
+						}
+					}
+					random = {
+						chance = 20
+						trigger_event = { id = zzzzTB_battle.1004 days = { 1 3 } }
+					}
+				}
+				# Battlefield Epiphany — Desperate (150), not cynical
+				if = {
+					limit = {
+						zzzzTB_battle_danger_ratio >= 150
+						NOT = { has_trait = cynical }
+					}
+					random = {
+						chance = 25
+						trigger_event = { id = zzzzTB_battle.1005 days = { 1 3 } }
+					}
+				}
+				# Mercy on the Field — Contested+ (40)
+				if = {
+					limit = {
+						zzzzTB_battle_danger_ratio >= 40
+						scope:combat_side.enemy_side = {
+							any_side_knight = { is_alive = yes is_landed = yes }
+						}
+					}
+					random = {
+						chance = 20
+						trigger_event = { id = zzzzTB_battle.1009 days = { 1 3 } }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Root = losing combat side
+on_combat_end_loser = {
+	on_actions = {
+		zzzzTB_whispered_doubts_battle_lost
+		zzzzTB_trait_shift_battle_lost
+	}
+}
+
+# War lost by defender (attacker won)
+# Defender WON — defender gets positive, attacker gets negative
+on_war_won_defender = {
+	on_actions = {
+		zzzzTB_whispered_doubts_defender_won
+		zzzzTB_trait_shift_war_lost_attacker
+		zzzzTB_trait_shift_crush_rebellion
+		zzzzTB_trait_shift_savior_pride
+		zzzzTB_trait_shift_holy_war_lost
+	}
+	effect = {
+		# TB: When liege crushes an independence faction, deter ALL vassals from trying again
+		if = {
+			limit = {
+				scope:war = { using_cb = independence_faction_war }
+			}
+			scope:defender = {
+				every_vassal = {
+					limit = { is_alive = yes }
+					add_character_flag = {
+						flag = tb_rebellion_crushed_deterrent
+						years = 10
+					}
+				}
+			}
+		}
+	}
+}
+
+# Title changes — consolidated on_title_gain/lost hooks
+# root = new/old holder, scope:title = the title
+on_title_gain = {
+	on_actions = {
+		zzzzTB_trait_shift_title_granted
+		zzzzTB_conquest_resentment_reset
+	}
+	effect = {
+		# Recalculate cautious succession opinions — heir may have changed
+		if = {
+			limit = { is_ruler = yes }
+			save_scope_as = liege_ruler
+			every_in_list = {
+				variable = tb_courtly_vassals
+				limit = { is_alive = yes }
+				zzzzTB_cautious_succession_clear_effect = yes
+				zzzzTB_cautious_succession_apply_effect = yes
+			}
+		}
+
+		# Distant ruler dampener — zero out unearned positive opinion from rulers outside diplomatic range
+		# Only for independent rulers gaining county+ titles (filters out noise)
+		if = {
+			limit = {
+				is_ruler = yes
+				is_independent_ruler = yes
+				highest_held_title_tier >= tier_county
+			}
+			every_ruler = {
+				limit = {
+					is_independent_ruler = yes
+					NOT = { this = root }
+					NOT = { is_allied_to = root }
+					NOT = { is_at_war_with = root }
+					NOT = { any_liege_or_above = { this = root } }
+					NOT = { root = { any_liege_or_above = { this = prev } } }
+				}
+				# Outside diplomatic range — apply or refresh dampener
+				if = {
+					limit = {
+						NOT = { in_diplomatic_range = root }
+						opinion = {
+							target = root
+							value > 0
+						}
+					}
+					# Clear old modifier
+					if = {
+						limit = {
+							has_opinion_modifier = {
+								target = root
+								modifier = tb_distant_ruler_dampener
+							}
+						}
+						remove_opinion = {
+							target = root
+							modifier = tb_distant_ruler_dampener
+						}
+					}
+					add_opinion = {
+						target = root
+						modifier = tb_distant_ruler_dampener
+						opinion = tb_distant_ruler_dampener_value
+					}
+				}
+				# Inside diplomatic range — clear dampener if it exists
+				else_if = {
+					limit = {
+						in_diplomatic_range = root
+						has_opinion_modifier = {
+							target = root
+							modifier = tb_distant_ruler_dampener
+						}
+					}
+					remove_opinion = {
+						target = root
+						modifier = tb_distant_ruler_dampener
+					}
+				}
+			}
+		}
+	}
+}
+
+on_title_lost = {
+	on_actions = {
+		zzzzTB_trait_shift_title_revoked
+		zzzzTB_failed_to_defend_detect
+	}
+}
+
+# War started — track for long peace
+on_war_started = {
+	on_actions = {
+		zzzzTB_trait_shift_war_started_tracker
+	}
+}
+
+# Root = character about to die, scope:killer = killer if known
+on_death = {
+	on_actions = {
+		zzzzTB_stance_list_death_cleanup
+		zzzzTB_trait_shift_first_kill
+		zzzzTB_trait_shift_child_dies
+		zzzzTB_trait_shift_spouse_dies
+		zzzzTB_trait_shift_parent_dies
+		zzzzTB_trait_shift_murder_success
+		zzzzTB_trait_shift_execute_powerful
+		zzzzTB_succession_opinion_refresh
+	}
+}
+
+# Root = the newborn child
+on_birth_child = {
+	on_actions = {
+		zzzzTB_succession_opinion_refresh_from_child
+		zzzzTB_congenital_degradation
+	}
+}
+
+######################################
+# Congenital Trait Degradation
+# Regression to the mean — tier 3 and tier 2 positive congenital traits
+# have a chance to degrade on birth. Simulates what the engine doesn't:
+# two Genius parents mostly produce Intelligent children, not more Geniuses.
+#
+# Root = the newborn child
+# Only fires on positive tiered congenitals (beauty/intellect/physique)
+# Negative traits are left alone — you don't outgrow being an imbecile
+######################################
+
+zzzzTB_congenital_degradation = {
+	effect = {
+		# TIER 3 → 60% degrade to tier 2, 15% degrade to tier 1, 25% keep
+		if = {
+			limit = { has_trait = beauty_good_3 }
+			random_list = {
+				60 = { remove_trait = beauty_good_3 add_trait = beauty_good_2 }
+				15 = { remove_trait = beauty_good_3 add_trait = beauty_good_1 }
+				25 = { }
+			}
+		}
+		if = {
+			limit = { has_trait = intellect_good_3 }
+			random_list = {
+				60 = { remove_trait = intellect_good_3 add_trait = intellect_good_2 }
+				15 = { remove_trait = intellect_good_3 add_trait = intellect_good_1 }
+				25 = { }
+			}
+		}
+		if = {
+			limit = { has_trait = physique_good_3 }
+			random_list = {
+				60 = { remove_trait = physique_good_3 add_trait = physique_good_2 }
+				15 = { remove_trait = physique_good_3 add_trait = physique_good_1 }
+				25 = { }
+			}
+		}
+		# TIER 2 → 40% degrade to tier 1, 60% keep
+		if = {
+			limit = { has_trait = beauty_good_2 NOT = { has_trait = beauty_good_3 } }
+			random_list = {
+				40 = { remove_trait = beauty_good_2 add_trait = beauty_good_1 }
+				60 = { }
+			}
+		}
+		if = {
+			limit = { has_trait = intellect_good_2 NOT = { has_trait = intellect_good_3 } }
+			random_list = {
+				40 = { remove_trait = intellect_good_2 add_trait = intellect_good_1 }
+				60 = { }
+			}
+		}
+		if = {
+			limit = { has_trait = physique_good_2 NOT = { has_trait = physique_good_3 } }
+			random_list = {
+				40 = { remove_trait = physique_good_2 add_trait = physique_good_1 }
+				60 = { }
+			}
+		}
+	}
+}
+
+######################################
+# Succession Opinion Refresh
+# Recalculates courtly heir opinions for all relevant rulers
+# when a death or birth may have changed the heir
+######################################
+
+# On death: the dying character's liege needs a refresh
+zzzzTB_succession_opinion_refresh = {
+	effect = {
+		if = {
+			limit = {
+				exists = liege
+				liege = {
+					is_ruler = yes
+					any_in_list = { variable = tb_courtly_vassals count >= 1 }
+				}
+			}
+			liege = {
+				save_scope_as = liege_ruler
+				every_in_list = {
+					variable = tb_courtly_vassals
+					limit = { is_alive = yes }
+					zzzzTB_cautious_succession_clear_effect = yes
+					zzzzTB_cautious_succession_apply_effect = yes
+				}
+			}
+		}
+	}
+}
+
+# On birth: the child's parent rulers need a refresh
+zzzzTB_succession_opinion_refresh_from_child = {
+	effect = {
+		every_parent = {
+			limit = {
+				is_ruler = yes
+				any_in_list = { variable = tb_courtly_vassals count >= 1 }
+			}
+			save_scope_as = liege_ruler
+			every_in_list = {
+				variable = tb_courtly_vassals
+				limit = { is_alive = yes }
+				zzzzTB_cautious_succession_clear_effect = yes
+				zzzzTB_cautious_succession_apply_effect = yes
+			}
+		}
+	}
+}
+
+# Root = the friend who is still alive, scope:target = the dying friend
+on_death_relation_friend = {
+	on_actions = {
+		zzzzTB_trait_shift_friend_dies
+	}
+}
+
+on_death_relation_best_friend = {
+	on_actions = {
+		zzzzTB_trait_shift_friend_dies
+	}
+}
+
+# Root = character being imprisoned, scope:imprisoner
+on_imprison = {
+	on_actions = {
+		zzzzTB_trait_shift_imprisonment_tracker
+	}
+}
+
+######################################
+# Marriage — Courtly Wedding Check
+# root = major partner, scope:spouse = minor partner
+# Fires a delayed hidden event to check if it was a grand wedding
+######################################
+on_marriage = {
+	effect = {
+		# Check if either partner is a ruler's primary heir or the ruler themselves
+		if = {
+			limit = {
+				OR = {
+					# Root is a ruler with courtly vassals
+					AND = {
+						is_ruler = yes
+						any_vassal = { has_vassal_stance = courtly }
+					}
+					# Root is the primary heir of their liege
+					AND = {
+						exists = liege
+						NOT = { liege = this }
+						liege = {
+							primary_heir = prev
+						}
+					}
+				}
+			}
+			# Delay 180 days — grand wedding activities can take months
+			trigger_event = { id = zzzzTB_opinion.2000 days = 180 }
+		}
+	}
+}
+
+# Root = character released, scope:imprisoner
+on_release_from_prison = {
+	on_actions = {
+		zzzzTB_trait_shift_prison_release
+		zzzzTB_trait_shift_prison_escape
+		zzzzTB_trait_shift_mercy
+	}
+}
+
+# Root = character, scope:old_faith
+on_character_faith_change = {
+	on_actions = {
+		zzzzTB_trait_shift_forced_conversion
+	}
+	effect = {
+		# If a vassal's faith was forcibly changed, minority vassals of the same liege resent it
+		if = {
+			limit = {
+				exists = liege
+				NOT = { liege = this }
+			}
+			liege = {
+				save_scope_as = liege_ruler
+				every_in_list = {
+					variable = tb_minority_vassals
+					limit = { is_alive = yes }
+					add_opinion = {
+						target = scope:liege_ruler
+						modifier = tb_minority_forced_conversion
+					}
+				}
+			}
+		}
+	}
+}
+
+# Root = character, scope:target = new friend
+on_set_relation_friend = {
+	on_actions = {
+		zzzzTB_trait_shift_befriend
+		zzzzTB_trait_shift_friend_example
+	}
+}
+
+# Root = character whose prestige level increased
+on_prestige_level_gain = {
+	on_actions = {
+		zzzzTB_trait_shift_prestige_gain
+	}
+}
+
+on_set_relation_best_friend = {
+	on_actions = {
+		zzzzTB_trait_shift_befriend
+	}
+}
+
+# Root = character, scope:target = new lover
+on_set_relation_lover = {
+	on_actions = {
+		zzzzTB_trait_shift_lover_gained
+	}
+}
+
+# Root = mother, scope:child, scope:father, scope:real_father
+on_birth_mother = {
+	on_actions = {
+		zzzzTB_trait_shift_childbirth
+	}
+}
+
+# Root = father, scope:child, scope:mother, scope:real_father
+on_birth_father = {
+	on_actions = {
+		zzzzTB_trait_shift_childbirth
+	}
+}
+
+# Root = province, scope:character = builder
+on_building_completed = {
+	on_actions = {
+		zzzzTB_trait_shift_building_completed
+	}
+}
+
+# Root = character having birthday
+on_birthday = {
+	on_actions = {
+		zzzzTB_trait_shift_old_age
+		zzzzTB_trait_shift_long_marriage
+		zzzzTB_trait_shift_prosperity_check
+		zzzzTB_trait_shift_scarcity_check
+		zzzzTB_trait_shift_comfort_check
+	}
+}
+
+# Root = the scheme. Fires for all scheme types.
+on_scheme_discovered = {
+	on_actions = {
+		zzzzTB_trait_shift_murder_discovered
+		zzzzTB_trait_shift_scheme_exposed
+	}
+}
+
+# Root = character, scope:target = the new rival
+on_set_relation_rival = {
+	on_actions = {
+		zzzzTB_trait_shift_friend_turned_rival
+		zzzzTB_trait_shift_gain_rival
+	}
+}
+
+# Root = faction target (liege), scope:faction, scope:faction_leader
+on_faction_demand_rejected = {
+	on_actions = {
+		zzzzTB_trait_shift_faction_fires
+	}
+}
+
+zzzzTB_whispered_doubts_battle_won = {
+	effect = {
+		if = {
+			limit = {
+				exists = side_primary_participant
+				side_primary_participant = { is_alive = yes }
+			}
+			side_primary_participant = {
+				save_scope_as = battle_ruler
+				every_vassal = {
+					limit = { is_alive = yes OR = { has_vassal_stance = glory_hound has_vassal_stance = belligerent } }
+					zzzzTB_add_military_renown_effect = { TARGET = scope:battle_ruler }
+				}
+			}
+		}
+	}
+}
+
+zzzzTB_whispered_doubts_battle_lost = {
+	effect = {
+		if = {
+			limit = {
+				exists = side_primary_participant
+				side_primary_participant = { is_alive = yes }
+			}
+			side_primary_participant = {
+				save_scope_as = battle_ruler
+				every_vassal = {
+					limit = { is_alive = yes OR = { has_vassal_stance = glory_hound has_vassal_stance = belligerent } }
+					zzzzTB_add_military_shame_effect = { TARGET = scope:battle_ruler }
+				}
+			}
+		}
+	}
+}
+
+# Attacker won: attacker vassals +10 (2 stacks), defender vassals -20 (4 stacks)
+zzzzTB_whispered_doubts_attacker_won = {
+	effect = {
+		scope:attacker = {
+			save_scope_as = war_winner
+			every_vassal = {
+				limit = { is_alive = yes OR = { has_vassal_stance = glory_hound has_vassal_stance = belligerent } }
+				zzzzTB_add_military_renown_effect = { TARGET = scope:war_winner }
+				zzzzTB_add_military_renown_effect = { TARGET = scope:war_winner }
+			}
+		}
+		scope:defender = {
+			save_scope_as = war_loser
+			every_vassal = {
+				limit = { is_alive = yes OR = { has_vassal_stance = glory_hound has_vassal_stance = belligerent } }
+				zzzzTB_add_military_shame_effect = { TARGET = scope:war_loser }
+				zzzzTB_add_military_shame_effect = { TARGET = scope:war_loser }
+				zzzzTB_add_military_shame_effect = { TARGET = scope:war_loser }
+				zzzzTB_add_military_shame_effect = { TARGET = scope:war_loser }
+			}
+		}
+	}
+}
+
+# Defender won: defender vassals +10, attacker vassals -20
+# Defender won: defender vassals +10 (2 stacks), attacker vassals -20 (4 stacks)
+zzzzTB_whispered_doubts_defender_won = {
+	effect = {
+		scope:defender = {
+			save_scope_as = war_winner
+			every_vassal = {
+				limit = { is_alive = yes OR = { has_vassal_stance = glory_hound has_vassal_stance = belligerent } }
+				zzzzTB_add_military_renown_effect = { TARGET = scope:war_winner }
+				zzzzTB_add_military_renown_effect = { TARGET = scope:war_winner }
+			}
+		}
+		scope:attacker = {
+			save_scope_as = war_loser
+			every_vassal = {
+				limit = { is_alive = yes OR = { has_vassal_stance = glory_hound has_vassal_stance = belligerent } }
+				zzzzTB_add_military_shame_effect = { TARGET = scope:war_loser }
+				zzzzTB_add_military_shame_effect = { TARGET = scope:war_loser }
+				zzzzTB_add_military_shame_effect = { TARGET = scope:war_loser }
+				zzzzTB_add_military_shame_effect = { TARGET = scope:war_loser }
+			}
+		}
+	}
+}
+
+######################################
+# Parochial — Capital Besieged/Raided
+# Parochial vassals blame liege when their capital is attacked
+######################################
+
+on_siege_completion = {
+	on_actions = {
+		zzzzTB_economical_capital_besieged
+		zzzzTB_trait_shift_siege
+	}
+}
+
+on_raid_action_completion = {
+	on_actions = { zzzzTB_economical_capital_raided }
+}
+
+zzzzTB_economical_capital_besieged = {
+	effect = {
+		scope:county = {
+			holder = {
+				if = {
+					limit = {
+						exists = liege
+						NOT = { this = liege }
+						has_vassal_stance = parochial
+						capital_county = scope:county
+					}
+					add_opinion = {
+						target = liege
+						modifier = tb_parochial_capital_besieged
+					}
+				}
+			}
+		}
+	}
+}
+
+zzzzTB_economical_capital_raided = {
+	effect = {
+		scope:county = {
+			holder = {
+				if = {
+					limit = {
+						exists = liege
+						NOT = { this = liege }
+						has_vassal_stance = parochial
+						capital_county = scope:county
+					}
+					add_opinion = {
+						target = liege
+						modifier = tb_parochial_capital_raided
+					}
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Ambition Frustration — Conquest Resentment
+# When liege wins a conquest war, ambitious vassals who got nothing resent it
+######################################
+
+# Attacker WON — attacker gets positive, defender gets negative
+on_war_won_attacker = {
+	on_actions = {
+		zzzzTB_conquest_resentment_check
+		zzzzTB_whispered_doubts_attacker_won
+		zzzzTB_failed_to_defend_flag
+	}
+}
+
+######################################
+# Failed to Defend Me
+# Flag defender's vassals during conquest war resolution,
+# then detect on on_title_lost to apply the malus
+######################################
+
+zzzzTB_failed_to_defend_flag = {
+	effect = {
+		# Only for conquest/claim CBs between different realms
+		if = {
+			limit = {
+				scope:war = {
+					OR = {
+						using_cb = county_conquest_cb
+						using_cb = duchy_conquest_cb
+						using_cb = ducal_conquest_cb
+						using_cb = claim_cb
+						using_cb = de_jure_cb
+						using_cb = individual_county_de_jure_cb
+						using_cb = individual_duchy_de_jure_cb
+						using_cb = invasion_war
+						using_cb = tribal_subjugation_cb
+					}
+				}
+				# Must be an external war — different top realm
+				NOT = { scope:attacker.top_liege = scope:defender.top_liege }
+			}
+			# Flag every vassal of the defender + the defender themselves
+			scope:defender = {
+				set_variable = {
+					name = tb_liege_lost_conquest_war
+					value = this
+					days = 3
+				}
+				every_vassal = {
+					set_variable = {
+						name = tb_liege_lost_conquest_war
+						value = scope:defender
+						days = 3
+					}
+				}
+			}
+		}
+	}
+}
+
+zzzzTB_conquest_resentment_check = {
+	effect = {
+		# Only fire for title-transferring conquest/claim CBs
+		if = {
+			limit = {
+				scope:war = {
+					OR = {
+						using_cb = county_conquest_cb
+						using_cb = duchy_conquest_cb
+						using_cb = ducal_conquest_cb
+						using_cb = claim_cb
+						using_cb = de_jure_cb
+						using_cb = individual_county_de_jure_cb
+						using_cb = individual_duchy_de_jure_cb
+						using_cb = invasion_war
+						using_cb = tribal_subjugation_cb
+					}
+				}
+			}
+			# Apply -5 stacking opinion to ambitious direct vassals
+			scope:attacker = {
+				every_vassal = {
+					limit = {
+						has_trait = ambitious
+						is_ai = yes
+					}
+					add_opinion = {
+						target = scope:attacker
+						modifier = tb_conquest_resentment
+					}
+				}
+			}
+		}
+	}
+}
+
+
+zzzzTB_failed_to_defend_detect = {
+	effect = {
+		if = {
+			limit = {
+				# Has the conquest war flag
+				has_variable = tb_liege_lost_conquest_war
+				# Only counties — actual land, not duchy/kingdom title destruction
+				scope:title.tier = tier_county
+				# Still has a liege
+				exists = liege
+				# Liege is the same ruler who lost the war
+				liege = var:tb_liege_lost_conquest_war
+				# Don't apply if already applied (flat -40, no stacking)
+				NOT = {
+					has_opinion_modifier = {
+						modifier = tb_failed_to_defend_me
+						target = liege
+					}
+				}
+			}
+			add_opinion = {
+				target = liege
+				modifier = tb_failed_to_defend_me
+			}
+			# Remove the flag so it doesn't fire again for additional counties
+			remove_variable = tb_liege_lost_conquest_war
+		}
+	}
+}
+
+zzzzTB_conquest_resentment_reset = {
+	effect = {
+		# root = new title holder
+		# If this character has conquest resentment toward their liege, clear it
+		if = {
+			limit = {
+				exists = liege
+				has_opinion_modifier = {
+					modifier = tb_conquest_resentment
+					target = liege
+				}
+			}
+			remove_opinion = {
+				target = liege
+				modifier = tb_conquest_resentment
+			}
+		}
+	}
+}
+
+######################################
+# Dynasty Scheming — Lifecycle Check
+# Root = ruler (from quarterly pulse)
+# Checks children and spouses with active dynastic scheme flags
+######################################
+
+zzzzTB_dynasty_scheming_lifecycle = {
+	effect = {
+		if = {
+			limit = {
+				# AI performance gate: only evaluate in Q1 (yearly instead of quarterly)
+				OR = {
+					is_ai = no
+					scope:quarter = 1
+				}
+				exists = primary_title
+			}
+			save_scope_as = lifecycle_ruler
+			primary_title = { save_scope_as = lifecycle_title }
+		}
+
+		# === SIBLING SCHEMES ===
+		every_child = {
+			limit = {
+				is_alive = yes
+				has_variable = tb_dynastic_scheme_target
+				NOT = { has_variable = tb_stepmother_scheming }
+			}
+
+			# Case 0: Fallen out of top 5
+			if = {
+				limit = {
+					exists = scope:lifecycle_title
+					NOT = {
+						scope:lifecycle_title = {
+							place_in_line_of_succession = {
+								target = prev
+								value <= 5
+							}
+						}
+					}
+				}
+				trigger_event = zzzzTB_dynasty.1040
+			}
+			# Case 1: Now the primary heir — mission accomplished
+			else_if = {
+				limit = {
+					exists = var:tb_dynastic_scheme_ruler
+					var:tb_dynastic_scheme_ruler = {
+						is_alive = yes
+						primary_heir = prev
+					}
+				}
+				trigger_event = zzzzTB_dynasty.1010
+			}
+			# Case 2: Target dead, not heir yet
+			else_if = {
+				limit = {
+					var:tb_dynastic_scheme_target = { is_alive = no }
+				}
+				trigger_event = zzzzTB_dynasty.1020
+			}
+			# Case 3: Target alive, scheme ended
+			else_if = {
+				limit = {
+					var:tb_dynastic_scheme_target = { is_alive = yes }
+					NOT = {
+						any_scheme = {
+							type = murder
+							scheme_target_character = var:tb_dynastic_scheme_target
+						}
+					}
+				}
+				trigger_event = zzzzTB_dynasty.1030
+			}
+			# Case 4: Scheme still active — do nothing
+		}
+
+		# === UNCLE/AUNT SCHEMES ===
+		every_sibling = {
+			limit = {
+				is_alive = yes
+				has_variable = tb_dynastic_scheme_target
+				has_variable = tb_uncle_scheming
+			}
+
+			# Case 0: Fallen out of top 5
+			if = {
+				limit = {
+					exists = scope:lifecycle_title
+					NOT = {
+						scope:lifecycle_title = {
+							place_in_line_of_succession = {
+								target = prev
+								value <= 5
+							}
+						}
+					}
+				}
+				trigger_event = zzzzTB_dynasty.3040
+			}
+			# Case 1: Now the primary heir
+			else_if = {
+				limit = {
+					exists = scope:lifecycle_ruler
+					scope:lifecycle_ruler = {
+						is_alive = yes
+						primary_heir = prev
+					}
+				}
+				trigger_event = zzzzTB_dynasty.3010
+			}
+			# Case 2: Target dead, not heir yet
+			else_if = {
+				limit = {
+					var:tb_dynastic_scheme_target = { is_alive = no }
+				}
+				trigger_event = zzzzTB_dynasty.3020
+			}
+			# Case 3: Target alive, scheme ended
+			else_if = {
+				limit = {
+					var:tb_dynastic_scheme_target = { is_alive = yes }
+					NOT = {
+						any_scheme = {
+							type = murder
+							scheme_target_character = var:tb_dynastic_scheme_target
+						}
+					}
+				}
+				trigger_event = zzzzTB_dynasty.3030
+			}
+			# Case 4: Scheme still active — do nothing
+		}
+
+		# === STEPMOTHER SCHEMES ===
+		every_spouse = {
+			limit = {
+				is_alive = yes
+				has_variable = tb_dynastic_scheme_target
+				has_variable = tb_stepmother_scheming
+			}
+
+			# Case 0: Her child fell out of top 5
+			if = {
+				limit = {
+					exists = scope:lifecycle_title
+					NOT = {
+						any_child = {
+							is_alive = yes
+							is_child_of = scope:lifecycle_ruler
+							scope:lifecycle_title = {
+								place_in_line_of_succession = {
+									target = prev
+									value <= 5
+								}
+							}
+						}
+					}
+				}
+				trigger_event = zzzzTB_dynasty.2040
+			}
+			# Case 1: Her child is now heir
+			else_if = {
+				limit = {
+					scope:lifecycle_ruler = {
+						is_alive = yes
+						exists = primary_heir
+					}
+					any_child = {
+						this = scope:lifecycle_ruler.primary_heir
+					}
+				}
+				trigger_event = zzzzTB_dynasty.2010
+			}
+			# Case 2: Target dead, child still not heir
+			else_if = {
+				limit = {
+					var:tb_dynastic_scheme_target = { is_alive = no }
+				}
+				trigger_event = zzzzTB_dynasty.2020
+			}
+			# Case 3: Target alive, scheme ended
+			else_if = {
+				limit = {
+					var:tb_dynastic_scheme_target = { is_alive = yes }
+					NOT = {
+						any_scheme = {
+							type = murder
+							scheme_target_character = var:tb_dynastic_scheme_target
+						}
+					}
+				}
+				trigger_event = zzzzTB_dynasty.2030
+			}
+			# Case 4: Scheme still active — do nothing
+		}
+	}
+}
+
+######################################
+# Powerful Vassal Council Check
+######################################
+
+zzzzTB_powerful_vassal_council_check = {
+	effect = {
+		# Apply -5 stacking penalty per quarter to snubbed powerful vassals (caps at -80 via counter)
+		every_powerful_vassal = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				NOT = { is_councillor_of = root }
+				OR = {
+					NOT = { exists = var:tb_snubbed_count }
+					var:tb_snubbed_count < 16
+				}
+			}
+			add_opinion = {
+				target = root
+				modifier = tb_powerful_vassal_snubbed
+			}
+			if = {
+				limit = { NOT = { exists = var:tb_snubbed_count } }
+				set_variable = { name = tb_snubbed_count value = 1 }
+			}
+			else = {
+				change_variable = { name = tb_snubbed_count add = 1 }
+			}
+		}
+		# Remove ALL stacks when vassal gets a council seat
+		every_powerful_vassal = {
+			limit = {
+				is_alive = yes
+				is_councillor_of = root
+				has_opinion_modifier = {
+					modifier = tb_powerful_vassal_snubbed
+					target = root
+				}
+			}
+			remove_opinion = {
+				target = root
+				modifier = tb_powerful_vassal_snubbed
+			}
+			remove_variable = tb_snubbed_count
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Battle & War
+# On-action wrappers that fire trait shift events on commanders
+######################################
+
+# Root = winning combat side
+# Fires 1001 (against odds, if outnumbered) and 1003 (taste of blood, low chance)
+zzzzTB_trait_shift_battle_won = {
+	effect = {
+		if = {
+			limit = {
+				exists = side_commander
+				side_commander = { is_alive = yes is_adult = yes }
+			}
+			# 1001 — Against All Odds: only if outnumbered (wipe of enemy = good proxy)
+			if = {
+				limit = { scope:wipe = yes }
+				random = {
+					chance = 25
+					side_commander = {
+						trigger_event = { id = zzzzTB_trait_event.1001 }
+					}
+				}
+			}
+			# 1003 — Taste of Blood: 10% chance on any battle won
+			random = {
+				chance = 10
+				side_commander = {
+					trigger_event = { id = zzzzTB_trait_event.1003 }
+				}
+			}
+		}
+	}
+}
+
+# Root = losing combat side
+# Fires 1000 (weight of defeat, only on wipes)
+zzzzTB_trait_shift_battle_lost = {
+	effect = {
+		if = {
+			limit = {
+				scope:wipe = yes
+				exists = side_commander
+				side_commander = { is_alive = yes is_adult = yes }
+			}
+			random = {
+				chance = 25
+				side_commander = {
+					trigger_event = { id = zzzzTB_trait_event.1000 }
+				}
+			}
+		}
+	}
+}
+
+# Root = war scope (on_war_won_defender means attacker LOST)
+# scope:attacker = the ruler who started and lost the war
+# Fires 1002 (humbled by defeat) on the attacker
+zzzzTB_trait_shift_war_lost_attacker = {
+	effect = {
+		if = {
+			limit = {
+				exists = scope:attacker
+				scope:attacker = { is_alive = yes is_adult = yes }
+			}
+			random = {
+				chance = 40
+				scope:attacker = {
+					trigger_event = { id = zzzzTB_trait_event.1002 }
+				}
+			}
+		}
+	}
+}
+
+# Root = siege occupant (attacker performing the siege)
+# Fires 1004 (grinding siege) on the commander — 15% chance per siege
+zzzzTB_trait_shift_siege = {
+	effect = {
+		# The root of on_siege_completion is the occupant character
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+			}
+			random = {
+				chance = 15
+				trigger_event = { id = zzzzTB_trait_event.1004 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — First Kill
+# Root = dying character, scope:killer = killer if known
+# Fires 1005 on the killer (once per lifetime)
+######################################
+zzzzTB_trait_shift_first_kill = {
+	effect = {
+		if = {
+			limit = {
+				exists = scope:killer
+				scope:killer = {
+					is_alive = yes
+					is_adult = yes
+					has_trait = compassionate
+					NOT = { has_character_flag = tb_has_killed }
+				}
+			}
+			root = { save_scope_as = victim }
+			random = {
+				chance = 50
+				scope:killer = {
+					trigger_event = { id = zzzzTB_trait_event.1005 }
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Child Dies
+# Root = dying character, scope:killer = killer if known
+# Fires 1008 on each living parent
+######################################
+zzzzTB_trait_shift_child_dies = {
+	effect = {
+		# Only for characters who have a living parent
+		if = {
+			limit = {
+				is_adult = no
+				OR = {
+					AND = {
+						exists = father
+						father = { is_alive = yes is_adult = yes }
+					}
+					AND = {
+						exists = mother
+						mother = { is_alive = yes is_adult = yes }
+					}
+				}
+			}
+			save_scope_as = dead_child
+			# Save killer if known murder
+			if = {
+				limit = {
+					exists = scope:killer
+					death_reason = death_murder
+				}
+				scope:killer = { save_scope_as = child_killer }
+			}
+			# Fire on father
+			if = {
+				limit = {
+					exists = father
+					father = { is_alive = yes is_adult = yes }
+				}
+				random = {
+					chance = 50
+					father = {
+						trigger_event = { id = zzzzTB_trait_event.1008 }
+					}
+				}
+			}
+			# Fire on mother
+			if = {
+				limit = {
+					exists = mother
+					mother = { is_alive = yes is_adult = yes }
+				}
+				random = {
+					chance = 50
+					mother = {
+						trigger_event = { id = zzzzTB_trait_event.1008 }
+					}
+				}
+			}
+		}
+		# Also fire for adult children dying — parents grieve regardless of child's age
+		else_if = {
+			limit = {
+				is_adult = yes
+				OR = {
+					AND = {
+						exists = father
+						father = { is_alive = yes is_adult = yes }
+					}
+					AND = {
+						exists = mother
+						mother = { is_alive = yes is_adult = yes }
+					}
+				}
+			}
+			save_scope_as = dead_child
+			if = {
+				limit = {
+					exists = scope:killer
+					death_reason = death_murder
+				}
+				scope:killer = { save_scope_as = child_killer }
+			}
+			if = {
+				limit = {
+					exists = father
+					father = { is_alive = yes is_adult = yes }
+				}
+				random = {
+					chance = 50
+					father = {
+						trigger_event = { id = zzzzTB_trait_event.1008 }
+					}
+				}
+			}
+			if = {
+				limit = {
+					exists = mother
+					mother = { is_alive = yes is_adult = yes }
+				}
+				random = {
+					chance = 50
+					mother = {
+						trigger_event = { id = zzzzTB_trait_event.1008 }
+					}
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Duel Memory Check
+# Called quarterly on each playable ruler
+# Checks for recent won_duel or lost_duel memories and fires events
+######################################
+zzzzTB_trait_shift_duel_check = {
+	effect = {
+		# Check for recent duel victory
+		if = {
+			limit = {
+				NOT = { has_character_flag = tb_duel_won_processed }
+				any_memory = {
+					has_memory_type = won_duel
+					memory_age_years < 3
+				}
+			}
+			# Save the opponent for the event portrait
+			random_memory = {
+				limit = {
+					has_memory_type = won_duel
+					memory_age_years < 3
+				}
+				memory_participant:duel_loser = {
+					save_scope_as = duel_opponent
+				}
+			}
+			random = {
+				chance = 40
+				trigger_event = { id = zzzzTB_trait_event.1006 }
+			}
+		}
+		# Check for recent duel defeat
+		if = {
+			limit = {
+				NOT = { has_character_flag = tb_duel_lost_processed }
+				any_memory = {
+					has_memory_type = lost_duel
+					memory_age_years < 3
+				}
+			}
+			random_memory = {
+				limit = {
+					has_memory_type = lost_duel
+					memory_age_years < 3
+				}
+				memory_participant:duel_winner = {
+					save_scope_as = duel_opponent
+				}
+			}
+			random = {
+				chance = 40
+				trigger_event = { id = zzzzTB_trait_event.1007 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Spouse Dies
+# Root = dying character
+# Fires 1009 on each living spouse
+######################################
+zzzzTB_trait_shift_spouse_dies = {
+	effect = {
+		every_spouse = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+			}
+			root = { save_scope_as = dead_spouse }
+			random = {
+				chance = 60
+				trigger_event = { id = zzzzTB_trait_event.1009 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Parent Dies (Young Ruler)
+# Root = dying character
+# Fires 1010 on living children who are young rulers (<25)
+######################################
+zzzzTB_trait_shift_parent_dies = {
+	effect = {
+		every_child = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				is_ruler = yes
+				age < 25
+			}
+			root = { save_scope_as = dead_parent }
+			random = {
+				chance = 50
+				trigger_event = { id = zzzzTB_trait_event.1010 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Close Friend Dies
+# Root = the surviving friend, scope:target = the dying friend
+# Fires 1011 on the surviving friend
+######################################
+zzzzTB_trait_shift_friend_dies = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+			}
+			scope:target = { save_scope_as = dead_friend }
+			# Check if the dying friend was murdered by a known killer
+			if = {
+				limit = {
+					scope:target = {
+						death_reason = death_murder
+						exists = scope:killer
+					}
+				}
+				scope:killer = { save_scope_as = friend_killer }
+			}
+			random = {
+				chance = 50
+				trigger_event = { id = zzzzTB_trait_event.1011 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Murder Plot Discovered Against You
+# Root = the scheme
+# Fires 1012 on the target of a murder scheme
+######################################
+zzzzTB_trait_shift_murder_discovered = {
+	effect = {
+		if = {
+			limit = {
+				scheme_type = murder
+				exists = scheme_target_character
+				scheme_target_character = { is_alive = yes is_adult = yes }
+			}
+			scheme_owner = { save_scope_as = schemer }
+			random = {
+				chance = 45
+				scheme_target_character = {
+					trigger_event = { id = zzzzTB_trait_event.1012 }
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Your Scheme Exposed
+# Root = the scheme
+# Fires 1015 on the scheme owner
+######################################
+zzzzTB_trait_shift_scheme_exposed = {
+	effect = {
+		if = {
+			limit = {
+				exists = scheme_owner
+				scheme_owner = { is_alive = yes is_adult = yes has_trait = deceitful }
+			}
+			random = {
+				chance = 30
+				scheme_owner = {
+					trigger_event = { id = zzzzTB_trait_event.1015 }
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Friend Becomes Rival
+# Root = character, scope:target = the new rival
+# Fires 1013 only if the new rival was previously a friend
+######################################
+zzzzTB_trait_shift_friend_turned_rival = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				# We fire on any rival gain — the event text is generic enough
+				exists = scope:target
+				scope:target = { is_alive = yes }
+			}
+			scope:target = { save_scope_as = new_rival }
+			random = {
+				chance = 35
+				trigger_event = { id = zzzzTB_trait_event.1013 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Successful Murder
+# Root = dying character, scope:killer = known killer
+# Fires 1014 on the killer (just→arbitrary, honest→deceitful)
+######################################
+zzzzTB_trait_shift_murder_success = {
+	trigger = {
+		has_character_flag = about_to_die_but_not_dead_yet_flag
+		exists = scope:killer
+		# death_reason is not yet populated during on_death — scope:killer existing is sufficient
+		# for murder context since only murder schemes set scope:killer
+	}
+	effect = {
+		if = {
+			limit = {
+				scope:killer = {
+					is_alive = yes
+					is_adult = yes
+					OR = {
+						has_trait = just
+						has_trait = honest
+					}
+				}
+			}
+			root = { save_scope_as = murder_victim }
+			random = {
+				chance = 40
+				scope:killer = {
+					trigger_event = { id = zzzzTB_trait_event.1014 }
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Faction Fires Against You
+# Root = faction target (liege), scope:faction_leader
+# Fires 1016 on the liege
+######################################
+zzzzTB_trait_shift_faction_fires = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+			}
+			random = {
+				chance = 40
+				trigger_event = { id = zzzzTB_trait_event.1016 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Crush a Liberty Rebellion
+# on_war_won_defender: defender (liege) won against faction (attacker)
+# Only fires for liberty faction wars
+# Fires 1017 on the liege if the faction leader is their prisoner
+######################################
+zzzzTB_trait_shift_crush_rebellion = {
+	effect = {
+		if = {
+			limit = {
+				using_cb = liberty_faction_war
+				exists = scope:defender
+				exists = scope:attacker
+				scope:defender = { is_alive = yes is_adult = yes }
+				scope:attacker = {
+					is_alive = yes
+					is_imprisoned_by = scope:defender
+				}
+			}
+			scope:attacker = { save_scope_as = rebel_leader }
+			random = {
+				chance = 35
+				scope:defender = {
+					trigger_event = { id = zzzzTB_trait_event.1017 }
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Execute a Powerful Prisoner
+# on_death: root = dying prisoner, scope:killer = executioner
+# Fires 1018 on the executioner if victim was duke+ or councillor
+######################################
+zzzzTB_trait_shift_execute_powerful = {
+	trigger = {
+		has_character_flag = about_to_die_but_not_dead_yet_flag
+		exists = scope:killer
+		# Execution context: dying character is imprisoned by killer
+		is_imprisoned_by = scope:killer
+	}
+	effect = {
+		if = {
+			limit = {
+				scope:killer = { is_alive = yes is_adult = yes }
+				OR = {
+					highest_held_title_tier >= tier_duchy
+					any_liege_or_above = {
+						is_alive = yes
+						any_councillor = {
+							this = root
+						}
+					}
+				}
+			}
+			root = { save_scope_as = executed_prisoner }
+			random = {
+				chance = 40
+				scope:killer = {
+					trigger_event = { id = zzzzTB_trait_event.1018 }
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Torture Memory Check
+# Quarterly pulse — checks for recent torturer_memory
+# Fires 1019 once per lifetime
+######################################
+zzzzTB_trait_shift_torture_check = {
+	effect = {
+		if = {
+			limit = {
+				NOT = { has_character_flag = tb_has_tortured }
+				any_memory = {
+					has_memory_type = torturer_memory
+					memory_age_years < 3
+				}
+			}
+			random_memory = {
+				limit = {
+					has_memory_type = torturer_memory
+					memory_age_years < 3
+				}
+				if = {
+					limit = {
+						exists = memory_participant:victim
+						memory_participant:victim = { is_alive = yes }
+					}
+					memory_participant:victim = { save_scope_as = torture_victim }
+				}
+			}
+			random = {
+				chance = 45
+				trigger_event = { id = zzzzTB_trait_event.1019 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — War Started Tracker
+# on_war_started: sets a variable on both attacker and defender
+# Used by long peace check
+######################################
+zzzzTB_trait_shift_war_started_tracker = {
+	effect = {
+		# Set a 15-year flag on both participants — when it expires, they've been at peace 15 years
+		if = {
+			limit = {
+				exists = scope:attacker
+				scope:attacker = { is_alive = yes }
+			}
+			scope:attacker = {
+				add_character_flag = {
+					flag = tb_had_war_recently
+					years = 15
+				}
+			}
+		}
+		if = {
+			limit = {
+				exists = scope:defender
+				scope:defender = { is_alive = yes }
+			}
+			scope:defender = {
+				add_character_flag = {
+					flag = tb_had_war_recently
+					years = 15
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Long Peace Check
+# Quarterly pulse — checks if 15+ years since last war (flag expired)
+# Fires 1020 on the ruler
+######################################
+zzzzTB_trait_shift_long_peace_check = {
+	effect = {
+		if = {
+			limit = {
+				is_ruler = yes
+				is_at_war = no
+				NOT = { has_character_flag = tb_had_war_recently }
+				# Must have held primary title at least 15 years
+				primary_title = { title_held_years >= 15 }
+			}
+			random = {
+				chance = 30
+				trigger_event = { id = zzzzTB_trait_event.1020 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Title Granted
+# on_title_gain: root = new holder, scope:title, scope:previous_holder
+# Fires 1021 on the previous holder (the one who granted it)
+######################################
+zzzzTB_trait_shift_title_granted = {
+	effect = {
+		if = {
+			limit = {
+				exists = scope:previous_holder
+				scope:previous_holder = {
+					is_alive = yes
+					is_adult = yes
+					has_trait = greedy
+					# The new holder must be their vassal (a grant, not usurpation)
+					root = { is_vassal_of = prev }
+				}
+			}
+			random = {
+				chance = 25
+				scope:previous_holder = {
+					trigger_event = { id = zzzzTB_trait_event.1021 }
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Title Revoked Tyrannically
+# on_title_lost: root = old holder, scope:title, scope:new_holder
+# Fires 1022 on the new holder if they're the liege (revocation)
+######################################
+zzzzTB_trait_shift_title_revoked = {
+	effect = {
+		if = {
+			limit = {
+				exists = scope:new_holder
+				scope:new_holder = {
+					is_alive = yes
+					is_adult = yes
+					# Old holder is/was vassal of new holder — this is revocation not usurpation
+					root = {
+						OR = {
+							is_vassal_of = prev
+							liege = prev
+						}
+					}
+					# Check tyranny — new holder gained tyranny recently (proxy for unjust revocation)
+					tyranny >= 1
+				}
+			}
+			random = {
+				chance = 35
+				scope:new_holder = {
+					trigger_event = { id = zzzzTB_trait_event.1022 }
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Imprisonment Tracker
+# on_imprison: sets a 2-year flag on the prisoner
+# When it expires and they're still imprisoned, the pulse check fires 1023
+######################################
+zzzzTB_trait_shift_imprisonment_tracker = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+			}
+			add_character_flag = {
+				flag = tb_imprisoned_recently
+				years = 2
+			}
+		}
+	}
+}
+
+# Imprisonment check (1023) REMOVED from on_actions
+# Event has its own trigger (is_imprisoned = yes), fired from random_events in quarterly pulse
+
+######################################
+# Trait Fluidity — Released from Prison
+# on_release_from_prison: fires 1024 (not an escape)
+######################################
+zzzzTB_trait_shift_prison_release = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				NOT = { has_character_flag = escaped_from_prison_flag }
+			}
+			# Clean up imprisonment tracking flags
+			remove_character_flag = tb_imprisoned_recently
+			remove_character_flag = tb_imprisoned_over_2_years
+			random = {
+				chance = 45
+				trigger_event = { id = zzzzTB_trait_event.1024 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Escaped from Prison
+# on_release_from_prison: fires 1025 (escape only)
+######################################
+zzzzTB_trait_shift_prison_escape = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				has_character_flag = escaped_from_prison_flag
+			}
+			remove_character_flag = tb_imprisoned_recently
+			remove_character_flag = tb_imprisoned_over_2_years
+			random = {
+				chance = 45
+				trigger_event = { id = zzzzTB_trait_event.1025 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Forced Conversion
+# on_character_faith_change: fires 1028 if imprisoned (forced)
+######################################
+zzzzTB_trait_shift_forced_conversion = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				has_trait = zealous
+				is_imprisoned = yes
+			}
+			random = {
+				chance = 75
+				trigger_event = { id = zzzzTB_trait_event.1028 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Gain a Rival
+# on_set_relation_rival: fires 1030 (forgiving→vengeful, calm→wrathful)
+######################################
+zzzzTB_trait_shift_gain_rival = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				exists = scope:target
+				scope:target = { is_alive = yes }
+			}
+			scope:target = { save_scope_as = new_rival }
+			random = {
+				chance = 35
+				trigger_event = { id = zzzzTB_trait_event.1030 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Befriend Someone
+# on_set_relation_friend: fires 1031 (paranoid→trusting, shy→gregarious)
+######################################
+zzzzTB_trait_shift_befriend = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				exists = scope:target
+				scope:target = { is_alive = yes }
+			}
+			scope:target = { save_scope_as = new_friend }
+			random = {
+				chance = 30
+				trigger_event = { id = zzzzTB_trait_event.1031 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Old Age
+# on_birthday: fires 1033 when character turns 50
+######################################
+zzzzTB_trait_shift_old_age = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				age = 50
+			}
+			random = {
+				chance = 40
+				trigger_event = { id = zzzzTB_trait_event.1033 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Pilgrimage Memory Check
+# Quarterly pulse — checks for recent completed_pilgrimage memory
+######################################
+zzzzTB_trait_shift_pilgrimage_check = {
+	effect = {
+		if = {
+			limit = {
+				NOT = { has_character_flag = tb_pilgrimage_processed }
+				any_memory = {
+					has_memory_type = completed_pilgrimage
+					memory_age_years < 3
+				}
+			}
+			random = {
+				chance = 35
+				trigger_event = { id = zzzzTB_trait_event.1026 }
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Feast Check
+# Quarterly pulse — checks for hosted_feast_opinion modifier
+######################################
+zzzzTB_trait_shift_feast_check = {
+	effect = {
+		if = {
+			limit = {
+				has_trait = shy
+				NOT = { has_character_flag = tb_feast_processed }
+				any_vassal = {
+					has_opinion_modifier = {
+						modifier = hosted_feast_opinion
+						target = root
+					}
+				}
+			}
+			random = {
+				chance = 30
+				trigger_event = { id = zzzzTB_trait_event.1029 }
+			}
+		}
+	}
+}
+
+# Adultery (1032) and Disease (1034) checks REMOVED from on_actions
+# Events have their own trigger + weight_multiplier blocks
+# Now fired directly from random_events in quarterly_playable_pulse
+
+######################################
+# Trait Fluidity — Gap Fill Wrappers
+######################################
+
+######################################
+# Mercy — Release a Prisoner You Hate
+# on_release_from_prison: root = released prisoner, scope:imprisoner
+# Fires 1035 on the imprisoner if they released someone they hate
+######################################
+zzzzTB_trait_shift_mercy = {
+	effect = {
+		if = {
+			limit = {
+				exists = scope:imprisoner
+				scope:imprisoner = {
+					is_alive = yes
+					is_adult = yes
+					OR = {
+						has_trait = callous
+						has_trait = vengeful
+					}
+				}
+				# Released someone with bad opinion or a rival
+				OR = {
+					opinion = {
+						target = scope:imprisoner
+						value < -20
+					}
+					has_relation_rival = scope:imprisoner
+				}
+			}
+			save_scope_as = released_prisoner
+			random = {
+				chance = 35
+				scope:imprisoner = {
+					trigger_event = { id = zzzzTB_trait_event.1035 }
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Childbirth — A New Light
+# on_birth_father / on_birth_mother: root = parent, scope:child
+# Fires 1036 on the parent if they have callous or wrathful
+######################################
+zzzzTB_trait_shift_childbirth = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				OR = {
+					has_trait = callous
+					has_trait = wrathful
+				}
+			}
+			random = {
+				chance = 25
+				trigger_event = { id = zzzzTB_trait_event.1036 }
+			}
+		}
+	}
+}
+
+######################################
+# Savior's Pride — Won a Defensive War
+# on_war_won_defender: scope:defender = winner, scope:attacker = loser
+# Fires 1037 on the defender if they have humble
+######################################
+zzzzTB_trait_shift_savior_pride = {
+	effect = {
+		if = {
+			limit = {
+				exists = scope:defender
+				scope:defender = {
+					is_alive = yes
+					is_adult = yes
+					has_trait = humble
+				}
+			}
+			random = {
+				chance = 30
+				scope:defender = {
+					trigger_event = { id = zzzzTB_trait_event.1037 }
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Lover Gained — The Forbidden Taste
+# on_set_relation_lover: root = character, scope:target = new lover
+# Fires 1038 on root if they have chaste
+######################################
+zzzzTB_trait_shift_lover_gained = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				has_trait = chaste
+				exists = scope:target
+				scope:target = { is_alive = yes }
+			}
+			scope:target = { save_scope_as = new_lover }
+			random = {
+				chance = 40
+				trigger_event = { id = zzzzTB_trait_event.1038 }
+			}
+		}
+	}
+}
+
+######################################
+# Building Completed — The Fruits of Labor
+# on_building_completed: root = province, scope:character = builder
+# Fires 1039 on the builder if they have lazy and built in their capital
+######################################
+zzzzTB_trait_shift_building_completed = {
+	effect = {
+		if = {
+			limit = {
+				exists = scope:character
+				scope:character = {
+					is_alive = yes
+					is_adult = yes
+					has_trait = lazy
+				}
+				# Only fire for buildings in their capital province
+				root = scope:character.capital_province
+			}
+			random = {
+				chance = 30
+				scope:character = {
+					trigger_event = { id = zzzzTB_trait_event.1039 }
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Holy War Lost — Faith Abandoned
+# on_war_won_defender: scope:attacker = loser, scope:war = war object
+# Fires 1040 on the attacker if they lost a holy war and have zealous
+######################################
+zzzzTB_trait_shift_holy_war_lost = {
+	effect = {
+		if = {
+			limit = {
+				exists = scope:attacker
+				scope:attacker = {
+					is_alive = yes
+					is_adult = yes
+					has_trait = zealous
+				}
+			}
+			random = {
+				chance = 40
+				scope:attacker = {
+					trigger_event = { id = zzzzTB_trait_event.1040 }
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Long Marriage — Grown Together
+# on_birthday: root = character having birthday
+# Fires 1041 if married 15+ years with good spouse opinion
+# Cheap early-out: exists primary_spouse + trait check
+######################################
+zzzzTB_trait_shift_long_marriage = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				exists = primary_spouse
+				OR = {
+					has_trait = paranoid
+					has_trait = wrathful
+				}
+				# Married for at least 15 years — use marriage memory age
+				any_memory = {
+					has_memory_type = married
+					memory_age_years >= 15
+				}
+			}
+			random = {
+				chance = 25
+				trigger_event = { id = zzzzTB_trait_event.1041 }
+			}
+		}
+	}
+}
+
+######################################
+# Prosperity — The Feast of Plenty
+# on_birthday — high gold + capital development
+# Cheap early-out: trait check first
+######################################
+zzzzTB_trait_shift_prosperity_check = {
+	effect = {
+		if = {
+			limit = {
+				is_ruler = yes
+				OR = {
+					has_trait = temperate
+					has_trait = generous
+				}
+				gold >= 300
+				capital_county = {
+					development_level >= 20
+				}
+			}
+			random = {
+				chance = 20
+				trigger_event = { id = zzzzTB_trait_event.1042 }
+			}
+		}
+	}
+}
+
+######################################
+# Scarcity — Scarcity's Teacher
+# on_birthday — in debt
+# Cheap early-out: trait check first
+######################################
+zzzzTB_trait_shift_scarcity_check = {
+	effect = {
+		if = {
+			limit = {
+				is_ruler = yes
+				has_trait = gluttonous
+				gold < 0
+			}
+			random = {
+				chance = 20
+				trigger_event = { id = zzzzTB_trait_event.1043 }
+			}
+		}
+	}
+}
+
+######################################
+# Piety Loss — Doubt Creeps In
+# on_piety_level_loss: root = character
+# Fires 1045 on zealous characters whose piety drops
+######################################
+zzzzTB_trait_shift_piety_loss = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				has_trait = zealous
+			}
+			random = {
+				chance = 30
+				trigger_event = { id = zzzzTB_trait_event.1045 }
+			}
+		}
+	}
+}
+
+######################################
+# Prestige Gain — The Weight of Acclaim
+# on_prestige_level_gain: root = character
+# Fires 1046 on humble characters whose prestige rises
+######################################
+zzzzTB_trait_shift_prestige_gain = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				has_trait = humble
+			}
+			random = {
+				chance = 30
+				trigger_event = { id = zzzzTB_trait_event.1046 }
+			}
+		}
+	}
+}
+
+######################################
+# Comfort — The Comfort of Success
+# on_birthday: root = character
+# Fires 1047 on diligent characters at peace 15+ years with high gold
+######################################
+zzzzTB_trait_shift_comfort_check = {
+	effect = {
+		if = {
+			limit = {
+				is_ruler = yes
+				has_trait = diligent
+				is_at_war = no
+				NOT = { has_character_flag = tb_had_war_recently }
+				primary_title = { title_held_years >= 15 }
+				gold >= 200
+			}
+			random = {
+				chance = 20
+				trigger_event = { id = zzzzTB_trait_event.1047 }
+			}
+		}
+	}
+}
+
+######################################
+# Friend's Example — A Friend's Example
+# on_set_relation_friend: root = character, scope:target = new friend
+# Fires 1048 if the new friend has just or forgiving trait
+# and root has arbitrary or vengeful
+######################################
+zzzzTB_trait_shift_friend_example = {
+	effect = {
+		if = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				exists = scope:target
+				scope:target = { is_alive = yes }
+				OR = {
+					has_trait = arbitrary
+					has_trait = vengeful
+				}
+				# The friend must model the virtue you lack
+				scope:target = {
+					OR = {
+						has_trait = just
+						has_trait = forgiving
+					}
+				}
+			}
+			scope:target = { save_scope_as = new_friend }
+			random = {
+				chance = 35
+				trigger_event = { id = zzzzTB_trait_event.1048 }
+			}
+		}
+	}
+}

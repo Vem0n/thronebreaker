@@ -1,0 +1,132 @@
+﻿namespace = zzzzTB_vassal_stance
+
+######################################
+# 1000 — Vassal Stance Overview
+# Fired from decision — shows player their vassal divisions
+# Each option displays the vassals of that stance in the tooltip
+# Root = the player character
+######################################
+zzzzTB_vassal_stance.1000 = {
+	type = character_event
+	title = zzzzTB_vassal_stance.1000.t
+	desc = zzzzTB_vassal_stance.1000.desc
+
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+
+	trigger = {
+		is_ruler = yes
+	}
+
+	immediate = {}
+
+	# Glory Hound
+	option = {
+		name = zzzzTB_vassal_stance.1000.glory_hound
+		trigger = {
+			variable_list_size = { name = tb_glory_hound_vassals value >= 1 }
+		}
+		custom_tooltip = zzzzTB_stance_glory_hound_header_tt
+		every_in_list = {
+			variable = tb_glory_hound_vassals
+			limit = { is_alive = yes }
+			custom_description = {
+				text = zzzzTB_vassal_stance_entry_tt
+				subject = this
+			}
+		}
+	}
+
+	# Courtly
+	option = {
+		name = zzzzTB_vassal_stance.1000.courtly
+		trigger = {
+			variable_list_size = { name = tb_courtly_vassals value >= 1 }
+		}
+		custom_tooltip = zzzzTB_stance_courtly_header_tt
+		every_in_list = {
+			variable = tb_courtly_vassals
+			limit = { is_alive = yes }
+			custom_description = {
+				text = zzzzTB_vassal_stance_entry_tt
+				subject = this
+			}
+		}
+	}
+
+	# Zealot
+	option = {
+		name = zzzzTB_vassal_stance.1000.zealot
+		trigger = {
+			variable_list_size = { name = tb_zealot_vassals value >= 1 }
+		}
+		custom_tooltip = zzzzTB_stance_zealot_header_tt
+		every_in_list = {
+			variable = tb_zealot_vassals
+			limit = { is_alive = yes }
+			custom_description = {
+				text = zzzzTB_vassal_stance_entry_tt
+				subject = this
+			}
+		}
+	}
+
+	# Parochial
+	option = {
+		name = zzzzTB_vassal_stance.1000.parochial
+		trigger = {
+			variable_list_size = { name = tb_parochial_vassals value >= 1 }
+		}
+		custom_tooltip = zzzzTB_stance_parochial_header_tt
+		every_in_list = {
+			variable = tb_parochial_vassals
+			limit = { is_alive = yes }
+			custom_description = {
+				text = zzzzTB_vassal_stance_entry_tt
+				subject = this
+			}
+		}
+	}
+
+	# Belligerent
+	option = {
+		name = zzzzTB_vassal_stance.1000.belligerent
+		trigger = {
+			variable_list_size = { name = tb_belligerent_vassals value >= 1 }
+		}
+		custom_tooltip = zzzzTB_stance_belligerent_header_tt
+		every_in_list = {
+			variable = tb_belligerent_vassals
+			limit = { is_alive = yes }
+			custom_description = {
+				text = zzzzTB_vassal_stance_entry_tt
+				subject = this
+			}
+		}
+	}
+
+	# Minority
+	option = {
+		name = zzzzTB_vassal_stance.1000.minority
+		trigger = {
+			variable_list_size = { name = tb_minority_vassals value >= 1 }
+		}
+		custom_tooltip = zzzzTB_stance_minority_header_tt
+		every_in_list = {
+			variable = tb_minority_vassals
+			limit = { is_alive = yes }
+			custom_description = {
+				text = zzzzTB_vassal_stance_entry_tt
+				subject = this
+			}
+		}
+	}
+
+	# Dismiss
+	option = {
+		name = zzzzTB_vassal_stance.1000.dismiss
+	}
+}

@@ -1,0 +1,50 @@
+﻿######################################
+# Thronebreaker — Ancient Birthright Patch
+# Congenital Degradation for Exotic Beauty Traits
+#
+# AB adds a 4-tier exotic beauty system (exotic_beauty_good_1 through 4)
+# Engine doesn't degrade tiers, so we do it on birth like the base TB patch
+#
+# Root = the newborn child
+######################################
+
+on_birth_child = {
+	on_actions = {
+		zzzzTB_ab_exotic_beauty_degradation
+	}
+}
+
+zzzzTB_ab_exotic_beauty_degradation = {
+	effect = {
+		# TIER 4 → 65% degrade to tier 3, 15% degrade to tier 2, 5% degrade to tier 1, 15% keep
+		if = {
+			limit = { has_trait = exotic_beauty_good_4 }
+			random_list = {
+				65 = { remove_trait = exotic_beauty_good_4 add_trait = exotic_beauty_good_3 }
+				15 = { remove_trait = exotic_beauty_good_4 add_trait = exotic_beauty_good_2 }
+				5 =  { remove_trait = exotic_beauty_good_4 add_trait = exotic_beauty_good_1 }
+				15 = { }
+			}
+		}
+		# TIER 3 → 60% degrade to tier 2, 15% degrade to tier 1, 25% keep
+		if = {
+			limit = { has_trait = exotic_beauty_good_3 NOT = { has_trait = exotic_beauty_good_4 } }
+			random_list = {
+				60 = { remove_trait = exotic_beauty_good_3 add_trait = exotic_beauty_good_2 }
+				15 = { remove_trait = exotic_beauty_good_3 add_trait = exotic_beauty_good_1 }
+				25 = { }
+			}
+		}
+		# TIER 2 → 40% degrade to tier 1, 60% keep
+		if = {
+			limit = {
+				has_trait = exotic_beauty_good_2
+				NOR = { has_trait = exotic_beauty_good_3 has_trait = exotic_beauty_good_4 }
+			}
+			random_list = {
+				40 = { remove_trait = exotic_beauty_good_2 add_trait = exotic_beauty_good_1 }
+				60 = { }
+			}
+		}
+	}
+}

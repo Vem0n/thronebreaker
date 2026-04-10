@@ -1,0 +1,24 @@
+﻿death_tb_dragon_smoking_sea = {
+	public_knowledge = yes
+	icon = "death_dragon.dds"
+}
+death_tb_dragon_flew_east = {
+	public_knowledge = yes
+	icon = "death_dragon.dds"
+}
+death_tb_dragon_flew_west = {
+	public_knowledge = yes
+	icon = "death_dragon.dds"
+}
+death_tb_dragon_sothoryos = {
+	public_knowledge = yes
+	icon = "death_dragon.dds"
+}
+death_tb_dragon_ulthos = {
+	public_knowledge = yes
+	icon = "death_dragon.dds"
+}
+death_tb_dragon_torn_apart = {
+	public_knowledge = yes
+	icon = "death_dragon.dds"
+}

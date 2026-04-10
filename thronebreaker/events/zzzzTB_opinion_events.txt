@@ -1,0 +1,475 @@
+﻿namespace = zzzzTB_opinion
+
+######################################
+# Border Dispute Event Chain
+# 1000 — Court event: liege resolves dispute (persistent throne room)
+# 1001 — Follow-up: county holder accepts or rebels
+######################################
+
+zzzzTB_opinion.1000 = {
+	type = court_event
+	title = zzzzTB_opinion.1000.t
+	desc = zzzzTB_opinion.1000.desc
+
+	theme = realm
+	override_sound = { reference = event:/SFX/Events/Themes/sfx_event_theme_type_generic }
+
+	court_scene = {
+		button_position_character = scope:title_owner
+		court_event_force_open = no
+		show_timeout_info = yes
+		should_pause_time = yes
+		roles = {
+			scope:title_owner = {
+				group = petitioners_group
+				animation = anger
+			}
+			scope:dejure_owner = {
+				group = petitioners_group
+				animation = dismissal
+			}
+		}
+	}
+
+	trigger = {
+		any_vassal = {
+			any_held_title = {
+				tier = tier_duchy
+				any_de_jure_county = {
+					NOT = { holder = prev.holder }
+					holder = {
+						NOT = { this = root }
+						liege = root
+						domain_size >= 2
+					}
+				}
+			}
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+	}
+
+	immediate = {
+		save_scope_as = ruling_liege
+
+		# Find the de jure claimant (duchy holder)
+		random_vassal = {
+			limit = {
+				any_held_title = {
+					tier = tier_duchy
+					any_de_jure_county = {
+						NOT = { holder = prev.holder }
+						holder = {
+							NOT = { this = root }
+							liege = root
+							domain_size >= 2
+						}
+					}
+				}
+			}
+			save_scope_as = dejure_owner
+		}
+
+		# Find the contested county and its holder
+		scope:dejure_owner = {
+			random_held_title = {
+				limit = {
+					tier = tier_duchy
+					any_de_jure_county = {
+						NOT = { holder = scope:dejure_owner }
+						holder = {
+							NOT = { this = root }
+							liege = root
+							domain_size >= 2
+						}
+					}
+				}
+				save_scope_as = dejure_duchy
+				random_de_jure_county = {
+					limit = {
+						NOT = { holder = scope:dejure_owner }
+						holder = {
+							NOT = { this = root }
+							liege = root
+							domain_size >= 2
+						}
+					}
+					save_scope_as = contested_county
+				}
+			}
+		}
+
+		scope:contested_county.holder = {
+			save_scope_as = title_owner
+		}
+	}
+
+	# Option 1: Sort it out among yourselves (TIMEOUT DEFAULT — listed first)
+	option = {
+		name = zzzzTB_opinion.1000.e
+		custom_tooltip = zzzzTB_opinion.1000.e.tt
+		add_prestige = minor_prestige_loss
+		scope:title_owner = {
+			add_opinion = {
+				target = root
+				modifier = tb_border_dispute_useless_ruler
+			}
+		}
+		scope:dejure_owner = {
+			add_opinion = {
+				target = root
+				modifier = tb_border_dispute_useless_ruler
+			}
+		}
+		stress_impact = {
+			just = 18
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				add = 20
+				has_trait = lazy
+			}
+			modifier = {
+				add = 10
+				has_trait = content
+			}
+		}
+	}
+
+	# Option 2: [HIGH DIPLOMACY] They will share the land's goods
+	option = {
+		name = zzzzTB_opinion.1000.a
+		trigger = {
+			diplomacy >= 16
+		}
+		custom_tooltip = zzzzTB_opinion.1000.a.tt
+		add_prestige = minor_prestige_gain
+		scope:title_owner = {
+			add_opinion = {
+				target = root
+				modifier = tb_border_dispute_shared
+			}
+		}
+		scope:dejure_owner = {
+			add_opinion = {
+				target = root
+				modifier = tb_border_dispute_shared
+			}
+		}
+		stress_impact = {
+			just = 10
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				add = 40
+				diplomacy >= 20
+			}
+			modifier = {
+				add = 20
+				has_trait = diplomat
+			}
+		}
+	}
+
+	# Option 3: [ARBITRARY] They are MY vassals and this is MY land
+	option = {
+		name = zzzzTB_opinion.1000.b
+		trigger = {
+			has_trait = arbitrary
+		}
+		custom_tooltip = zzzzTB_opinion.1000.b.tt
+		scope:title_owner = {
+			add_opinion = {
+				target = root
+				modifier = tb_border_dispute_tyrant_seizure
+			}
+		}
+		scope:dejure_owner = {
+			add_opinion = {
+				target = root
+				modifier = tb_border_dispute_tyrant_seizure
+			}
+		}
+		create_title_and_vassal_change = {
+			type = revoked
+			save_scope_as = title_change
+			add_claim_on_loss = yes
+		}
+		scope:contested_county = {
+			change_title_holder = {
+				holder = root
+				change = scope:title_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:title_change
+		stress_impact = {
+			just = 46
+		}
+		ai_chance = {
+			base = 5
+			modifier = {
+				add = 20
+				has_trait = greedy
+			}
+			modifier = {
+				add = 15
+				has_trait = ambitious
+			}
+		}
+	}
+
+	# Option 4: The land is held by title_owner and it will remain so
+	option = {
+		name = zzzzTB_opinion.1000.c
+		custom_tooltip = zzzzTB_opinion.1000.c.tt
+		scope:title_owner = {
+			add_opinion = {
+				target = root
+				modifier = tb_border_dispute_upheld_my_rights
+			}
+		}
+		scope:dejure_owner = {
+			add_opinion = {
+				target = root
+				modifier = tb_border_dispute_denied_my_claim
+			}
+		}
+		stress_impact = {
+			just = 20
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				add = 20
+				opinion = {
+					target = scope:title_owner
+					value >= 40
+				}
+			}
+			modifier = {
+				add = -15
+				opinion = {
+					target = scope:dejure_owner
+					value >= 40
+				}
+			}
+		}
+	}
+
+	# Option 5: It belongs to dejure_owner by right
+	option = {
+		name = zzzzTB_opinion.1000.d
+		custom_tooltip = zzzzTB_opinion.1000.d.tt
+		scope:title_owner = {
+			trigger_event = zzzzTB_opinion.1001
+		}
+		stress_impact = {
+			just = -16
+		}
+		ai_chance = {
+			base = 25
+			modifier = {
+				add = 30
+				has_trait = just
+			}
+			modifier = {
+				add = 15
+				opinion = {
+					target = scope:dejure_owner
+					value >= 40
+				}
+			}
+			modifier = {
+				add = -20
+				opinion = {
+					target = scope:title_owner
+					value >= 40
+				}
+			}
+		}
+	}
+}
+
+######################################
+# Follow-up: County holder responds to ruling
+# Root = title_owner (the vassal losing the county)
+# scope:ruling_liege = the liege who made the ruling
+# scope:dejure_owner = who the county is being given to
+# scope:contested_county = the county in question
+######################################
+
+zzzzTB_opinion.1001 = {
+	type = character_event
+	title = zzzzTB_opinion.1001.t
+	desc = zzzzTB_opinion.1001.desc
+
+	theme = vassal
+	left_portrait = {
+		character = scope:ruling_liege
+		animation = personality_bold
+	}
+	right_portrait = {
+		character = scope:dejure_owner
+		animation = schadenfreude
+	}
+
+	# Accept the ruling
+	option = {
+		name = zzzzTB_opinion.1001.a
+		create_title_and_vassal_change = {
+			type = revoked
+			save_scope_as = title_change
+			add_claim_on_loss = yes
+		}
+		scope:contested_county = {
+			change_title_holder = {
+				holder = scope:dejure_owner
+				change = scope:title_change
+			}
+		}
+		resolve_title_and_vassal_change = scope:title_change
+		add_opinion = {
+			target = scope:ruling_liege
+			modifier = tb_border_dispute_land_revoked
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = content
+			}
+			modifier = {
+				add = 30
+				has_trait = craven
+			}
+			modifier = {
+				add = 20
+				opinion = {
+					target = scope:ruling_liege
+					value >= 50
+				}
+			}
+			modifier = {
+				add = -30
+				has_trait = ambitious
+			}
+			modifier = {
+				add = -20
+				has_trait = brave
+			}
+		}
+	}
+
+	# Refuse — rebellion
+	option = {
+		name = zzzzTB_opinion.1001.b
+		add_opinion = {
+			target = scope:ruling_liege
+			modifier = tb_border_dispute_land_revoked
+		}
+		war_for_revoke_effect = {
+			LIEGE = scope:ruling_liege
+			REBEL = root
+		}
+		ai_chance = {
+			base = 30
+			modifier = {
+				add = 40
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 30
+				has_trait = brave
+			}
+			modifier = {
+				add = 20
+				has_trait = wrathful
+			}
+			modifier = {
+				add = -30
+				has_trait = content
+			}
+			modifier = {
+				add = -30
+				has_trait = craven
+			}
+			modifier = {
+				add = -20
+				opinion = {
+					target = scope:ruling_liege
+					value >= 50
+				}
+			}
+		}
+	}
+}
+
+######################################
+# 2000 — Delayed Grand Wedding Check (hidden)
+# Fires 180 days after marriage
+# root = the married character (ruler or heir)
+# Checks if courtly vassals got prestigious_wedding_opinion
+# If not, applies non_prestigious_wedding_opinion (vanilla unused modifier, -10 for 10 years)
+######################################
+
+zzzzTB_opinion.2000 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		is_alive = yes
+		is_married = yes
+	}
+
+	immediate = {
+		# Determine who the liege is — either root is the ruler, or root's liege
+		if = {
+			limit = {
+				is_ruler = yes
+				any_vassal = { has_vassal_stance = courtly }
+			}
+			save_scope_as = relevant_ruler
+		}
+		else_if = {
+			limit = {
+				exists = liege
+				NOT = { liege = this }
+			}
+			liege = { save_scope_as = relevant_ruler }
+		}
+
+		# Check each courtly vassal — if they don't have prestigious_wedding_opinion
+		# or hosted_wedding_opinion, the wedding wasn't grand
+		if = {
+			limit = { exists = scope:relevant_ruler }
+			scope:relevant_ruler = {
+				every_in_list = {
+					variable = tb_courtly_vassals
+					limit = {
+						is_alive = yes
+						NOT = {
+							has_opinion_modifier = {
+								modifier = prestigious_wedding_opinion
+								target = root
+							}
+						}
+						NOT = {
+							has_opinion_modifier = {
+								modifier = hosted_wedding_opinion
+								target = scope:relevant_ruler
+							}
+						}
+					}
+					add_opinion = {
+						target = scope:relevant_ruler
+						modifier = non_prestigious_wedding_opinion
+					}
+				}
+			}
+		}
+	}
+}

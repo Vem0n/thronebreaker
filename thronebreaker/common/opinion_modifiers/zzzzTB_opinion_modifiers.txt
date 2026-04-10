@@ -1,0 +1,703 @@
+﻿# Thronebreaker — Opinion Modifiers
+# Replaces vanilla flat POWERFUL_VASSAL_WITHOUT_COUNCIL_POSITION = -40
+
+# Stacking resentment: -5 per quarter, applied each pulse
+# Caps at -80 via tb_snubbed_count variable (16 stacks). Removed entirely when given council seat.
+tb_powerful_vassal_snubbed = {
+	opinion = -5
+	stacking = yes
+}
+
+######################################
+# Border Dispute Opinion Modifiers
+######################################
+
+# Option 1: Shared the land's goods — both vassals disgruntled
+# -10 decaying at 2/year = gone in 5 years
+tb_border_dispute_shared = {
+	opinion = -10
+	years = 5
+	decaying = yes
+}
+
+# Option 2: Liege seized the land — both vassals outraged
+# -60 decaying at 0.5/year = 120 years (effectively permanent)
+tb_border_dispute_tyrant_seizure = {
+	opinion = -60
+	years = 120
+	decaying = yes
+}
+
+# Option 3: Upheld current holder's rights
+tb_border_dispute_upheld_my_rights = {
+	opinion = 20
+	years = 20
+	decaying = yes
+}
+
+tb_border_dispute_denied_my_claim = {
+	opinion = -30
+	years = 20
+	decaying = yes
+}
+
+# Option 4: Ruled in favor of de jure owner
+tb_border_dispute_land_revoked = {
+	opinion = -40
+	years = 20
+	decaying = yes
+}
+
+# Option 5: Liege refused to resolve the dispute
+tb_border_dispute_useless_ruler = {
+	opinion = -15
+	years = 10
+	decaying = yes
+}
+
+######################################
+# Ambition Frustration — Conquest Resentment
+######################################
+
+# Ambitious vassal resents liege winning wars without sharing spoils
+# Applied per -5 increments via variable tracking, stacking
+# Removed when vassal receives a title
+tb_conquest_resentment = {
+	opinion = -5
+	stacking = yes
+}
+
+######################################
+# Tax Burden Resentment
+######################################
+
+# Base obligation opinion (applied by tier)
+tb_tax_burden_normal = {
+	opinion = -15
+}
+
+tb_tax_burden_high = {
+	opinion = -30
+}
+
+# Trait adjustments — stacked on top of base
+tb_tax_burden_greedy = {
+	opinion = -15
+}
+
+tb_tax_burden_greedy_high = {
+	opinion = -20
+}
+
+tb_tax_burden_ambitious = {
+	opinion = -10
+}
+
+tb_tax_burden_ambitious_high = {
+	opinion = -15
+}
+
+tb_tax_burden_arrogant = {
+	opinion = -5
+}
+
+tb_tax_burden_arrogant_high = {
+	opinion = -10
+}
+
+tb_tax_burden_generous = {
+	opinion = 15
+}
+
+tb_tax_burden_generous_high = {
+	opinion = 5
+}
+
+tb_tax_burden_humble = {
+	opinion = 5
+}
+
+tb_tax_burden_humble_high = {
+	opinion = -5
+}
+
+# Crown Authority Tax Burden — flat values, replace base tax burden
+tb_tax_burden_crown_low = {
+	opinion = -20
+}
+tb_tax_burden_crown_high = {
+	opinion = -40
+}
+tb_tax_burden_crown_absolute = {
+	opinion = -60
+}
+
+######################################
+# Whispered Doubts — Military Reputation
+######################################
+
+# Negative: applied per lost battle (-5) or lost war (-20 = 4 stacks)
+######################################
+# Education Respect — Glory Hound vassals judge liege's martial education
+######################################
+
+# Wrong education: warlike vassal sees a non-military leader
+tb_glory_hound_wrong_education = {
+	opinion = -10
+}
+
+# Right education, scaling by tier
+tb_glory_hound_martial_edu_1 = {
+	opinion = 2
+}
+
+tb_glory_hound_martial_edu_2 = {
+	opinion = 4
+}
+
+tb_glory_hound_martial_edu_3 = {
+	opinion = 6
+}
+
+tb_glory_hound_martial_edu_4 = {
+	opinion = 8
+}
+
+tb_glory_hound_martial_edu_5 = {
+	opinion = 10
+}
+
+# Failed to defend vassal's land in an external conquest war
+tb_failed_to_defend_me = {
+	opinion = -40
+	years = 20
+	decaying = yes
+}
+
+tb_whispered_doubts_negative = {
+	opinion = -5
+	stacking = yes
+	min = -40
+	years = 10
+	decaying = yes
+}
+
+# Positive: applied per won battle (+5) or won war (+10 = 2 stacks)
+tb_whispered_doubts_positive = {
+	opinion = 5
+	stacking = yes
+	max = 20
+	years = 10
+	decaying = yes
+}
+
+######################################
+# Glory Hound — Liege Prestige Level
+######################################
+
+tb_glory_hound_prestige_exalted = {
+	opinion = 10
+}
+
+tb_glory_hound_prestige_illustrious = {
+	opinion = 5
+}
+
+tb_glory_hound_prestige_disgraced = {
+	opinion = -10
+}
+
+tb_glory_hound_prestige_low = {
+	opinion = -20
+}
+
+######################################
+# Glory Hound — Marshal Competence
+######################################
+
+tb_glory_hound_marshal_competent = {
+	opinion = 10
+}
+
+tb_glory_hound_marshal_incompetent = {
+	opinion = -20
+}
+
+######################################
+# Courtly — Education Respect (diplomacy/intrigue)
+######################################
+
+tb_courtly_wrong_education = {
+	opinion = -10
+}
+
+tb_courtly_diplo_edu_1 = {
+	opinion = 2
+}
+
+tb_courtly_diplo_edu_2 = {
+	opinion = 4
+}
+
+tb_courtly_diplo_edu_3 = {
+	opinion = 6
+}
+
+tb_courtly_diplo_edu_4 = {
+	opinion = 8
+}
+
+tb_courtly_diplo_edu_5 = {
+	opinion = 10
+}
+
+tb_courtly_intrigue_edu_1 = {
+	opinion = 2
+}
+
+tb_courtly_intrigue_edu_2 = {
+	opinion = 4
+}
+
+tb_courtly_intrigue_edu_3 = {
+	opinion = 6
+}
+
+tb_courtly_intrigue_edu_4 = {
+	opinion = 8
+}
+
+tb_courtly_intrigue_edu_5 = {
+	opinion = 10
+}
+
+######################################
+# Courtly — Councillor Competence
+######################################
+
+tb_courtly_chancellor_competent = {
+	opinion = 10
+}
+
+tb_courtly_chancellor_incompetent = {
+	opinion = -20
+}
+
+tb_courtly_spymaster_competent = {
+	opinion = 10
+}
+
+tb_courtly_spymaster_incompetent = {
+	opinion = -20
+}
+
+######################################
+# Courtly — Alliances & Aggressive War
+######################################
+
+tb_courtly_no_allies = {
+	opinion = -15
+}
+
+tb_courtly_has_allies = {
+	opinion = 10
+}
+
+tb_parochial_reckless_warmongering = {
+	opinion = -20
+	years = 10
+	decaying = yes
+}
+
+######################################
+# Courtly — Tyranny Sensitivity
+######################################
+
+# Mild tyranny (10-29)
+tb_courtly_tyranny_mild = {
+	opinion = -10
+}
+
+# Moderate tyranny (30-59)
+tb_courtly_tyranny_moderate = {
+	opinion = -25
+}
+
+# Severe tyranny (60+)
+tb_courtly_tyranny_severe = {
+	opinion = -40
+}
+
+######################################
+# Courtly — Succession Concerns
+######################################
+
+# Heir is not liege's child — scaled by liege age
+tb_courtly_heir_not_child_young = {
+	opinion = -5
+}
+
+tb_courtly_heir_not_child_mid = {
+	opinion = -10
+}
+
+tb_courtly_heir_not_child_old = {
+	opinion = -20
+}
+
+# Heir is female under male preference succession
+tb_courtly_heir_female = {
+	opinion = -15
+}
+
+# Heir is a legitimized bastard
+tb_courtly_heir_bastard = {
+	opinion = -10
+}
+
+# Heir is male under female preference succession
+tb_courtly_heir_male = {
+	opinion = -15
+}
+
+######################################
+# Courtly — Court Activities (feasts, tournaments, grand weddings)
+######################################
+
+tb_courtly_recent_feast = {
+	opinion = 10
+}
+
+tb_courtly_recent_tournament = {
+	opinion = 10
+}
+
+tb_courtly_no_activities = {
+	opinion = -15
+}
+
+######################################
+# Parochial — Education Respect (stewardship)
+######################################
+
+tb_parochial_wrong_education = {
+	opinion = -10
+}
+
+tb_parochial_steward_edu_1 = {
+	opinion = 2
+}
+
+tb_parochial_steward_edu_2 = {
+	opinion = 4
+}
+
+tb_parochial_steward_edu_3 = {
+	opinion = 6
+}
+
+tb_parochial_steward_edu_4 = {
+	opinion = 8
+}
+
+tb_parochial_steward_edu_5 = {
+	opinion = 10
+}
+
+######################################
+# Parochial — Steward Competence
+######################################
+
+tb_parochial_steward_competent = {
+	opinion = 10
+}
+
+tb_parochial_steward_incompetent = {
+	opinion = -20
+}
+
+######################################
+# Parochial — Treasury State
+######################################
+
+tb_parochial_treasury_debt = {
+	opinion = -20
+}
+
+tb_parochial_treasury_small = {
+	opinion = -10
+}
+
+tb_parochial_treasury_meager = {
+	opinion = -5
+}
+
+tb_parochial_treasury_acceptable = {
+	opinion = 5
+}
+
+tb_parochial_treasury_impressive = {
+	opinion = 10
+}
+
+######################################
+# Parochial — Capital Raided/Besieged
+######################################
+
+tb_parochial_capital_besieged = {
+	opinion = -30
+	years = 10
+	decaying = yes
+}
+
+tb_parochial_capital_raided = {
+	opinion = -15
+	years = 10
+	decaying = yes
+}
+
+######################################
+# Parochial — Plague in Realm
+######################################
+
+# Liege's capital has an epidemic
+tb_parochial_plague_in_capital = {
+	opinion = -15
+}
+
+# Major epidemic in liege's capital
+tb_parochial_plague_major = {
+	opinion = -25
+}
+
+######################################
+# Zealot — Education Respect (learning)
+######################################
+
+tb_zealot_wrong_education = {
+	opinion = -10
+}
+
+tb_zealot_learning_edu_1 = {
+	opinion = 2
+}
+
+tb_zealot_learning_edu_2 = {
+	opinion = 4
+}
+
+tb_zealot_learning_edu_3 = {
+	opinion = 6
+}
+
+tb_zealot_learning_edu_4 = {
+	opinion = 8
+}
+
+tb_zealot_learning_edu_5 = {
+	opinion = 10
+}
+
+######################################
+# Zealot — Court Chaplain Competence
+######################################
+
+tb_zealot_chaplain_competent = {
+	opinion = 10
+}
+
+tb_zealot_chaplain_incompetent = {
+	opinion = -20
+}
+
+######################################
+# Zealot — Sinful/Virtuous Traits
+######################################
+
+tb_zealot_sinful_mild = {
+	opinion = -5
+}
+
+tb_zealot_sinful_concerned = {
+	opinion = -15
+}
+
+tb_zealot_sinful_appalled = {
+	opinion = -30
+}
+
+tb_zealot_virtuous_mild = {
+	opinion = 3
+}
+
+tb_zealot_virtuous_pleased = {
+	opinion = 8
+}
+
+tb_zealot_virtuous_inspired = {
+	opinion = 15
+}
+
+######################################
+# Zealot — Piety Level
+######################################
+
+tb_zealot_low_piety_disgraced = {
+	opinion = -20
+}
+
+tb_zealot_low_piety = {
+	opinion = -10
+}
+
+######################################
+# Belligerent — Education Respect (martial, shared format with Glory Hound)
+######################################
+
+tb_belligerent_wrong_education = {
+	opinion = -10
+}
+
+tb_belligerent_martial_edu_1 = {
+	opinion = 2
+}
+
+tb_belligerent_martial_edu_2 = {
+	opinion = 4
+}
+
+tb_belligerent_martial_edu_3 = {
+	opinion = 6
+}
+
+tb_belligerent_martial_edu_4 = {
+	opinion = 8
+}
+
+tb_belligerent_martial_edu_5 = {
+	opinion = 10
+}
+
+######################################
+# Belligerent — Marshal Competence
+######################################
+
+tb_belligerent_marshal_competent = {
+	opinion = 10
+}
+
+tb_belligerent_marshal_incompetent = {
+	opinion = -20
+}
+
+######################################
+# Belligerent — Liege Prowess
+######################################
+
+tb_belligerent_prowess_high = {
+	opinion = 5
+}
+
+tb_belligerent_prowess_legendary = {
+	opinion = 10
+}
+
+tb_belligerent_prowess_weak = {
+	opinion = -10
+}
+
+######################################
+# Belligerent — Crown Authority
+######################################
+
+tb_belligerent_authority_1 = {
+	opinion = 5
+}
+
+tb_belligerent_authority_2 = {
+	opinion = 10
+}
+
+tb_belligerent_authority_3 = {
+	opinion = 15
+}
+
+######################################
+# Minority — Cultural Acceptance
+######################################
+
+tb_minority_acceptance_high = {
+	opinion = 10
+}
+
+tb_minority_acceptance_low = {
+	opinion = -15
+}
+
+tb_minority_acceptance_hostile = {
+	opinion = -25
+}
+
+######################################
+# Minority — Faith Hostility
+######################################
+
+tb_minority_faith_astray = {
+	opinion = -5
+}
+
+tb_minority_faith_hostile = {
+	opinion = -15
+}
+
+tb_minority_faith_evil = {
+	opinion = -25
+}
+
+######################################
+# Minority — Tolerance & Integration
+######################################
+
+tb_minority_tolerance = {
+	opinion = 15
+}
+
+tb_minority_knows_language = {
+	opinion = 10
+}
+
+tb_minority_shared_heritage = {
+	opinion = 5
+}
+
+######################################
+# Minority — Forced Conversion
+######################################
+
+tb_minority_forced_conversion = {
+	opinion = -30
+	years = 15
+	decaying = yes
+}
+
+######################################
+# Opinion Scaling — Dynamic Penalty
+# Applied during stance iteration.
+# Value overridden at apply time via opinion = tb_opinion_scaling_value
+# Base opinion = 0 so the modifier does nothing if script value isn't passed.
+######################################
+
+tb_opinion_scaling_penalty = {
+	opinion = 0
+}
+
+######################################
+# Distant Ruler Dampener
+# Applied to independent rulers outside diplomatic range
+# Brings their unearned positive opinion toward 0
+# Value overridden at apply time via opinion = tb_distant_ruler_dampener_value
+######################################
+
+tb_distant_ruler_dampener = {
+	opinion = 0
+}

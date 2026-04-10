@@ -1,0 +1,2141 @@
+﻿namespace = zzzzTB_dynasty
+
+######################################
+# Dynasty Scheming — Sibling Murder
+# 1000 — A sibling considers scheming against the heir
+#
+# Root = the scheming child
+# scope:current_heir = the sibling ahead in succession
+# scope:dynasty_ruler = the parent/ruler
+# scope:succession_title = the title at stake
+######################################
+
+zzzzTB_dynasty.1000 = {
+	type = character_event
+	title = zzzzTB_dynasty.1000.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					OR = {
+						has_trait = lunatic_1
+						has_trait = lunatic_genetic
+					}
+				}
+				desc = zzzzTB_dynasty.1000.desc.lunatic
+			}
+			triggered_desc = {
+				trigger = { has_trait = sadistic }
+				desc = zzzzTB_dynasty.1000.desc.sadistic
+			}
+			desc = zzzzTB_dynasty.1000.desc
+		}
+	}
+
+	theme = intrigue
+	left_portrait = {
+		character = scope:current_heir
+		animation = personality_bold
+	}
+	right_portrait = {
+		character = scope:dynasty_ruler
+		animation = personality_rational
+	}
+
+	# Option 1: Scheme against them
+	option = {
+		name = zzzzTB_dynasty.1000.a
+		start_scheme = {
+			type = murder
+			target_character = scope:current_heir
+		}
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		# Track the scheme lifecycle
+		set_variable = {
+			name = tb_dynastic_scheme_target
+			value = scope:current_heir
+		}
+		set_variable = {
+			name = tb_dynastic_scheme_ruler
+			value = scope:dynasty_ruler
+		}
+		stress_impact = {
+			compassionate = 25
+			honest = 20
+			just = 15
+			forgiving = 10
+			calm = 5
+			sadistic = -10
+			callous = -5
+			ambitious = -10
+			paranoid = -5
+		}
+		ai_chance = {
+			base = 40
+
+			# Trait bonuses
+			modifier = {
+				add = 25
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = deceitful
+			}
+			modifier = {
+				add = 15
+				has_trait = paranoid
+			}
+			modifier = {
+				add = 15
+				has_trait = greedy
+			}
+			modifier = {
+				add = 15
+				has_trait = callous
+			}
+			modifier = {
+				add = 20
+				has_trait = sadistic
+			}
+
+			# Lunatics are unpredictable
+			modifier = {
+				add = 40
+				OR = {
+					has_trait = lunatic_1
+					has_trait = lunatic_genetic
+				}
+			}
+
+			# Intrigue skill: +3 per point above 8
+			modifier = {
+				add = {
+					value = intrigue
+					subtract = 8
+					multiply = 3
+					min = 0
+				}
+				intrigue >= 8
+			}
+
+			# Dread of target discourages
+			modifier = {
+				add = -20
+				scope:current_heir = { dread >= 25 }
+			}
+			modifier = {
+				add = -30
+				scope:current_heir = { dread >= 50 }
+			}
+			# Brave ignores dread
+			modifier = {
+				add = 30
+				has_trait = brave
+				scope:current_heir = { dread >= 25 }
+			}
+
+			# Negative opinion of target encourages
+			modifier = {
+				add = 15
+				opinion = {
+					target = scope:current_heir
+					value < 0
+				}
+			}
+			modifier = {
+				add = 15
+				opinion = {
+					target = scope:current_heir
+					value < -25
+				}
+			}
+		}
+	}
+
+	# Option 2: Bide your time
+	option = {
+		name = zzzzTB_dynasty.1000.b
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		stress_impact = {
+			ambitious = 15
+			greedy = 10
+			impatient = 10
+			sadistic = 5
+			patient = -5
+			calm = -5
+		}
+		ai_chance = {
+			base = 40
+
+			# Content/patient characters more likely to wait
+			modifier = {
+				add = 25
+				has_trait = patient
+			}
+			modifier = {
+				add = 15
+				has_trait = forgiving
+			}
+
+			# High opinion of target
+			modifier = {
+				add = 25
+				opinion = {
+					target = scope:current_heir
+					value >= 40
+				}
+			}
+
+			# Target has high dread
+			modifier = {
+				add = 25
+				scope:current_heir = { dread >= 50 }
+				NOT = { has_trait = brave }
+			}
+
+			# Low intrigue makes you cautious
+			modifier = {
+				add = 15
+				intrigue < 8
+			}
+		}
+	}
+
+	# Option 3: Accept your place
+	option = {
+		name = zzzzTB_dynasty.1000.c
+		# Permanently stop this event from firing for this character
+		set_variable = {
+			name = tb_accepted_place_in_succession
+			value = yes
+		}
+		# 20% chance to gain content trait
+		random = {
+			chance = 20
+			add_trait = content
+		}
+		stress_impact = {
+			ambitious = 25
+			greedy = 20
+			arrogant = 15
+			impatient = 10
+			humble = -15
+			patient = -10
+			forgiving = -10
+			calm = -10
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				add = 20
+				has_trait = humble
+			}
+			modifier = {
+				add = 15
+				has_trait = forgiving
+			}
+			modifier = {
+				add = 10
+				has_trait = patient
+			}
+			modifier = {
+				add = 15
+				opinion = {
+					target = scope:current_heir
+					value >= 60
+				}
+			}
+			# Very unlikely for ambitious
+			modifier = {
+				add = -20
+				has_trait = ambitious
+			}
+		}
+	}
+}
+
+######################################
+# 1010 — You made it to primary heir
+# Root = the scheming child (now the heir)
+######################################
+
+zzzzTB_dynasty.1010 = {
+	type = character_event
+	title = zzzzTB_dynasty.1010.t
+	desc = zzzzTB_dynasty.1010.desc
+
+	theme = intrigue
+	left_portrait = {
+		character = var:tb_dynastic_scheme_ruler
+		animation = happiness
+	}
+
+	immediate = {
+		remove_variable = tb_dynastic_scheme_target
+		remove_variable = tb_dynastic_scheme_ruler
+	}
+
+	# Revel in success
+	option = {
+		name = zzzzTB_dynasty.1010.a
+		add_prestige = minor_prestige_gain
+		stress_impact = {
+			ambitious = -20
+			greedy = -10
+			paranoid = -5
+			humble = 10
+			honest = 15
+		}
+		ai_chance = { base = 100 }
+	}
+}
+
+######################################
+# 1020 — Target is dead but you're not heir yet — continue scheming?
+# Root = the scheming child
+######################################
+
+zzzzTB_dynasty.1020 = {
+	type = character_event
+	title = zzzzTB_dynasty.1020.t
+	desc = zzzzTB_dynasty.1020.desc
+
+	theme = intrigue
+	right_portrait = {
+		character = var:tb_dynastic_scheme_ruler
+		animation = worry
+	}
+
+	immediate = {
+		remove_variable = tb_dynastic_scheme_target
+		# Get the new heir to show in the event
+		if = {
+			limit = {
+				exists = var:tb_dynastic_scheme_ruler
+				var:tb_dynastic_scheme_ruler = {
+					is_alive = yes
+					exists = primary_heir
+				}
+			}
+			var:tb_dynastic_scheme_ruler = {
+				primary_heir = { save_scope_as = new_heir }
+				primary_title = { save_scope_as = succession_title }
+			}
+		}
+	}
+
+	# Continue — scheme against the new heir
+	option = {
+		name = zzzzTB_dynasty.1020.a
+		trigger = {
+			exists = scope:new_heir
+			NOT = { this = scope:new_heir }
+			can_start_scheme = {
+				type = murder
+				target_character = scope:new_heir
+			}
+			# Same protections as original event
+			NOR = {
+				has_variable = tb_accepted_place_in_succession
+				scope:new_heir = {
+					OR = {
+						is_child_of = prev
+						is_grandchild_of = prev
+						is_great_grandchild_of = prev
+					}
+				}
+			}
+		}
+		start_scheme = {
+			type = murder
+			target_character = scope:new_heir
+		}
+		set_variable = {
+			name = tb_dynastic_scheme_target
+			value = scope:new_heir
+		}
+		stress_impact = {
+			compassionate = 30
+			honest = 20
+			just = 20
+			forgiving = 15
+			sadistic = -15
+			callous = -10
+			ambitious = -10
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 25
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = sadistic
+			}
+			modifier = {
+				add = 15
+				has_trait = deceitful
+			}
+			modifier = {
+				add = -20
+				has_trait = patient
+			}
+		}
+	}
+
+	# Stop — enough blood
+	option = {
+		name = zzzzTB_dynasty.1020.b
+		remove_variable = tb_dynastic_scheme_ruler
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		stress_impact = {
+			ambitious = 15
+			sadistic = 10
+			patient = -10
+			calm = -10
+			compassionate = -15
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 20
+				has_trait = patient
+			}
+			modifier = {
+				add = 20
+				has_trait = compassionate
+			}
+			modifier = {
+				add = 15
+				opinion = {
+					target = scope:new_heir
+					value >= 40
+				}
+			}
+		}
+	}
+
+	# Accept my place — permanent opt out
+	option = {
+		name = zzzzTB_dynasty.1020.c
+		remove_variable = tb_dynastic_scheme_ruler
+		set_variable = {
+			name = tb_accepted_place_in_succession
+			value = yes
+		}
+		random = {
+			chance = 20
+			add_trait = content
+		}
+		stress_impact = {
+			ambitious = 25
+			greedy = 20
+			arrogant = 15
+			humble = -15
+			patient = -10
+			forgiving = -10
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				add = 15
+				has_trait = humble
+			}
+			modifier = {
+				add = 10
+				has_trait = forgiving
+			}
+		}
+	}
+}
+
+######################################
+# 1030 — Scheme failed/cancelled but target lives
+# Root = the scheming child
+######################################
+
+zzzzTB_dynasty.1030 = {
+	type = character_event
+	title = zzzzTB_dynasty.1030.t
+	desc = zzzzTB_dynasty.1030.desc
+
+	theme = intrigue
+	left_portrait = {
+		character = var:tb_dynastic_scheme_target
+		animation = personality_bold
+	}
+
+	immediate = {
+		if = {
+			limit = {
+				exists = var:tb_dynastic_scheme_ruler
+				var:tb_dynastic_scheme_ruler = { is_alive = yes }
+			}
+			var:tb_dynastic_scheme_ruler = {
+				primary_title = { save_scope_as = succession_title }
+			}
+		}
+	}
+
+	# Try again
+	option = {
+		name = zzzzTB_dynasty.1030.a
+		trigger = {
+			can_start_scheme = {
+				type = murder
+				target_character = var:tb_dynastic_scheme_target
+			}
+		}
+		start_scheme = {
+			type = murder
+			target_character = var:tb_dynastic_scheme_target
+		}
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		stress_impact = {
+			compassionate = 30
+			honest = 25
+			just = 20
+			calm = 10
+			sadistic = -10
+			callous = -5
+			ambitious = -10
+			paranoid = 10
+		}
+		ai_chance = {
+			base = 25
+			modifier = {
+				add = 25
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = vengeful
+			}
+			modifier = {
+				add = 15
+				has_trait = sadistic
+			}
+			modifier = {
+				add = -20
+				has_trait = craven
+			}
+		}
+	}
+
+	# Give up for now
+	option = {
+		name = zzzzTB_dynasty.1030.b
+		remove_variable = tb_dynastic_scheme_target
+		remove_variable = tb_dynastic_scheme_ruler
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		stress_impact = {
+			ambitious = 10
+			patient = -5
+			calm = -5
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 20
+				has_trait = patient
+			}
+			modifier = {
+				add = 20
+				has_trait = craven
+			}
+		}
+	}
+
+	# Accept my place — permanent opt out
+	option = {
+		name = zzzzTB_dynasty.1030.c
+		remove_variable = tb_dynastic_scheme_target
+		remove_variable = tb_dynastic_scheme_ruler
+		set_variable = {
+			name = tb_accepted_place_in_succession
+			value = yes
+		}
+		random = {
+			chance = 20
+			add_trait = content
+		}
+		stress_impact = {
+			ambitious = 25
+			greedy = 20
+			arrogant = 15
+			humble = -15
+			patient = -10
+			forgiving = -10
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				add = 15
+				has_trait = humble
+			}
+		}
+	}
+}
+
+######################################
+# 1040 — Fallen out of top 5 succession (sibling)
+# Root = the scheming child
+######################################
+
+zzzzTB_dynasty.1040 = {
+	type = character_event
+	title = zzzzTB_dynasty.1040.t
+	desc = zzzzTB_dynasty.1040.desc
+
+	theme = intrigue
+	left_portrait = {
+		character = var:tb_dynastic_scheme_ruler
+		animation = dismissal
+	}
+
+	immediate = {
+		# Clean up the scheme tracking
+		if = {
+			limit = {
+				has_variable = tb_dynastic_scheme_target
+				var:tb_dynastic_scheme_target = { is_alive = yes }
+				any_scheme = {
+					type = murder
+					scheme_target_character = var:tb_dynastic_scheme_target
+				}
+			}
+			# Scheme is still running — it will continue but we stop tracking
+		}
+		remove_variable = tb_dynastic_scheme_target
+		remove_variable = tb_dynastic_scheme_ruler
+	}
+
+	# Accept reality
+	option = {
+		name = zzzzTB_dynasty.1040.a
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 3
+		}
+		stress_impact = {
+			ambitious = 20
+			greedy = 10
+			arrogant = 15
+			patient = -5
+			calm = -5
+		}
+		ai_chance = { base = 80 }
+	}
+
+	# Accept permanently
+	option = {
+		name = zzzzTB_dynasty.1040.b
+		set_variable = {
+			name = tb_accepted_place_in_succession
+			value = yes
+		}
+		random = {
+			chance = 20
+			add_trait = content
+		}
+		stress_impact = {
+			ambitious = 25
+			greedy = 20
+			humble = -15
+			patient = -10
+		}
+		ai_chance = {
+			base = 20
+			modifier = {
+				add = 20
+				has_trait = humble
+			}
+		}
+	}
+}
+
+######################################
+# Dynasty Scheming — Stepmother Events
+# 2000 — A stepmother considers scheming against the heir
+#
+# Root = the scheming spouse
+# scope:current_heir = the heir (not her child)
+# scope:dynasty_ruler = the ruler/husband
+# scope:succession_title = the title at stake
+######################################
+
+zzzzTB_dynasty.2000 = {
+	type = character_event
+	title = zzzzTB_dynasty.2000.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					OR = {
+						has_trait = lunatic_1
+						has_trait = lunatic_genetic
+					}
+				}
+				desc = zzzzTB_dynasty.2000.desc.lunatic
+			}
+			triggered_desc = {
+				trigger = { has_trait = paranoid }
+				desc = zzzzTB_dynasty.2000.desc.paranoid
+			}
+			triggered_desc = {
+				trigger = { has_trait = sadistic }
+				desc = zzzzTB_dynasty.2000.desc.sadistic
+			}
+			desc = zzzzTB_dynasty.2000.desc
+		}
+	}
+
+	theme = intrigue
+	left_portrait = {
+		character = scope:current_heir
+		animation = personality_bold
+	}
+	right_portrait = {
+		character = scope:dynasty_ruler
+		animation = personality_rational
+	}
+
+	immediate = {
+		# Find her child who is in succession for flavor text
+		random_child = {
+			limit = {
+				is_alive = yes
+				is_child_of = scope:dynasty_ruler
+			}
+			save_scope_as = my_child
+		}
+	}
+
+	# Scheme against the heir
+	option = {
+		name = zzzzTB_dynasty.2000.a
+		start_scheme = {
+			type = murder
+			target_character = scope:current_heir
+		}
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		set_variable = {
+			name = tb_dynastic_scheme_target
+			value = scope:current_heir
+		}
+		set_variable = {
+			name = tb_dynastic_scheme_ruler
+			value = scope:dynasty_ruler
+		}
+		set_variable = {
+			name = tb_stepmother_scheming
+			value = yes
+		}
+		stress_impact = {
+			compassionate = 20
+			honest = 20
+			just = 15
+			forgiving = 10
+			sadistic = -10
+			callous = -5
+			ambitious = -15
+			paranoid = -5
+		}
+		ai_chance = {
+			base = 40
+
+			modifier = {
+				add = 25
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = deceitful
+			}
+			modifier = {
+				add = 15
+				has_trait = paranoid
+			}
+			modifier = {
+				add = 15
+				has_trait = greedy
+			}
+			modifier = {
+				add = 20
+				has_trait = sadistic
+			}
+			modifier = {
+				add = 15
+				has_trait = callous
+			}
+			modifier = {
+				add = 40
+				OR = {
+					has_trait = lunatic_1
+					has_trait = lunatic_genetic
+				}
+			}
+
+			# Intrigue scaling
+			modifier = {
+				add = {
+					value = intrigue
+					subtract = 8
+					multiply = 3
+					min = 0
+				}
+				intrigue >= 8
+			}
+
+			# Legitimacy resentment — trueborn child behind a bastard
+			modifier = {
+				add = 30
+				scope:current_heir = { has_trait = legitimized_bastard }
+			}
+
+			# Dread of target
+			modifier = {
+				add = -20
+				scope:current_heir = { dread >= 25 }
+			}
+			modifier = {
+				add = -30
+				scope:current_heir = { dread >= 50 }
+			}
+			modifier = {
+				add = 30
+				has_trait = brave
+				scope:current_heir = { dread >= 25 }
+			}
+
+			# Negative opinion encourages
+			modifier = {
+				add = 15
+				opinion = {
+					target = scope:current_heir
+					value < 0
+				}
+			}
+			modifier = {
+				add = 15
+				opinion = {
+					target = scope:current_heir
+					value < -25
+				}
+			}
+		}
+	}
+
+	# Bide time
+	option = {
+		name = zzzzTB_dynasty.2000.b
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		stress_impact = {
+			ambitious = 15
+			impatient = 10
+			paranoid = 10
+			patient = -5
+			calm = -5
+		}
+		ai_chance = {
+			base = 35
+
+			modifier = {
+				add = 20
+				has_trait = patient
+			}
+			modifier = {
+				add = 20
+				opinion = {
+					target = scope:current_heir
+					value >= 40
+				}
+			}
+			modifier = {
+				add = 25
+				scope:current_heir = { dread >= 50 }
+				NOT = { has_trait = brave }
+			}
+			modifier = {
+				add = 15
+				intrigue < 8
+			}
+		}
+	}
+
+	# Accept the succession
+	option = {
+		name = zzzzTB_dynasty.2000.c
+		set_variable = {
+			name = tb_accepted_place_in_succession
+			value = yes
+		}
+		random = {
+			chance = 20
+			add_trait = content
+		}
+		stress_impact = {
+			ambitious = 25
+			greedy = 20
+			arrogant = 15
+			paranoid = 15
+			humble = -15
+			patient = -10
+			forgiving = -10
+			calm = -10
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				add = 15
+				has_trait = humble
+			}
+			modifier = {
+				add = 10
+				has_trait = forgiving
+			}
+			modifier = {
+				add = -20
+				has_trait = ambitious
+			}
+		}
+	}
+}
+
+######################################
+# 2010 — Her child is now heir (stepmother success)
+######################################
+
+zzzzTB_dynasty.2010 = {
+	type = character_event
+	title = zzzzTB_dynasty.2010.t
+	desc = zzzzTB_dynasty.2010.desc
+
+	theme = intrigue
+
+	immediate = {
+		remove_variable = tb_dynastic_scheme_target
+		remove_variable = tb_dynastic_scheme_ruler
+		remove_variable = tb_stepmother_scheming
+	}
+
+	option = {
+		name = zzzzTB_dynasty.2010.a
+		add_prestige = minor_prestige_gain
+		stress_impact = {
+			ambitious = -25
+			paranoid = -10
+			honest = 15
+			compassionate = 15
+		}
+		ai_chance = { base = 100 }
+	}
+}
+
+######################################
+# 2020 — Target dead, child still not heir (stepmother continues?)
+######################################
+
+zzzzTB_dynasty.2020 = {
+	type = character_event
+	title = zzzzTB_dynasty.2020.t
+	desc = zzzzTB_dynasty.2020.desc
+
+	theme = intrigue
+
+	immediate = {
+		remove_variable = tb_dynastic_scheme_target
+		if = {
+			limit = {
+				exists = var:tb_dynastic_scheme_ruler
+				var:tb_dynastic_scheme_ruler = {
+					is_alive = yes
+					exists = primary_heir
+				}
+			}
+			var:tb_dynastic_scheme_ruler = {
+				primary_heir = { save_scope_as = new_heir }
+				primary_title = { save_scope_as = succession_title }
+			}
+		}
+	}
+
+	# Continue scheming against new heir
+	option = {
+		name = zzzzTB_dynasty.2020.a
+		trigger = {
+			exists = scope:new_heir
+			NOT = { scope:new_heir = { is_child_of = root } }
+			can_start_scheme = {
+				type = murder
+				target_character = scope:new_heir
+			}
+			NOT = { has_variable = tb_accepted_place_in_succession }
+		}
+		start_scheme = {
+			type = murder
+			target_character = scope:new_heir
+		}
+		set_variable = {
+			name = tb_dynastic_scheme_target
+			value = scope:new_heir
+		}
+		stress_impact = {
+			compassionate = 30
+			honest = 20
+			just = 20
+			sadistic = -15
+			ambitious = -10
+		}
+		ai_chance = {
+			base = 35
+			modifier = {
+				add = 25
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = sadistic
+			}
+		}
+	}
+
+	# Stop
+	option = {
+		name = zzzzTB_dynasty.2020.b
+		remove_variable = tb_dynastic_scheme_ruler
+		remove_variable = tb_stepmother_scheming
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		stress_impact = {
+			ambitious = 15
+			compassionate = -15
+			calm = -10
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 20
+				has_trait = patient
+			}
+		}
+	}
+
+	# Accept permanently
+	option = {
+		name = zzzzTB_dynasty.2020.c
+		remove_variable = tb_dynastic_scheme_ruler
+		remove_variable = tb_stepmother_scheming
+		set_variable = {
+			name = tb_accepted_place_in_succession
+			value = yes
+		}
+		random = {
+			chance = 20
+			add_trait = content
+		}
+		stress_impact = {
+			ambitious = 25
+			greedy = 20
+			humble = -15
+			forgiving = -10
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				add = 15
+				has_trait = humble
+			}
+		}
+	}
+}
+
+######################################
+# 2030 — Scheme failed, target alive (stepmother)
+######################################
+
+zzzzTB_dynasty.2030 = {
+	type = character_event
+	title = zzzzTB_dynasty.2030.t
+	desc = zzzzTB_dynasty.2030.desc
+
+	theme = intrigue
+
+	immediate = {
+		if = {
+			limit = {
+				exists = var:tb_dynastic_scheme_ruler
+				var:tb_dynastic_scheme_ruler = { is_alive = yes }
+			}
+			var:tb_dynastic_scheme_ruler = {
+				primary_title = { save_scope_as = succession_title }
+			}
+		}
+	}
+
+	# Try again
+	option = {
+		name = zzzzTB_dynasty.2030.a
+		trigger = {
+			can_start_scheme = {
+				type = murder
+				target_character = var:tb_dynastic_scheme_target
+			}
+		}
+		start_scheme = {
+			type = murder
+			target_character = var:tb_dynastic_scheme_target
+		}
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		stress_impact = {
+			compassionate = 30
+			honest = 25
+			just = 20
+			paranoid = 15
+			sadistic = -10
+			ambitious = -10
+		}
+		ai_chance = {
+			base = 25
+			modifier = {
+				add = 25
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = vengeful
+			}
+		}
+	}
+
+	# Give up for now
+	option = {
+		name = zzzzTB_dynasty.2030.b
+		remove_variable = tb_dynastic_scheme_target
+		remove_variable = tb_dynastic_scheme_ruler
+		remove_variable = tb_stepmother_scheming
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		stress_impact = {
+			ambitious = 10
+			patient = -5
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 20
+				has_trait = patient
+			}
+		}
+	}
+
+	# Accept permanently
+	option = {
+		name = zzzzTB_dynasty.2030.c
+		remove_variable = tb_dynastic_scheme_target
+		remove_variable = tb_dynastic_scheme_ruler
+		remove_variable = tb_stepmother_scheming
+		set_variable = {
+			name = tb_accepted_place_in_succession
+			value = yes
+		}
+		random = {
+			chance = 20
+			add_trait = content
+		}
+		stress_impact = {
+			ambitious = 25
+			greedy = 20
+			humble = -15
+			forgiving = -10
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				add = 15
+				has_trait = humble
+			}
+		}
+	}
+}
+
+######################################
+# 2040 — Her child fell out of top 5 (stepmother)
+######################################
+
+zzzzTB_dynasty.2040 = {
+	type = character_event
+	title = zzzzTB_dynasty.2040.t
+	desc = zzzzTB_dynasty.2040.desc
+
+	theme = intrigue
+
+	immediate = {
+		remove_variable = tb_dynastic_scheme_target
+		remove_variable = tb_dynastic_scheme_ruler
+		remove_variable = tb_stepmother_scheming
+	}
+
+	option = {
+		name = zzzzTB_dynasty.2040.a
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 3
+		}
+		stress_impact = {
+			ambitious = 20
+			paranoid = 15
+			patient = -5
+		}
+		ai_chance = { base = 80 }
+	}
+
+	option = {
+		name = zzzzTB_dynasty.2040.b
+		set_variable = {
+			name = tb_accepted_place_in_succession
+			value = yes
+		}
+		random = {
+			chance = 20
+			add_trait = content
+		}
+		stress_impact = {
+			ambitious = 25
+			greedy = 20
+			humble = -15
+		}
+		ai_chance = {
+			base = 20
+			modifier = {
+				add = 20
+				has_trait = humble
+			}
+		}
+	}
+}
+
+######################################
+# Dynasty Scheming — Uncle/Aunt Events
+# 3000 — An uncle/aunt considers scheming against the heir
+#
+# Root = the scheming uncle/aunt
+# scope:current_heir = the nephew/niece heir
+# scope:dynasty_ruler = the sibling who rules
+# scope:succession_title = the title at stake
+######################################
+
+zzzzTB_dynasty.3000 = {
+	type = character_event
+	title = zzzzTB_dynasty.3000.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					OR = {
+						has_trait = lunatic_1
+						has_trait = lunatic_genetic
+					}
+				}
+				desc = zzzzTB_dynasty.3000.desc.lunatic
+			}
+			triggered_desc = {
+				trigger = { has_trait = paranoid }
+				desc = zzzzTB_dynasty.3000.desc.paranoid
+			}
+			triggered_desc = {
+				trigger = { has_trait = sadistic }
+				desc = zzzzTB_dynasty.3000.desc.sadistic
+			}
+			desc = zzzzTB_dynasty.3000.desc
+		}
+	}
+
+	theme = intrigue
+	left_portrait = {
+		character = scope:current_heir
+		animation = personality_bold
+	}
+	right_portrait = {
+		character = scope:dynasty_ruler
+		animation = personality_rational
+	}
+
+	# Scheme against the heir
+	option = {
+		name = zzzzTB_dynasty.3000.a
+		start_scheme = {
+			type = murder
+			target_character = scope:current_heir
+		}
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		set_variable = {
+			name = tb_dynastic_scheme_target
+			value = scope:current_heir
+		}
+		set_variable = {
+			name = tb_dynastic_scheme_ruler
+			value = scope:dynasty_ruler
+		}
+		set_variable = {
+			name = tb_uncle_scheming
+			value = yes
+		}
+		stress_impact = {
+			compassionate = 25
+			honest = 20
+			just = 15
+			forgiving = 10
+			calm = 5
+			sadistic = -10
+			callous = -5
+			ambitious = -10
+			paranoid = -5
+		}
+		ai_chance = {
+			base = 40
+
+			modifier = {
+				add = 25
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = deceitful
+			}
+			modifier = {
+				add = 15
+				has_trait = paranoid
+			}
+			modifier = {
+				add = 15
+				has_trait = greedy
+			}
+			modifier = {
+				add = 20
+				has_trait = sadistic
+			}
+			modifier = {
+				add = 15
+				has_trait = callous
+			}
+			modifier = {
+				add = 40
+				OR = {
+					has_trait = lunatic_1
+					has_trait = lunatic_genetic
+				}
+			}
+
+			# Intrigue scaling
+			modifier = {
+				add = {
+					value = intrigue
+					subtract = 8
+					multiply = 3
+					min = 0
+				}
+				intrigue >= 8
+			}
+
+			# Landed uncle — has resources and power
+			modifier = {
+				add = 20
+				is_ruler = yes
+			}
+
+			# Heir is a child — seen as unfit
+			modifier = {
+				add = 25
+				scope:current_heir = { is_adult = no }
+			}
+
+			# Uncle is older — generational resentment
+			modifier = {
+				add = 15
+				age > scope:current_heir.age
+			}
+
+			# Heir is uncle's liege — harder to scheme against your king
+			modifier = {
+				add = -30
+				liege = scope:current_heir
+			}
+
+			# Dread of target
+			modifier = {
+				add = -20
+				scope:current_heir = { dread >= 25 }
+			}
+			modifier = {
+				add = -30
+				scope:current_heir = { dread >= 50 }
+			}
+			modifier = {
+				add = 30
+				has_trait = brave
+				scope:current_heir = { dread >= 25 }
+			}
+
+			# Negative opinion encourages
+			modifier = {
+				add = 15
+				opinion = {
+					target = scope:current_heir
+					value < 0
+				}
+			}
+			modifier = {
+				add = 15
+				opinion = {
+					target = scope:current_heir
+					value < -25
+				}
+			}
+		}
+	}
+
+	# Bide time
+	option = {
+		name = zzzzTB_dynasty.3000.b
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		stress_impact = {
+			ambitious = 15
+			greedy = 10
+			impatient = 10
+			patient = -5
+			calm = -5
+		}
+		ai_chance = {
+			base = 40
+
+			modifier = {
+				add = 25
+				has_trait = patient
+			}
+			modifier = {
+				add = 15
+				has_trait = forgiving
+			}
+			modifier = {
+				add = 25
+				opinion = {
+					target = scope:current_heir
+					value >= 40
+				}
+			}
+			modifier = {
+				add = 25
+				scope:current_heir = { dread >= 50 }
+				NOT = { has_trait = brave }
+			}
+			modifier = {
+				add = 15
+				intrigue < 8
+			}
+		}
+	}
+
+	# Accept my place
+	option = {
+		name = zzzzTB_dynasty.3000.c
+		set_variable = {
+			name = tb_accepted_place_in_succession
+			value = yes
+		}
+		random = {
+			chance = 20
+			add_trait = content
+		}
+		stress_impact = {
+			ambitious = 25
+			greedy = 20
+			arrogant = 15
+			impatient = 10
+			humble = -15
+			patient = -10
+			forgiving = -10
+			calm = -10
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				add = 20
+				has_trait = humble
+			}
+			modifier = {
+				add = 15
+				has_trait = forgiving
+			}
+			modifier = {
+				add = 10
+				has_trait = patient
+			}
+			modifier = {
+				add = -20
+				has_trait = ambitious
+			}
+		}
+	}
+}
+
+######################################
+# 3010 — Uncle is now primary heir
+######################################
+
+zzzzTB_dynasty.3010 = {
+	type = character_event
+	title = zzzzTB_dynasty.3010.t
+	desc = zzzzTB_dynasty.3010.desc
+
+	theme = intrigue
+
+	immediate = {
+		remove_variable = tb_dynastic_scheme_target
+		remove_variable = tb_dynastic_scheme_ruler
+		remove_variable = tb_uncle_scheming
+	}
+
+	option = {
+		name = zzzzTB_dynasty.3010.a
+		add_prestige = minor_prestige_gain
+		stress_impact = {
+			ambitious = -20
+			greedy = -10
+			honest = 15
+			compassionate = 15
+		}
+		ai_chance = { base = 100 }
+	}
+}
+
+######################################
+# 3020 — Target dead, uncle not heir yet
+######################################
+
+zzzzTB_dynasty.3020 = {
+	type = character_event
+	title = zzzzTB_dynasty.3020.t
+	desc = zzzzTB_dynasty.3020.desc
+
+	theme = intrigue
+
+	immediate = {
+		remove_variable = tb_dynastic_scheme_target
+		if = {
+			limit = {
+				exists = var:tb_dynastic_scheme_ruler
+				var:tb_dynastic_scheme_ruler = {
+					is_alive = yes
+					exists = primary_heir
+				}
+			}
+			var:tb_dynastic_scheme_ruler = {
+				primary_heir = { save_scope_as = new_heir }
+				primary_title = { save_scope_as = succession_title }
+			}
+		}
+	}
+
+	# Continue against new heir
+	option = {
+		name = zzzzTB_dynasty.3020.a
+		trigger = {
+			exists = scope:new_heir
+			NOT = { this = scope:new_heir }
+			can_start_scheme = {
+				type = murder
+				target_character = scope:new_heir
+			}
+			NOT = { has_variable = tb_accepted_place_in_succession }
+			scope:new_heir = {
+				NOR = {
+					is_child_of = prev
+					is_grandchild_of = prev
+					is_great_grandchild_of = prev
+				}
+			}
+		}
+		start_scheme = {
+			type = murder
+			target_character = scope:new_heir
+		}
+		set_variable = {
+			name = tb_dynastic_scheme_target
+			value = scope:new_heir
+		}
+		stress_impact = {
+			compassionate = 30
+			honest = 20
+			just = 20
+			sadistic = -15
+			ambitious = -10
+		}
+		ai_chance = {
+			base = 35
+			modifier = {
+				add = 25
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = sadistic
+			}
+		}
+	}
+
+	# Stop
+	option = {
+		name = zzzzTB_dynasty.3020.b
+		remove_variable = tb_dynastic_scheme_ruler
+		remove_variable = tb_uncle_scheming
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		stress_impact = {
+			ambitious = 15
+			compassionate = -15
+			calm = -10
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 20
+				has_trait = patient
+			}
+		}
+	}
+
+	# Accept permanently
+	option = {
+		name = zzzzTB_dynasty.3020.c
+		remove_variable = tb_dynastic_scheme_ruler
+		remove_variable = tb_uncle_scheming
+		set_variable = {
+			name = tb_accepted_place_in_succession
+			value = yes
+		}
+		random = {
+			chance = 20
+			add_trait = content
+		}
+		stress_impact = {
+			ambitious = 25
+			greedy = 20
+			humble = -15
+			forgiving = -10
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				add = 15
+				has_trait = humble
+			}
+		}
+	}
+}
+
+######################################
+# 3030 — Scheme failed, target alive (uncle)
+######################################
+
+zzzzTB_dynasty.3030 = {
+	type = character_event
+	title = zzzzTB_dynasty.3030.t
+	desc = zzzzTB_dynasty.3030.desc
+
+	theme = intrigue
+	left_portrait = {
+		character = var:tb_dynastic_scheme_target
+		animation = personality_bold
+	}
+
+	immediate = {
+		if = {
+			limit = {
+				exists = var:tb_dynastic_scheme_ruler
+				var:tb_dynastic_scheme_ruler = { is_alive = yes }
+			}
+			var:tb_dynastic_scheme_ruler = {
+				primary_title = { save_scope_as = succession_title }
+			}
+		}
+	}
+
+	# Try again
+	option = {
+		name = zzzzTB_dynasty.3030.a
+		trigger = {
+			can_start_scheme = {
+				type = murder
+				target_character = var:tb_dynastic_scheme_target
+			}
+		}
+		start_scheme = {
+			type = murder
+			target_character = var:tb_dynastic_scheme_target
+		}
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		stress_impact = {
+			compassionate = 30
+			honest = 25
+			just = 20
+			paranoid = 10
+			sadistic = -10
+			ambitious = -10
+		}
+		ai_chance = {
+			base = 25
+			modifier = {
+				add = 25
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = vengeful
+			}
+		}
+	}
+
+	# Give up for now
+	option = {
+		name = zzzzTB_dynasty.3030.b
+		remove_variable = tb_dynastic_scheme_target
+		remove_variable = tb_dynastic_scheme_ruler
+		remove_variable = tb_uncle_scheming
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 5
+		}
+		stress_impact = {
+			ambitious = 10
+			patient = -5
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 20
+				has_trait = patient
+			}
+		}
+	}
+
+	# Accept permanently
+	option = {
+		name = zzzzTB_dynasty.3030.c
+		remove_variable = tb_dynastic_scheme_target
+		remove_variable = tb_dynastic_scheme_ruler
+		remove_variable = tb_uncle_scheming
+		set_variable = {
+			name = tb_accepted_place_in_succession
+			value = yes
+		}
+		random = {
+			chance = 20
+			add_trait = content
+		}
+		stress_impact = {
+			ambitious = 25
+			greedy = 20
+			humble = -15
+			forgiving = -10
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				add = 15
+				has_trait = humble
+			}
+		}
+	}
+}
+
+######################################
+# 3040 — Uncle fell out of top 5
+######################################
+
+zzzzTB_dynasty.3040 = {
+	type = character_event
+	title = zzzzTB_dynasty.3040.t
+	desc = zzzzTB_dynasty.3040.desc
+
+	theme = intrigue
+
+	immediate = {
+		remove_variable = tb_dynastic_scheme_target
+		remove_variable = tb_dynastic_scheme_ruler
+		remove_variable = tb_uncle_scheming
+	}
+
+	option = {
+		name = zzzzTB_dynasty.3040.a
+		set_variable = {
+			name = tb_scheming_cooldown
+			value = yes
+			years = 3
+		}
+		stress_impact = {
+			ambitious = 20
+			arrogant = 15
+			patient = -5
+		}
+		ai_chance = { base = 80 }
+	}
+
+	option = {
+		name = zzzzTB_dynasty.3040.b
+		set_variable = {
+			name = tb_accepted_place_in_succession
+			value = yes
+		}
+		random = {
+			chance = 20
+			add_trait = content
+		}
+		stress_impact = {
+			ambitious = 25
+			greedy = 20
+			humble = -15
+		}
+		ai_chance = {
+			base = 20
+			modifier = {
+				add = 20
+				has_trait = humble
+			}
+		}
+	}
+}
+
+######################################
+# Hidden Preflight Events — Dynasty Scheming
+# Fire from random_events on the RULER. Cheap trigger pre-screens,
+# immediate does expensive candidate search, then fires the visible event.
+######################################
+
+# 1100 — Sibling scheming preflight
+zzzzTB_dynasty.1100 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		exists = primary_title
+		exists = primary_heir
+		any_child = {
+			count >= 2
+			is_alive = yes
+			is_adult = yes
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = {
+			factor = 1.5
+			any_child = { count >= 3 is_alive = yes is_adult = yes }
+		}
+	}
+
+	immediate = {
+		save_scope_as = dynasty_ruler
+		primary_title = { save_scope_as = succession_title }
+		primary_heir = { save_scope_as = current_heir }
+
+		random_child = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				is_incapable = no
+				is_imprisoned = no
+				scope:succession_title = {
+					place_in_line_of_succession = { target = prev value <= 5 }
+				}
+				NOT = { this = scope:current_heir }
+				NOT = { any_scheme = { scheme_target_character = scope:current_heir } }
+				NOT = { exists = var:tb_scheming_cooldown }
+				NOT = { has_variable = tb_accepted_place_in_succession }
+				# Hard blockers only
+				NOR = {
+					has_trait = honest
+					has_trait = content
+				}
+				trigger_if = {
+					limit = {
+						NOR = { has_trait = callous has_trait = sadistic has_trait = lunatic_1 has_trait = lunatic_genetic }
+					}
+					opinion = { target = scope:current_heir value < 80 }
+				}
+				trigger_if = {
+					limit = {
+						NOR = { has_trait = callous has_trait = sadistic }
+					}
+					NOR = {
+						has_relation_friend = scope:current_heir
+						has_relation_best_friend = scope:current_heir
+						has_relation_lover = scope:current_heir
+						has_relation_soulmate = scope:current_heir
+						is_spouse_of = scope:current_heir
+					}
+				}
+				scope:current_heir = {
+					NOR = { is_child_of = prev is_grandchild_of = prev is_great_grandchild_of = prev }
+				}
+				can_start_scheme = { type = murder target_character = scope:current_heir }
+			}
+			weight = {
+				base = 1
+				modifier = { add = 5 has_trait = ambitious }
+				modifier = { add = 4 has_trait = deceitful }
+				modifier = { add = 3 has_trait = sadistic }
+				modifier = { add = 3 has_trait = callous }
+				modifier = { add = 3 has_trait = greedy }
+				modifier = { add = 3 has_trait = paranoid }
+				modifier = { add = 6 has_trait = lunatic_1 }
+				modifier = { add = 6 has_trait = lunatic_genetic }
+				# Personality dampeners
+				modifier = { add = -2 has_trait = compassionate }
+				modifier = { add = -2 has_trait = just }
+				modifier = { add = -2 has_trait = trusting }
+				modifier = { add = -1 has_trait = forgiving }
+			}
+			trigger_event = zzzzTB_dynasty.1000
+		}
+	}
+}
+
+# 2100 — Stepmother scheming preflight
+zzzzTB_dynasty.2100 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		exists = primary_title
+		exists = primary_heir
+		any_spouse = {
+			is_alive = yes
+			is_adult = yes
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = {
+			factor = 1.3
+			any_spouse = { count >= 2 is_alive = yes }
+		}
+	}
+
+	immediate = {
+		save_scope_as = dynasty_ruler
+		primary_title = { save_scope_as = succession_title }
+		primary_heir = { save_scope_as = current_heir }
+
+		random_spouse = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				is_incapable = no
+				is_imprisoned = no
+				any_child = { is_alive = yes is_child_of = scope:dynasty_ruler }
+				NOT = { scope:current_heir = { is_child_of = prev } }
+				any_child = {
+					is_alive = yes
+					is_child_of = scope:dynasty_ruler
+					scope:succession_title = {
+						place_in_line_of_succession = { target = prev value <= 5 }
+					}
+				}
+				NOT = { any_scheme = { scheme_target_character = scope:current_heir } }
+				NOT = { exists = var:tb_scheming_cooldown }
+				NOT = { has_variable = tb_accepted_place_in_succession }
+				# Hard blockers only
+				NOR = {
+					has_trait = honest
+					has_trait = content
+				}
+				trigger_if = {
+					limit = {
+						NOR = { has_trait = callous has_trait = sadistic has_trait = lunatic_1 has_trait = lunatic_genetic }
+					}
+					opinion = { target = scope:current_heir value < 80 }
+				}
+				trigger_if = {
+					limit = {
+						NOR = { has_trait = callous has_trait = sadistic }
+					}
+					NOR = {
+						has_relation_friend = scope:current_heir
+						has_relation_best_friend = scope:current_heir
+						has_relation_lover = scope:current_heir
+						has_relation_soulmate = scope:current_heir
+						is_spouse_of = scope:current_heir
+					}
+				}
+				scope:current_heir = {
+					NOR = { is_child_of = prev is_grandchild_of = prev is_great_grandchild_of = prev }
+				}
+				NOT = { scope:current_heir = { any_child = { is_child_of = root } } }
+				can_start_scheme = { type = murder target_character = scope:current_heir }
+			}
+			weight = {
+				base = 1
+				modifier = { add = 5 has_trait = ambitious }
+				modifier = { add = 4 has_trait = deceitful }
+				modifier = { add = 3 has_trait = paranoid }
+				modifier = { add = 3 has_trait = greedy }
+				modifier = { add = 3 has_trait = sadistic }
+				modifier = { add = 3 has_trait = callous }
+				modifier = { add = 6 has_trait = lunatic_1 }
+				modifier = { add = 6 has_trait = lunatic_genetic }
+				# Personality dampeners
+				modifier = { add = -2 has_trait = compassionate }
+				modifier = { add = -2 has_trait = just }
+				modifier = { add = -2 has_trait = trusting }
+				modifier = { add = -1 has_trait = forgiving }
+			}
+			trigger_event = zzzzTB_dynasty.2000
+		}
+	}
+}
+
+# 3100 — Uncle/aunt scheming preflight
+zzzzTB_dynasty.3100 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		exists = primary_title
+		exists = primary_heir
+		primary_heir = { is_child_of = root }
+		any_sibling = {
+			is_alive = yes
+			is_adult = yes
+		}
+	}
+
+	weight_multiplier = {
+		base = 1
+		modifier = { factor = 2 primary_heir = { age < 16 } }
+	}
+
+	immediate = {
+		save_scope_as = dynasty_ruler
+		primary_title = { save_scope_as = succession_title }
+		primary_heir = { save_scope_as = current_heir }
+
+		random_sibling = {
+			limit = {
+				is_alive = yes
+				is_adult = yes
+				is_incapable = no
+				is_imprisoned = no
+				scope:succession_title = {
+					place_in_line_of_succession = { target = prev value <= 5 }
+				}
+				NOT = { this = scope:current_heir }
+				NOT = { any_scheme = { scheme_target_character = scope:current_heir } }
+				NOT = { exists = var:tb_scheming_cooldown }
+				NOT = { has_variable = tb_accepted_place_in_succession }
+				# Hard blockers only
+				NOR = {
+					has_trait = honest
+					has_trait = content
+				}
+				trigger_if = {
+					limit = {
+						NOR = { has_trait = callous has_trait = sadistic has_trait = lunatic_1 has_trait = lunatic_genetic }
+					}
+					opinion = { target = scope:current_heir value < 80 }
+				}
+				trigger_if = {
+					limit = {
+						NOR = { has_trait = callous has_trait = sadistic }
+					}
+					NOR = {
+						has_relation_friend = scope:current_heir
+						has_relation_best_friend = scope:current_heir
+						has_relation_lover = scope:current_heir
+						has_relation_soulmate = scope:current_heir
+						is_spouse_of = scope:current_heir
+					}
+				}
+				can_start_scheme = { type = murder target_character = scope:current_heir }
+			}
+			weight = {
+				base = 1
+				modifier = { add = 5 has_trait = ambitious }
+				modifier = { add = 4 has_trait = deceitful }
+				modifier = { add = 3 has_trait = sadistic }
+				modifier = { add = 3 has_trait = callous }
+				modifier = { add = 3 has_trait = greedy }
+				modifier = { add = 3 has_trait = paranoid }
+				modifier = { add = 6 has_trait = lunatic_1 }
+				modifier = { add = 6 has_trait = lunatic_genetic }
+				modifier = { add = 3 is_landed = yes }
+				# Personality dampeners
+				modifier = { add = -2 has_trait = compassionate }
+				modifier = { add = -2 has_trait = just }
+				modifier = { add = -2 has_trait = trusting }
+				modifier = { add = -1 has_trait = forgiving }
+			}
+			trigger_event = zzzzTB_dynasty.3000
+		}
+	}
+}

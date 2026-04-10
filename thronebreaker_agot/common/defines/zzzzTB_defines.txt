@@ -1,0 +1,15 @@
+﻿NChildbirth = {
+	# Congenital trait inheritance — CK2-inspired nerf
+	# Must be in thronebreaker_agot (not thronebreaker) because AGOT's 00_defines.txt
+	# loads after thronebreaker and resets these to vanilla values (80/50/25/10/2)
+
+	# Active (expressed) trait inheritance chances
+	ACTIVE_TRAIT_CHANCE_ACTIVE_ACTIVE = 65			# Vanilla: 80 — both parents have trait
+	ACTIVE_TRAIT_CHANCE_ACTIVE_INACTIVE = 35		# Vanilla: 50 — one active, one carrier
+	ACTIVE_TRAIT_CHANCE_ACTIVE_NONE = 15			# Vanilla: 25 — one active, other nothing
+	ACTIVE_TRAIT_CHANCE_INACTIVE_INACTIVE = 5		# Vanilla: 10 — both carriers
+	ACTIVE_TRAIT_CHANCE_INACTIVE_NONE = 1			# Vanilla: 2 — one carrier, other nothing
+
+	# Tier reinforcement (chance to upgrade trait tier when inherited from both parents)
+	TRAIT_REINFORCEMENT_CHANCE = 0.3				# Vanilla: 0.5 — tier 3 should be an achievement
+}

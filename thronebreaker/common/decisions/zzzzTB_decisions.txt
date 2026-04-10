@@ -1,0 +1,122 @@
+﻿zzzzTB_review_vassal_stances = {
+	title = zzzzTB_review_vassal_stances
+	desc = zzzzTB_review_vassal_stances_desc
+
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_realm.dds"
+	}
+
+	is_shown = {
+		is_ai = no
+		is_ruler = yes
+		any_vassal = { count >= 1 }
+	}
+
+	is_valid = {
+		always = yes
+	}
+
+	cost = {}
+
+	cooldown = { days = 1 }
+
+	effect = {
+		# Rebuild lists fresh before showing — guarantees up-to-date data
+		save_scope_as = liege_ruler
+		clear_variable_list = tb_glory_hound_vassals
+		clear_variable_list = tb_courtly_vassals
+		clear_variable_list = tb_zealot_vassals
+		clear_variable_list = tb_parochial_vassals
+		clear_variable_list = tb_belligerent_vassals
+		clear_variable_list = tb_minority_vassals
+		every_vassal = {
+			if = {
+				limit = { has_vassal_stance = glory_hound }
+				scope:liege_ruler = { add_to_variable_list = { name = tb_glory_hound_vassals target = prev } }
+			}
+			if = {
+				limit = { has_vassal_stance = courtly }
+				scope:liege_ruler = { add_to_variable_list = { name = tb_courtly_vassals target = prev } }
+			}
+			if = {
+				limit = { has_vassal_stance = zealot }
+				scope:liege_ruler = { add_to_variable_list = { name = tb_zealot_vassals target = prev } }
+			}
+			if = {
+				limit = { has_vassal_stance = parochial }
+				scope:liege_ruler = { add_to_variable_list = { name = tb_parochial_vassals target = prev } }
+			}
+			if = {
+				limit = { has_vassal_stance = belligerent }
+				scope:liege_ruler = { add_to_variable_list = { name = tb_belligerent_vassals target = prev } }
+			}
+			if = {
+				limit = { has_vassal_stance = minority }
+				scope:liege_ruler = { add_to_variable_list = { name = tb_minority_vassals target = prev } }
+			}
+		}
+		trigger_event = { id = zzzzTB_vassal_stance.1000 }
+	}
+
+	ai_check_interval = 0
+}
+
+######################################
+# Narrative Pruning — Mercy Toggle
+######################################
+
+zzzzTB_pruning_enable_mercy = {
+	title = zzzzTB_pruning_enable_mercy
+	desc = zzzzTB_pruning_enable_mercy_desc
+	confirm_text = zzzzTB_pruning_enable_mercy_confirm
+
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_dynasty_house.dds"
+	}
+
+	is_shown = {
+		is_ai = no
+		NOT = { has_global_variable = tb_pruning_mercy }
+	}
+
+	is_valid = {
+		always = yes
+	}
+
+	cost = {}
+
+	effect = {
+		set_global_variable = tb_pruning_mercy
+		custom_tooltip = zzzzTB_pruning_enable_mercy_effect_tt
+	}
+
+	ai_check_interval = 0
+}
+
+zzzzTB_pruning_disable_mercy = {
+	title = zzzzTB_pruning_disable_mercy
+	desc = zzzzTB_pruning_disable_mercy_desc
+	confirm_text = zzzzTB_pruning_disable_mercy_confirm
+
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_dynasty_house.dds"
+	}
+
+	is_shown = {
+		is_ai = no
+		has_global_variable = tb_pruning_mercy
+	}
+
+	is_valid = {
+		always = yes
+	}
+
+	cost = {}
+
+	effect = {
+		remove_global_variable = tb_pruning_mercy
+		custom_tooltip = zzzzTB_pruning_disable_mercy_effect_tt
+	}
+
+	ai_check_interval = 0
+}

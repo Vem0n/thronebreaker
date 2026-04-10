@@ -1,0 +1,14 @@
+# Paradox launcher files
+.metadata/
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# OS files
+Thumbs.db
+.DS_Store
+desktop.ini

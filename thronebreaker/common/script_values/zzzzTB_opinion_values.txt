@@ -1,0 +1,64 @@
+﻿######################################
+# Thronebreaker — Opinion Scaling Script Values
+#
+# Used by stance effects to scale penalties based on
+# how bloated a vassal's positive opinion is.
+#
+# Scope: the vassal (root), scope:liege_ruler must be saved
+#
+# Design: no scaling below threshold (early game untouched),
+# then linear ramp above it. Returns a NEGATIVE number
+# that gets passed as opinion = tb_opinion_scaling_value
+# to a single scaling modifier.
+#
+# Threshold: 60 — below this, no extra penalty
+# Scale: -(opinion - 60) * 0.8 above threshold
+# Example: opinion 60 → 0, opinion 100 → -32, opinion 160 → -80, opinion 248 → -150
+######################################
+
+######################################
+# Distant Ruler Dampener
+# Scope: an independent ruler evaluating opinion of root (the title gainer)
+# Returns a negative value that brings opinion toward 0
+# Only applied when NOT in diplomatic range
+######################################
+
+tb_distant_ruler_dampener_value = {
+	value = "opinion(root)"
+	# We want to bring it toward 0, so negate the positive portion
+	# If opinion is +40, return -40. If opinion is -10, return 0 (don't make it worse)
+	if = {
+		limit = {
+			opinion = {
+				target = root
+				value > 0
+			}
+		}
+		# Negate — wipe out the positive opinion
+		multiply = -1
+	}
+	else = {
+		# Opinion is already 0 or negative — no dampening needed
+		value = 0
+	}
+}
+
+tb_opinion_scaling_value = {
+	value = 0
+	# Start with current opinion (which still includes the old penalty)
+	add = "opinion(scope:liege_ruler)"
+	# Compensate: subtract old penalty (stored as negative, so subtracting adds it back)
+	if = {
+		limit = { exists = var:tb_opinion_scaling_last }
+		subtract = var:tb_opinion_scaling_last
+	}
+	# Now we have the clean opinion without our modifier
+	# Subtract threshold
+	subtract = 60
+	# Scale — 80% of the excess becomes our penalty
+	multiply = 0.8
+	# Floor at 0
+	min = 0
+	# Negate — this becomes the penalty
+	multiply = -1
+}

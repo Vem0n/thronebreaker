@@ -1,0 +1,14 @@
+﻿######################################
+# Thronebreaker — Battle Event Script Values
+######################################
+
+# Danger tier ratio: enemy_strength / your_strength
+# Used in event triggers and weight_multipliers
+# Must be called from scope where scope:combat_side is available
+# Returns: 0-100 (multiplied by 100 for integer comparison)
+# < 40 = stomp (no events), 40-70 = contested, 70-100 = matched, 100-150 = outnumbered, 150+ = desperate
+zzzzTB_battle_danger_ratio = {
+	value = scope:combat_side.enemy_side.side_strength
+	multiply = 100
+	divide = { value = scope:combat_side.side_strength min = 1 }
+}

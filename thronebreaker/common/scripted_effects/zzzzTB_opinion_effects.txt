@@ -1,0 +1,1922 @@
+﻿######################################
+# Education Respect — Glory Hound Vassals
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_warlike_education_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_glory_hound_wrong_education target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_wrong_education }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_glory_hound_martial_edu_1 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_martial_edu_1 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_glory_hound_martial_edu_2 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_martial_edu_2 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_glory_hound_martial_edu_3 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_martial_edu_3 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_glory_hound_martial_edu_4 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_martial_edu_4 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_glory_hound_martial_edu_5 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_martial_edu_5 }
+	}
+}
+
+zzzzTB_warlike_education_apply_effect = {
+	# Only applies to warlike vassals
+	if = {
+		limit = { has_vassal_stance = glory_hound }
+		# Check liege's martial education tier
+		if = {
+			limit = { scope:liege_ruler = { has_trait = education_martial_5 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_martial_edu_5 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_martial_4 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_martial_edu_4 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_martial_3 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_martial_edu_3 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_martial_2 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_martial_edu_2 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_martial_1 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_martial_edu_1 }
+		}
+		else = {
+			# No martial education at all
+			add_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_wrong_education }
+		}
+	}
+}
+
+######################################
+# Glory Hound — Liege Prestige Level
+# root = vassal, scope:liege_ruler = their liege
+# Glory Hounds respect prestigious rulers and despise inglorious ones
+######################################
+
+zzzzTB_glory_hound_prestige_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_glory_hound_prestige_exalted target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_prestige_exalted }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_glory_hound_prestige_illustrious target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_prestige_illustrious }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_glory_hound_prestige_disgraced target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_prestige_disgraced }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_glory_hound_prestige_low target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_prestige_low }
+	}
+}
+
+zzzzTB_glory_hound_prestige_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = glory_hound }
+		if = {
+			limit = { scope:liege_ruler = { prestige_level >= very_high_prestige_level } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_prestige_exalted }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { prestige_level >= high_prestige_level } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_prestige_illustrious }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { prestige_level <= low_prestige_level } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_prestige_low }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { prestige_level <= low_prestige_level } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_prestige_disgraced }
+		}
+	}
+}
+
+######################################
+# Glory Hound — Marshal Competence
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_warlike_marshal_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_glory_hound_marshal_competent target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_marshal_competent }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_glory_hound_marshal_incompetent target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_marshal_incompetent }
+	}
+}
+
+zzzzTB_warlike_marshal_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = glory_hound }
+		# Competent: emperor 22+, king 18+, duke 14+, count 12+
+		if = {
+			limit = {
+				scope:liege_ruler = {
+					exists = cp:councillor_marshal
+					OR = {
+						AND = {
+							highest_held_title_tier >= tier_empire
+							cp:councillor_marshal = { martial >= 22 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_kingdom
+							NOT = { highest_held_title_tier >= tier_empire }
+							cp:councillor_marshal = { martial >= 18 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_duchy
+							NOT = { highest_held_title_tier >= tier_kingdom }
+							cp:councillor_marshal = { martial >= 14 }
+						}
+						AND = {
+							NOT = { highest_held_title_tier >= tier_duchy }
+							cp:councillor_marshal = { martial >= 12 }
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_marshal_competent }
+		}
+		# Incompetent: emperor <16, king <12, duke <10, count <8
+		else_if = {
+			limit = {
+				scope:liege_ruler = {
+					OR = {
+						NOT = { exists = cp:councillor_marshal }
+						AND = {
+							highest_held_title_tier >= tier_empire
+							cp:councillor_marshal = { martial < 16 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_kingdom
+							NOT = { highest_held_title_tier >= tier_empire }
+							cp:councillor_marshal = { martial < 12 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_duchy
+							NOT = { highest_held_title_tier >= tier_kingdom }
+							cp:councillor_marshal = { martial < 10 }
+						}
+						AND = {
+							NOT = { highest_held_title_tier >= tier_duchy }
+							cp:councillor_marshal = { martial < 8 }
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_glory_hound_marshal_incompetent }
+		}
+	}
+}
+
+######################################
+# Courtly — Education Respect (diplomacy/intrigue)
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_cautious_education_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_wrong_education target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_wrong_education }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_diplo_edu_1 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_diplo_edu_1 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_diplo_edu_2 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_diplo_edu_2 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_diplo_edu_3 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_diplo_edu_3 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_diplo_edu_4 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_diplo_edu_4 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_diplo_edu_5 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_diplo_edu_5 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_intrigue_edu_1 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_intrigue_edu_1 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_intrigue_edu_2 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_intrigue_edu_2 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_intrigue_edu_3 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_intrigue_edu_3 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_intrigue_edu_4 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_intrigue_edu_4 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_intrigue_edu_5 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_intrigue_edu_5 }
+	}
+}
+
+zzzzTB_cautious_education_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = courtly }
+		# Check diplomacy education first
+		if = {
+			limit = { scope:liege_ruler = { has_trait = education_diplomacy_5 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_diplo_edu_5 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_diplomacy_4 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_diplo_edu_4 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_diplomacy_3 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_diplo_edu_3 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_diplomacy_2 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_diplo_edu_2 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_diplomacy_1 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_diplo_edu_1 }
+		}
+		# Check intrigue education
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_intrigue_5 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_intrigue_edu_5 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_intrigue_4 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_intrigue_edu_4 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_intrigue_3 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_intrigue_edu_3 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_intrigue_2 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_intrigue_edu_2 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_intrigue_1 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_intrigue_edu_1 }
+		}
+		else = {
+			# No diplomacy or intrigue education
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_wrong_education }
+		}
+	}
+}
+
+######################################
+# Courtly — Councillor Competence (chancellor + spymaster)
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_cautious_councillor_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_chancellor_competent target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_chancellor_competent }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_chancellor_incompetent target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_chancellor_incompetent }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_spymaster_competent target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_spymaster_competent }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_spymaster_incompetent target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_spymaster_incompetent }
+	}
+}
+
+zzzzTB_cautious_councillor_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = courtly }
+		# Chancellor competent: emperor 22+, king 18+, duke 14+, count 12+
+		if = {
+			limit = {
+				scope:liege_ruler = {
+					exists = cp:councillor_chancellor
+					OR = {
+						AND = {
+							highest_held_title_tier >= tier_empire
+							cp:councillor_chancellor = { diplomacy >= 22 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_kingdom
+							NOT = { highest_held_title_tier >= tier_empire }
+							cp:councillor_chancellor = { diplomacy >= 18 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_duchy
+							NOT = { highest_held_title_tier >= tier_kingdom }
+							cp:councillor_chancellor = { diplomacy >= 14 }
+						}
+						AND = {
+							NOT = { highest_held_title_tier >= tier_duchy }
+							cp:councillor_chancellor = { diplomacy >= 12 }
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_chancellor_competent }
+		}
+		# Chancellor incompetent: emperor <16, king <12, duke <10, count <8
+		else_if = {
+			limit = {
+				scope:liege_ruler = {
+					OR = {
+						NOT = { exists = cp:councillor_chancellor }
+						AND = {
+							highest_held_title_tier >= tier_empire
+							cp:councillor_chancellor = { diplomacy < 16 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_kingdom
+							NOT = { highest_held_title_tier >= tier_empire }
+							cp:councillor_chancellor = { diplomacy < 12 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_duchy
+							NOT = { highest_held_title_tier >= tier_kingdom }
+							cp:councillor_chancellor = { diplomacy < 10 }
+						}
+						AND = {
+							NOT = { highest_held_title_tier >= tier_duchy }
+							cp:councillor_chancellor = { diplomacy < 8 }
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_chancellor_incompetent }
+		}
+		# Spymaster competent: emperor 22+, king 18+, duke 14+, count 12+
+		if = {
+			limit = {
+				scope:liege_ruler = {
+					exists = cp:councillor_spymaster
+					OR = {
+						AND = {
+							highest_held_title_tier >= tier_empire
+							cp:councillor_spymaster = { intrigue >= 22 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_kingdom
+							NOT = { highest_held_title_tier >= tier_empire }
+							cp:councillor_spymaster = { intrigue >= 18 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_duchy
+							NOT = { highest_held_title_tier >= tier_kingdom }
+							cp:councillor_spymaster = { intrigue >= 14 }
+						}
+						AND = {
+							NOT = { highest_held_title_tier >= tier_duchy }
+							cp:councillor_spymaster = { intrigue >= 12 }
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_spymaster_competent }
+		}
+		# Spymaster incompetent: emperor <16, king <12, duke <10, count <8
+		else_if = {
+			limit = {
+				scope:liege_ruler = {
+					OR = {
+						NOT = { exists = cp:councillor_spymaster }
+						AND = {
+							highest_held_title_tier >= tier_empire
+							cp:councillor_spymaster = { intrigue < 16 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_kingdom
+							NOT = { highest_held_title_tier >= tier_empire }
+							cp:councillor_spymaster = { intrigue < 12 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_duchy
+							NOT = { highest_held_title_tier >= tier_kingdom }
+							cp:councillor_spymaster = { intrigue < 10 }
+						}
+						AND = {
+							NOT = { highest_held_title_tier >= tier_duchy }
+							cp:councillor_spymaster = { intrigue < 8 }
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_spymaster_incompetent }
+		}
+	}
+}
+
+######################################
+# Courtly — Alliances & Aggressive War
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_cautious_alliance_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_no_allies target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_no_allies }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_has_allies target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_has_allies }
+	}
+}
+
+zzzzTB_cautious_alliance_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = courtly }
+		if = {
+			limit = {
+				scope:liege_ruler = {
+					any_ally = { always = yes }
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_has_allies }
+		}
+		else = {
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_no_allies }
+		}
+	}
+}
+
+######################################
+# Courtly — Tyranny Sensitivity
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_cautious_tyranny_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_tyranny_mild target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_tyranny_mild }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_tyranny_moderate target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_tyranny_moderate }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_tyranny_severe target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_tyranny_severe }
+	}
+}
+
+zzzzTB_cautious_tyranny_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = courtly }
+		if = {
+			limit = { scope:liege_ruler = { tyranny >= 60 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_tyranny_severe }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { tyranny >= 30 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_tyranny_moderate }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { tyranny >= 10 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_tyranny_mild }
+		}
+	}
+}
+
+######################################
+# Courtly — Succession Concerns
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_cautious_succession_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_heir_not_child_young target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_heir_not_child_young }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_heir_not_child_mid target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_heir_not_child_mid }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_heir_not_child_old target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_heir_not_child_old }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_heir_female target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_heir_female }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_heir_bastard target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_heir_bastard }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_heir_male target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_heir_male }
+	}
+}
+
+zzzzTB_cautious_succession_apply_effect = {
+	if = {
+		limit = {
+			has_vassal_stance = courtly
+			scope:liege_ruler = { exists = primary_heir }
+		}
+		# Heir is not liege's child — scaled by liege age
+		if = {
+			limit = {
+				scope:liege_ruler = {
+					primary_heir = {
+						NOT = { is_child_of = scope:liege_ruler }
+					}
+				}
+			}
+			if = {
+				limit = { scope:liege_ruler = { age >= 40 } }
+				add_opinion = { target = scope:liege_ruler modifier = tb_courtly_heir_not_child_old }
+			}
+			else_if = {
+				limit = { scope:liege_ruler = { age >= 25 } }
+				add_opinion = { target = scope:liege_ruler modifier = tb_courtly_heir_not_child_mid }
+			}
+			else = {
+				add_opinion = { target = scope:liege_ruler modifier = tb_courtly_heir_not_child_young }
+			}
+		}
+		# Heir is wrong gender for succession preference
+		if = {
+			limit = {
+				scope:liege_ruler = {
+					has_realm_law = male_preference_law
+					primary_heir = { is_female = yes }
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_heir_female }
+		}
+		else_if = {
+			limit = {
+				scope:liege_ruler = {
+					has_realm_law = female_preference_law
+					primary_heir = { is_male = yes }
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_heir_male }
+		}
+		# Heir is a legitimized bastard
+		if = {
+			limit = {
+				scope:liege_ruler = {
+					primary_heir = { has_trait = legitimized_bastard }
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_heir_bastard }
+		}
+	}
+}
+
+######################################
+# Courtly — Court Activities
+# root = vassal, scope:liege_ruler = their liege
+# Uses vanilla's own scripted trigger for feast (10-year duration)
+# Checks hosted_tournament_opinion and hosted_wedding_opinion
+# Applied in 5-year sync and on_vassal_gained
+######################################
+
+zzzzTB_courtly_activities_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_recent_feast target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_recent_feast }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_recent_tournament target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_recent_tournament }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_courtly_no_activities target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_courtly_no_activities }
+	}
+}
+
+zzzzTB_courtly_activities_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = courtly }
+		# Check if vassal attended a successful feast (vanilla trigger, checks 10-year modifiers)
+		if = {
+			limit = {
+				has_hosted_feast_opinion_targeting_character = { CHARACTER = scope:liege_ruler }
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_recent_feast }
+		}
+		# Check if vassal has hosted_tournament_opinion toward liege
+		if = {
+			limit = {
+				has_opinion_modifier = {
+					modifier = hosted_tournament_opinion
+					target = scope:liege_ruler
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_recent_tournament }
+		}
+		# No recent activities — no feast, no tournament, no wedding
+		if = {
+			limit = {
+				NOT = {
+					has_hosted_feast_opinion_targeting_character = { CHARACTER = scope:liege_ruler }
+				}
+				NOT = {
+					has_opinion_modifier = {
+						modifier = hosted_tournament_opinion
+						target = scope:liege_ruler
+					}
+				}
+				NOT = {
+					has_opinion_modifier = {
+						modifier = hosted_wedding_opinion
+						target = scope:liege_ruler
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_courtly_no_activities }
+		}
+	}
+}
+
+######################################
+# Zealot — Education Respect (learning)
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_pious_education_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_wrong_education target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_wrong_education }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_learning_edu_1 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_learning_edu_1 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_learning_edu_2 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_learning_edu_2 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_learning_edu_3 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_learning_edu_3 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_learning_edu_4 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_learning_edu_4 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_learning_edu_5 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_learning_edu_5 }
+	}
+}
+
+zzzzTB_pious_education_apply_effect = {
+	if = {
+		limit = { pious_ai_builder_trigger = yes }
+		if = {
+			limit = { scope:liege_ruler = { has_trait = education_learning_5 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_learning_edu_5 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_learning_4 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_learning_edu_4 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_learning_3 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_learning_edu_3 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_learning_2 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_learning_edu_2 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_learning_1 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_learning_edu_1 }
+		}
+		else = {
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_wrong_education }
+		}
+	}
+}
+
+######################################
+# Zealot — Court Chaplain Competence
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_pious_chaplain_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_chaplain_competent target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_chaplain_competent }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_chaplain_incompetent target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_chaplain_incompetent }
+	}
+}
+
+zzzzTB_pious_chaplain_apply_effect = {
+	if = {
+		limit = { pious_ai_builder_trigger = yes }
+		# Chaplain competent: emperor 22+, king 18+, duke 14+, count 12+
+		if = {
+			limit = {
+				scope:liege_ruler = {
+					exists = cp:councillor_court_chaplain
+					OR = {
+						AND = {
+							highest_held_title_tier >= tier_empire
+							cp:councillor_court_chaplain = { learning >= 22 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_kingdom
+							NOT = { highest_held_title_tier >= tier_empire }
+							cp:councillor_court_chaplain = { learning >= 18 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_duchy
+							NOT = { highest_held_title_tier >= tier_kingdom }
+							cp:councillor_court_chaplain = { learning >= 14 }
+						}
+						AND = {
+							NOT = { highest_held_title_tier >= tier_duchy }
+							cp:councillor_court_chaplain = { learning >= 12 }
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_chaplain_competent }
+		}
+		# Chaplain incompetent: emperor <16, king <12, duke <10, count <8
+		else_if = {
+			limit = {
+				scope:liege_ruler = {
+					OR = {
+						NOT = { exists = cp:councillor_court_chaplain }
+						AND = {
+							highest_held_title_tier >= tier_empire
+							cp:councillor_court_chaplain = { learning < 16 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_kingdom
+							NOT = { highest_held_title_tier >= tier_empire }
+							cp:councillor_court_chaplain = { learning < 12 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_duchy
+							NOT = { highest_held_title_tier >= tier_kingdom }
+							cp:councillor_court_chaplain = { learning < 10 }
+						}
+						AND = {
+							NOT = { highest_held_title_tier >= tier_duchy }
+							cp:councillor_court_chaplain = { learning < 8 }
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_chaplain_incompetent }
+		}
+	}
+}
+
+######################################
+# Zealot — Sinful/Virtuous Traits
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_pious_sins_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_sinful_mild target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_sinful_mild }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_sinful_concerned target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_sinful_concerned }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_sinful_appalled target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_sinful_appalled }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_virtuous_mild target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_virtuous_mild }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_virtuous_pleased target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_virtuous_pleased }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_virtuous_inspired target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_virtuous_inspired }
+	}
+}
+
+zzzzTB_pious_sins_apply_effect = {
+	if = {
+		limit = { pious_ai_builder_trigger = yes }
+		# Sinful traits
+		if = {
+			limit = { scope:liege_ruler = { num_sinful_traits >= 3 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_sinful_appalled }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { num_sinful_traits >= 2 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_sinful_concerned }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { num_sinful_traits >= 1 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_sinful_mild }
+		}
+		# Virtuous traits (only if no sinful malus applied)
+		else_if = {
+			limit = { scope:liege_ruler = { num_virtuous_traits >= 3 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_virtuous_inspired }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { num_virtuous_traits >= 2 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_virtuous_pleased }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { num_virtuous_traits >= 1 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_virtuous_mild }
+		}
+	}
+}
+
+######################################
+# Zealot — Piety Level
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_pious_piety_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_low_piety_disgraced target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_low_piety_disgraced }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_zealot_low_piety target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_zealot_low_piety }
+	}
+}
+
+zzzzTB_pious_piety_apply_effect = {
+	if = {
+		limit = { pious_ai_builder_trigger = yes }
+		if = {
+			limit = { scope:liege_ruler = { piety_level = 0 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_low_piety_disgraced }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { piety_level = 1 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_zealot_low_piety }
+		}
+	}
+}
+
+######################################
+# Parochial — Education Respect (stewardship)
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_economical_education_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_wrong_education target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_wrong_education }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_steward_edu_1 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_steward_edu_1 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_steward_edu_2 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_steward_edu_2 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_steward_edu_3 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_steward_edu_3 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_steward_edu_4 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_steward_edu_4 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_steward_edu_5 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_steward_edu_5 }
+	}
+}
+
+zzzzTB_economical_education_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = parochial }
+		if = {
+			limit = { scope:liege_ruler = { has_trait = education_stewardship_5 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_steward_edu_5 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_stewardship_4 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_steward_edu_4 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_stewardship_3 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_steward_edu_3 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_stewardship_2 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_steward_edu_2 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_stewardship_1 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_steward_edu_1 }
+		}
+		else = {
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_wrong_education }
+		}
+	}
+}
+
+######################################
+# Parochial — Steward Competence
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_economical_steward_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_steward_competent target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_steward_competent }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_steward_incompetent target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_steward_incompetent }
+	}
+}
+
+zzzzTB_economical_steward_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = parochial }
+		# Steward competent: emperor 22+, king 18+, duke 14+, count 12+
+		if = {
+			limit = {
+				scope:liege_ruler = {
+					exists = cp:councillor_steward
+					OR = {
+						AND = {
+							highest_held_title_tier >= tier_empire
+							cp:councillor_steward = { stewardship >= 22 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_kingdom
+							NOT = { highest_held_title_tier >= tier_empire }
+							cp:councillor_steward = { stewardship >= 18 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_duchy
+							NOT = { highest_held_title_tier >= tier_kingdom }
+							cp:councillor_steward = { stewardship >= 14 }
+						}
+						AND = {
+							NOT = { highest_held_title_tier >= tier_duchy }
+							cp:councillor_steward = { stewardship >= 12 }
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_steward_competent }
+		}
+		# Steward incompetent: emperor <16, king <12, duke <10, count <8
+		else_if = {
+			limit = {
+				scope:liege_ruler = {
+					OR = {
+						NOT = { exists = cp:councillor_steward }
+						AND = {
+							highest_held_title_tier >= tier_empire
+							cp:councillor_steward = { stewardship < 16 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_kingdom
+							NOT = { highest_held_title_tier >= tier_empire }
+							cp:councillor_steward = { stewardship < 12 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_duchy
+							NOT = { highest_held_title_tier >= tier_kingdom }
+							cp:councillor_steward = { stewardship < 10 }
+						}
+						AND = {
+							NOT = { highest_held_title_tier >= tier_duchy }
+							cp:councillor_steward = { stewardship < 8 }
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_steward_incompetent }
+		}
+	}
+}
+
+######################################
+# Parochial — Treasury State
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_economical_treasury_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_treasury_debt target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_treasury_debt }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_treasury_small target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_treasury_small }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_treasury_meager target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_treasury_meager }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_treasury_acceptable target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_treasury_acceptable }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_treasury_impressive target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_treasury_impressive }
+	}
+}
+
+zzzzTB_economical_treasury_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = parochial }
+		if = {
+			limit = { scope:liege_ruler = { gold < 0 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_treasury_debt }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { gold < 50 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_treasury_small }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { gold < 150 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_treasury_meager }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { gold >= 500 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_treasury_impressive }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { gold >= 300 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_treasury_acceptable }
+		}
+		# 150-299: no modifier
+	}
+}
+
+######################################
+# Parochial — Plague in Realm
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_economical_plague_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_plague_in_capital target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_plague_in_capital }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_plague_major target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_plague_major }
+	}
+}
+
+zzzzTB_economical_plague_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = parochial }
+		# Major epidemic in liege's capital
+		if = {
+			limit = {
+				scope:liege_ruler = {
+					capital_county ?= {
+						any_county_province = {
+							any_province_epidemic = {
+								outbreak_intensity >= major
+							}
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_plague_major }
+		}
+		# Any epidemic in liege's capital (non-major)
+		else_if = {
+			limit = {
+				scope:liege_ruler = {
+					capital_county ?= {
+						any_county_province = {
+							any_province_epidemic = { }
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_plague_in_capital }
+		}
+	}
+}
+
+######################################
+# Parochial — Reckless Warmongering
+# root = vassal, scope:liege_ruler = their liege
+# Parochials hate when the liege starts offensive wars — they want stability
+######################################
+
+zzzzTB_parochial_warmongering_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_parochial_reckless_warmongering target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_parochial_reckless_warmongering }
+	}
+}
+
+zzzzTB_parochial_warmongering_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = parochial }
+		if = {
+			limit = {
+				scope:liege_ruler = {
+					any_character_war = {
+						casus_belli = {
+							primary_attacker = scope:liege_ruler
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_parochial_reckless_warmongering }
+		}
+	}
+}
+
+######################################
+# Tax Burden Resentment
+# Called on each vassal, root = vassal, scope:liege_ruler = their liege
+# Clears old modifiers, applies correct ones based on current obligation level + traits
+######################################
+
+zzzzTB_tax_burden_clear_effect = {
+	# Remove all possible tax burden modifiers from this vassal toward their liege
+	if = {
+		limit = {
+			has_opinion_modifier = {
+				modifier = tb_tax_burden_normal
+				target = scope:liege_ruler
+			}
+		}
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_normal }
+	}
+	if = {
+		limit = {
+			has_opinion_modifier = {
+				modifier = tb_tax_burden_high
+				target = scope:liege_ruler
+			}
+		}
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_high }
+	}
+	if = {
+		limit = {
+			has_opinion_modifier = {
+				modifier = tb_tax_burden_greedy
+				target = scope:liege_ruler
+			}
+		}
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_greedy }
+	}
+	if = {
+		limit = {
+			has_opinion_modifier = {
+				modifier = tb_tax_burden_greedy_high
+				target = scope:liege_ruler
+			}
+		}
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_greedy_high }
+	}
+	if = {
+		limit = {
+			has_opinion_modifier = {
+				modifier = tb_tax_burden_ambitious
+				target = scope:liege_ruler
+			}
+		}
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_ambitious }
+	}
+	if = {
+		limit = {
+			has_opinion_modifier = {
+				modifier = tb_tax_burden_ambitious_high
+				target = scope:liege_ruler
+			}
+		}
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_ambitious_high }
+	}
+	if = {
+		limit = {
+			has_opinion_modifier = {
+				modifier = tb_tax_burden_arrogant
+				target = scope:liege_ruler
+			}
+		}
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_arrogant }
+	}
+	if = {
+		limit = {
+			has_opinion_modifier = {
+				modifier = tb_tax_burden_arrogant_high
+				target = scope:liege_ruler
+			}
+		}
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_arrogant_high }
+	}
+	if = {
+		limit = {
+			has_opinion_modifier = {
+				modifier = tb_tax_burden_generous
+				target = scope:liege_ruler
+			}
+		}
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_generous }
+	}
+	if = {
+		limit = {
+			has_opinion_modifier = {
+				modifier = tb_tax_burden_generous_high
+				target = scope:liege_ruler
+			}
+		}
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_generous_high }
+	}
+	if = {
+		limit = {
+			has_opinion_modifier = {
+				modifier = tb_tax_burden_humble
+				target = scope:liege_ruler
+			}
+		}
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_humble }
+	}
+	if = {
+		limit = {
+			has_opinion_modifier = {
+				modifier = tb_tax_burden_humble_high
+				target = scope:liege_ruler
+			}
+		}
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_humble_high }
+	}
+	# Crown authority modifiers
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_tax_burden_crown_low target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_crown_low }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_tax_burden_crown_high target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_crown_high }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_tax_burden_crown_absolute target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_crown_absolute }
+	}
+}
+
+zzzzTB_tax_burden_apply_effect = {
+	# Crown Authority is the primary driver of tax burden opinion
+	# Flat values: absolute = -60, high = -40, low = -20, minimal = -15 base from tax only
+	if = {
+		limit = { scope:liege_ruler = { has_realm_law = crown_authority_3 } }
+		add_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_crown_absolute }
+	}
+	else_if = {
+		limit = { scope:liege_ruler = { has_realm_law = crown_authority_2 } }
+		add_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_crown_high }
+	}
+	else_if = {
+		limit = { scope:liege_ruler = { has_realm_law = crown_authority_1 } }
+		add_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_crown_low }
+	}
+	else = {
+		# Minimal authority — fall back to tax obligation level
+		if = {
+			limit = {
+				vassal_contract_obligation_level:feudal_government_taxes = feudal_tax_normal_level
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_normal }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					vassal_contract_obligation_level:feudal_government_taxes = feudal_tax_high_level
+					vassal_contract_obligation_level:feudal_government_taxes = feudal_tax_extortionate_level
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_high }
+		}
+	}
+
+	# Trait adjustments — always stack on top regardless of authority level
+	if = {
+		limit = { has_trait = greedy }
+		add_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_greedy_high }
+	}
+	else_if = {
+		limit = { has_trait = ambitious }
+		add_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_ambitious_high }
+	}
+	else_if = {
+		limit = { has_trait = arrogant }
+		add_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_arrogant }
+	}
+	else_if = {
+		limit = { has_trait = generous }
+		add_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_generous }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_trait = humble
+				has_trait = temperate
+			}
+		}
+		add_opinion = { target = scope:liege_ruler modifier = tb_tax_burden_humble }
+	}
+}
+
+######################################
+# Council Changed — Full Recalculation
+# Called when any council position changes
+# root = liege whose council changed
+# Recalculates all councillor competence opinions for all vassals
+######################################
+zzzzTB_council_changed_recalc_effect = {
+	save_scope_as = liege_ruler
+	# Use personality lists — only iterate vassals who care about each councillor
+	every_in_list = {
+		variable = tb_glory_hound_vassals
+		limit = { is_alive = yes }
+		zzzzTB_warlike_marshal_clear_effect = yes
+		zzzzTB_warlike_marshal_apply_effect = yes
+	}
+	every_in_list = {
+		variable = tb_courtly_vassals
+		limit = { is_alive = yes }
+		zzzzTB_cautious_councillor_clear_effect = yes
+		zzzzTB_cautious_councillor_apply_effect = yes
+	}
+	every_in_list = {
+		variable = tb_zealot_vassals
+		limit = { is_alive = yes }
+		zzzzTB_pious_chaplain_clear_effect = yes
+		zzzzTB_pious_chaplain_apply_effect = yes
+	}
+	every_in_list = {
+		variable = tb_parochial_vassals
+		limit = { is_alive = yes }
+		zzzzTB_economical_steward_clear_effect = yes
+		zzzzTB_economical_steward_apply_effect = yes
+	}
+	every_in_list = {
+		variable = tb_belligerent_vassals
+		limit = { is_alive = yes }
+		zzzzTB_belligerent_marshal_clear_effect = yes
+		zzzzTB_belligerent_marshal_apply_effect = yes
+	}
+}
+
+######################################
+# Stance List — Add Vassal to Correct List
+# root = the vassal (must have a stance assigned)
+# scope:liege_ruler = the liege who owns the lists
+# Reads vassal's current stance, adds to the matching list
+######################################
+zzzzTB_add_to_stance_list_effect = {
+	if = {
+		limit = { has_vassal_stance = glory_hound }
+		scope:liege_ruler = { add_to_variable_list = { name = tb_glory_hound_vassals target = prev } }
+	}
+	else_if = {
+		limit = { has_vassal_stance = courtly }
+		scope:liege_ruler = { add_to_variable_list = { name = tb_courtly_vassals target = prev } }
+	}
+	else_if = {
+		limit = { has_vassal_stance = zealot }
+		scope:liege_ruler = { add_to_variable_list = { name = tb_zealot_vassals target = prev } }
+	}
+	else_if = {
+		limit = { has_vassal_stance = parochial }
+		scope:liege_ruler = { add_to_variable_list = { name = tb_parochial_vassals target = prev } }
+	}
+	else_if = {
+		limit = { has_vassal_stance = belligerent }
+		scope:liege_ruler = { add_to_variable_list = { name = tb_belligerent_vassals target = prev } }
+	}
+	else_if = {
+		limit = { has_vassal_stance = minority }
+		scope:liege_ruler = { add_to_variable_list = { name = tb_minority_vassals target = prev } }
+	}
+}
+
+######################################
+# Stance List — Remove Vassal from All Lists
+# root = the liege who owns the lists
+# scope:vassal_to_remove = the vassal to remove
+# Brute-force removes from all 6 lists (safe if not present)
+######################################
+######################################
+# Clear ALL stance opinions targeting scope:liege_ruler
+# root = vassal, scope:liege_ruler = the liege to clear opinions from
+# Called during vassal transfer to clean up stale opinions
+######################################
+zzzzTB_clear_all_stance_opinions_effect = {
+	zzzzTB_warlike_education_clear_effect = yes
+	zzzzTB_warlike_marshal_clear_effect = yes
+	zzzzTB_glory_hound_prestige_clear_effect = yes
+	zzzzTB_cautious_education_clear_effect = yes
+	zzzzTB_cautious_councillor_clear_effect = yes
+	zzzzTB_cautious_alliance_clear_effect = yes
+	zzzzTB_cautious_succession_clear_effect = yes
+	zzzzTB_courtly_activities_clear_effect = yes
+	zzzzTB_pious_education_clear_effect = yes
+	zzzzTB_pious_chaplain_clear_effect = yes
+	zzzzTB_pious_sins_clear_effect = yes
+	zzzzTB_pious_piety_clear_effect = yes
+	zzzzTB_economical_education_clear_effect = yes
+	zzzzTB_economical_steward_clear_effect = yes
+	zzzzTB_economical_treasury_clear_effect = yes
+	zzzzTB_economical_plague_clear_effect = yes
+	zzzzTB_parochial_warmongering_clear_effect = yes
+	zzzzTB_belligerent_education_clear_effect = yes
+	zzzzTB_belligerent_marshal_clear_effect = yes
+	zzzzTB_belligerent_prowess_clear_effect = yes
+	zzzzTB_belligerent_authority_clear_effect = yes
+	zzzzTB_minority_acceptance_clear_effect = yes
+	zzzzTB_minority_faith_clear_effect = yes
+	zzzzTB_minority_tolerance_clear_effect = yes
+	zzzzTB_tax_burden_clear_effect = yes
+}
+
+zzzzTB_remove_from_stance_lists_effect = {
+	remove_list_variable = { name = tb_glory_hound_vassals target = scope:vassal_to_remove }
+	remove_list_variable = { name = tb_courtly_vassals target = scope:vassal_to_remove }
+	remove_list_variable = { name = tb_zealot_vassals target = scope:vassal_to_remove }
+	remove_list_variable = { name = tb_parochial_vassals target = scope:vassal_to_remove }
+	remove_list_variable = { name = tb_belligerent_vassals target = scope:vassal_to_remove }
+	remove_list_variable = { name = tb_minority_vassals target = scope:vassal_to_remove }
+}
+
+######################################
+# Whispered Doubts — Capped Stacking Helpers
+# root = vassal, scope target passed via $TARGET$
+# Adds opinion + increments counter, respecting caps
+######################################
+zzzzTB_add_military_renown_effect = {
+	if = {
+		limit = {
+			OR = {
+				NOT = { exists = var:tb_military_renown_count }
+				var:tb_military_renown_count < 4
+			}
+		}
+		add_opinion = { target = $TARGET$ modifier = tb_whispered_doubts_positive }
+		if = {
+			limit = { NOT = { exists = var:tb_military_renown_count } }
+			set_variable = { name = tb_military_renown_count value = 1 }
+		}
+		else = {
+			change_variable = { name = tb_military_renown_count add = 1 }
+		}
+	}
+}
+
+zzzzTB_add_military_shame_effect = {
+	if = {
+		limit = {
+			OR = {
+				NOT = { exists = var:tb_military_shame_count }
+				var:tb_military_shame_count < 8
+			}
+		}
+		add_opinion = { target = $TARGET$ modifier = tb_whispered_doubts_negative }
+		if = {
+			limit = { NOT = { exists = var:tb_military_shame_count } }
+			set_variable = { name = tb_military_shame_count value = 1 }
+		}
+		else = {
+			change_variable = { name = tb_military_shame_count add = 1 }
+		}
+	}
+}
+
+######################################
+# Belligerent — Education Respect (martial)
+# Same pattern as Glory Hound education but separate modifiers
+# root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_belligerent_education_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_belligerent_wrong_education target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_belligerent_wrong_education }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_belligerent_martial_edu_1 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_belligerent_martial_edu_1 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_belligerent_martial_edu_2 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_belligerent_martial_edu_2 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_belligerent_martial_edu_3 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_belligerent_martial_edu_3 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_belligerent_martial_edu_4 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_belligerent_martial_edu_4 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_belligerent_martial_edu_5 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_belligerent_martial_edu_5 }
+	}
+}
+
+zzzzTB_belligerent_education_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = belligerent }
+		if = {
+			limit = { scope:liege_ruler = { has_trait = education_martial_5 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_belligerent_martial_edu_5 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_martial_4 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_belligerent_martial_edu_4 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_martial_3 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_belligerent_martial_edu_3 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_martial_2 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_belligerent_martial_edu_2 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_trait = education_martial_1 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_belligerent_martial_edu_1 }
+		}
+		else = {
+			add_opinion = { target = scope:liege_ruler modifier = tb_belligerent_wrong_education }
+		}
+	}
+}
+
+######################################
+# Belligerent — Marshal Competence
+# Same tier-scaled pattern, separate modifiers
+######################################
+
+zzzzTB_belligerent_marshal_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_belligerent_marshal_competent target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_belligerent_marshal_competent }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_belligerent_marshal_incompetent target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_belligerent_marshal_incompetent }
+	}
+}
+
+zzzzTB_belligerent_marshal_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = belligerent }
+		if = {
+			limit = {
+				scope:liege_ruler = {
+					exists = cp:councillor_marshal
+					OR = {
+						AND = {
+							highest_held_title_tier >= tier_empire
+							cp:councillor_marshal = { martial >= 22 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_kingdom
+							NOT = { highest_held_title_tier >= tier_empire }
+							cp:councillor_marshal = { martial >= 18 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_duchy
+							NOT = { highest_held_title_tier >= tier_kingdom }
+							cp:councillor_marshal = { martial >= 14 }
+						}
+						AND = {
+							NOT = { highest_held_title_tier >= tier_duchy }
+							cp:councillor_marshal = { martial >= 12 }
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_belligerent_marshal_competent }
+		}
+		else_if = {
+			limit = {
+				scope:liege_ruler = {
+					OR = {
+						NOT = { exists = cp:councillor_marshal }
+						AND = {
+							highest_held_title_tier >= tier_empire
+							cp:councillor_marshal = { martial < 16 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_kingdom
+							NOT = { highest_held_title_tier >= tier_empire }
+							cp:councillor_marshal = { martial < 12 }
+						}
+						AND = {
+							highest_held_title_tier >= tier_duchy
+							NOT = { highest_held_title_tier >= tier_kingdom }
+							cp:councillor_marshal = { martial < 10 }
+						}
+						AND = {
+							NOT = { highest_held_title_tier >= tier_duchy }
+							cp:councillor_marshal = { martial < 8 }
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_belligerent_marshal_incompetent }
+		}
+	}
+}
+
+######################################
+# Belligerent — Liege Prowess
+# root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_belligerent_prowess_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_belligerent_prowess_high target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_belligerent_prowess_high }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_belligerent_prowess_legendary target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_belligerent_prowess_legendary }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_belligerent_prowess_weak target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_belligerent_prowess_weak }
+	}
+}
+
+zzzzTB_belligerent_prowess_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = belligerent }
+		if = {
+			limit = { scope:liege_ruler = { prowess >= 20 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_belligerent_prowess_legendary }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { prowess >= 12 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_belligerent_prowess_high }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { prowess < 5 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_belligerent_prowess_weak }
+		}
+	}
+}
+
+######################################
+# Belligerent — Crown Authority
+# root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_belligerent_authority_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_belligerent_authority_1 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_belligerent_authority_1 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_belligerent_authority_2 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_belligerent_authority_2 }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_belligerent_authority_3 target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_belligerent_authority_3 }
+	}
+}
+
+zzzzTB_belligerent_authority_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = belligerent }
+		if = {
+			limit = { scope:liege_ruler = { has_realm_law = crown_authority_3 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_belligerent_authority_3 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_realm_law = crown_authority_2 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_belligerent_authority_2 }
+		}
+		else_if = {
+			limit = { scope:liege_ruler = { has_realm_law = crown_authority_1 } }
+			add_opinion = { target = scope:liege_ruler modifier = tb_belligerent_authority_1 }
+		}
+	}
+}
+
+######################################
+# Minority — Cultural Acceptance
+# root = vassal, scope:liege_ruler = their liege
+# Uses cultural_acceptance trigger to grade relationship
+######################################
+
+zzzzTB_minority_acceptance_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_minority_acceptance_high target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_minority_acceptance_high }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_minority_acceptance_low target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_minority_acceptance_low }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_minority_acceptance_hostile target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_minority_acceptance_hostile }
+	}
+}
+
+zzzzTB_minority_acceptance_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = minority }
+		# High acceptance (50+) — cultures coexist well
+		if = {
+			limit = {
+				culture = {
+					cultural_acceptance = { target = scope:liege_ruler.culture value >= 50 }
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_minority_acceptance_high }
+		}
+		# Hostile acceptance (<15) — cultures clash
+		else_if = {
+			limit = {
+				culture = {
+					NOT = { cultural_acceptance = { target = scope:liege_ruler.culture value >= 15 } }
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_minority_acceptance_hostile }
+		}
+		# Low acceptance (15-30) — tension
+		else_if = {
+			limit = {
+				culture = {
+					NOT = { cultural_acceptance = { target = scope:liege_ruler.culture value >= 30 } }
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_minority_acceptance_low }
+		}
+		# 30-50 = neutral, no modifier
+	}
+}
+
+######################################
+# Minority — Faith Hostility
+# root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_minority_faith_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_minority_faith_astray target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_minority_faith_astray }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_minority_faith_hostile target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_minority_faith_hostile }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_minority_faith_evil target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_minority_faith_evil }
+	}
+}
+
+zzzzTB_minority_faith_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = minority }
+		if = {
+			limit = {
+				faith = {
+					faith_hostility_level = { target = scope:liege_ruler.faith value >= faith_evil_level }
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_minority_faith_evil }
+		}
+		else_if = {
+			limit = {
+				faith = {
+					faith_hostility_level = { target = scope:liege_ruler.faith value >= faith_hostile_level }
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_minority_faith_hostile }
+		}
+		else_if = {
+			limit = {
+				faith = {
+					faith_hostility_level = { target = scope:liege_ruler.faith value >= faith_astray_level }
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_minority_faith_astray }
+		}
+	}
+}
+
+######################################
+# Minority — Tolerance & Integration
+# root = vassal, scope:liege_ruler = their liege
+######################################
+
+zzzzTB_minority_tolerance_clear_effect = {
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_minority_tolerance target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_minority_tolerance }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_minority_knows_language target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_minority_knows_language }
+	}
+	if = {
+		limit = { has_opinion_modifier = { modifier = tb_minority_shared_heritage target = scope:liege_ruler } }
+		remove_opinion = { target = scope:liege_ruler modifier = tb_minority_shared_heritage }
+	}
+}
+
+zzzzTB_minority_tolerance_apply_effect = {
+	if = {
+		limit = { has_vassal_stance = minority }
+		# Liege's faith has pluralist/tolerant tenet
+		if = {
+			limit = {
+				scope:liege_ruler = {
+					faith = {
+						OR = {
+							has_doctrine = doctrine_pluralism_pluralistic
+							has_doctrine = tenet_adaptive
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_minority_tolerance }
+		}
+		# Liege knows vassal's language
+		if = {
+			limit = {
+				scope:liege_ruler = { knows_language_of_culture = prev.culture }
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_minority_knows_language }
+		}
+		# Shared cultural heritage (same family of cultures)
+		if = {
+			limit = {
+				culture = {
+					any_parent_culture_or_above = {
+						save_temporary_scope_as = heritage_check
+						scope:liege_ruler.culture = {
+							any_parent_culture_or_above = {
+								this = scope:heritage_check
+							}
+						}
+					}
+				}
+			}
+			add_opinion = { target = scope:liege_ruler modifier = tb_minority_shared_heritage }
+		}
+	}
+}

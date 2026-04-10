@@ -1,0 +1,5716 @@
+﻿namespace = zzzzTB_trait_event
+
+######################################
+# Trait Fluidity — Battle & War
+#
+# 1000 — Battle lost badly: Brave → Craven (35%), gain Craven (15%), Brave → Shy (15%)
+# 1001 — Battle won against odds: Craven → Brave (25%), Content → Ambitious (15%), Craven → Gregarious (15%)
+# 1002 — Lost a war you started: Ambitious → Content (30%), Arrogant → Humble (20%), Ambitious → Patient (10%)
+# 1003 — Battle won: Calm → Wrathful (low%), Patient → Impatient (low%), Content → Ambitious (low%)
+# 1004 — Siege completed: Impatient → Patient, or Patient → Impatient, or gain neutral
+######################################
+
+######################################
+# 1000 — The Weight of Defeat
+# Fires on battle commander who lost badly (wipe)
+# Root = commander character
+# Single option — trait shift just happens
+######################################
+zzzzTB_trait_event.1000 = {
+	type = character_event
+	title = zzzzTB_trait_event.1000.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = brave }
+				desc = zzzzTB_trait_event.1000.desc.brave
+			}
+			desc = zzzzTB_trait_event.1000.desc
+		}
+	}
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = grief
+	}
+
+	# Cooldown: 5 years before this event can fire again
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		# Must not have shifted brave/craven recently
+		NOT = { has_character_flag = tb_trait_shift_brave_craven }
+		OR = {
+			has_trait = brave
+			NOT = { has_trait = craven }
+		}
+	}
+
+	immediate = {
+		# Global trait shift cooldown — 3 years between any trait fluidity event
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+		# Set cooldown flag for brave/craven pair
+		add_character_flag = {
+			flag = tb_trait_shift_brave_craven
+			years = 10
+		}
+	}
+
+	# Single option — this isn't something you choose
+	option = {
+		name = zzzzTB_trait_event.1000.a
+		random_list = {
+			35 = {
+				desc = zzzzTB_trait_event.1000.a.craven
+				trigger = {
+					has_trait = brave
+				}
+				remove_trait = brave
+				add_trait_force_tooltip = craven
+			}
+			15 = {
+				desc = zzzzTB_trait_event.1000.a.craven_gain
+				trigger = {
+					NOT = { has_trait = brave }
+					NOT = { has_trait = craven }
+				}
+				add_trait_force_tooltip = craven
+			}
+			15 = {
+				desc = zzzzTB_trait_event.1000.a.shy
+				trigger = {
+					has_trait = brave
+					NOT = { has_trait = shy }
+				}
+				remove_trait = brave
+				add_trait_force_tooltip = shy
+			}
+			35 = {
+				desc = zzzzTB_trait_event.1000.a.nothing
+				# Nothing changes — you endure
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1001 — Against All Odds
+# Fires on battle commander who won when outnumbered
+# Root = commander character
+# Two options — embrace the glory or stay grounded
+######################################
+zzzzTB_trait_event.1001 = {
+	type = character_event
+	title = zzzzTB_trait_event.1001.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = craven }
+				desc = zzzzTB_trait_event.1001.desc.craven
+			}
+			triggered_desc = {
+				trigger = { has_trait = content }
+				desc = zzzzTB_trait_event.1001.desc.content
+			}
+			desc = zzzzTB_trait_event.1001.desc
+		}
+	}
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = craven
+				NOT = { has_character_flag = tb_trait_shift_brave_craven }
+			}
+			AND = {
+				has_trait = content
+				NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "Something changed in me today" — embrace the shift
+	option = {
+		name = zzzzTB_trait_event.1001.a
+		random_list = {
+			25 = {
+				desc = zzzzTB_trait_event.1001.a.brave
+				trigger = {
+					has_trait = craven
+					NOT = { has_character_flag = tb_trait_shift_brave_craven }
+				}
+				remove_trait = craven
+				add_trait_force_tooltip = brave
+				add_character_flag = {
+					flag = tb_trait_shift_brave_craven
+					years = 10
+				}
+			}
+			15 = {
+				desc = zzzzTB_trait_event.1001.a.ambitious
+				trigger = {
+					has_trait = content
+					NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+				}
+				remove_trait = content
+				add_trait_force_tooltip = ambitious
+				add_character_flag = {
+					flag = tb_trait_shift_ambitious_content
+					years = 10
+				}
+			}
+			15 = {
+				desc = zzzzTB_trait_event.1001.a.gregarious
+				trigger = {
+					has_trait = craven
+					NOT = { has_trait = gregarious }
+					NOT = { has_character_flag = tb_trait_shift_brave_craven }
+				}
+				remove_trait = craven
+				add_trait_force_tooltip = gregarious
+				add_character_flag = {
+					flag = tb_trait_shift_brave_craven
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1001.a.nothing
+				# The moment passes without lasting change
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				martial >= 12
+			}
+			modifier = {
+				add = -20
+				has_trait = humble
+			}
+		}
+
+	}
+
+	# Option B: "I got lucky, nothing more" — resist the change
+	option = {
+		name = zzzzTB_trait_event.1001.b
+		# Nothing happens — player chose to stay grounded
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = content
+			}
+			modifier = {
+				add = 20
+				has_trait = humble
+			}
+			modifier = {
+				add = -20
+				has_trait = ambitious
+			}
+		}
+	}
+}
+
+######################################
+# 1002 — Humbled by Defeat
+# Fires on ruler who lost a war they started (attacker lost)
+# Root = the defeated ruler
+# scope:war = the war that ended
+# Two options — learn humility or seethe
+######################################
+zzzzTB_trait_event.1002 = {
+	type = character_event
+	title = zzzzTB_trait_event.1002.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = ambitious }
+				desc = zzzzTB_trait_event.1002.desc.ambitious
+			}
+			triggered_desc = {
+				trigger = { has_trait = arrogant }
+				desc = zzzzTB_trait_event.1002.desc.arrogant
+			}
+			desc = zzzzTB_trait_event.1002.desc
+		}
+	}
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = shame
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = ambitious
+				NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+			}
+			AND = {
+				has_trait = arrogant
+				NOT = { has_character_flag = tb_trait_shift_arrogant_humble }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "Perhaps I overreached" — accept the humbling
+	option = {
+		name = zzzzTB_trait_event.1002.a
+		random_list = {
+			30 = {
+				desc = zzzzTB_trait_event.1002.a.content
+				trigger = {
+					has_trait = ambitious
+					NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+				}
+				remove_trait = ambitious
+				add_trait_force_tooltip = content
+				add_character_flag = {
+					flag = tb_trait_shift_ambitious_content
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1002.a.humble
+				trigger = {
+					has_trait = arrogant
+					NOT = { has_character_flag = tb_trait_shift_arrogant_humble }
+				}
+				remove_trait = arrogant
+				add_trait_force_tooltip = humble
+				add_character_flag = {
+					flag = tb_trait_shift_arrogant_humble
+					years = 10
+				}
+			}
+			10 = {
+				desc = zzzzTB_trait_event.1002.a.patient
+				trigger = {
+					has_trait = ambitious
+					NOT = { has_trait = patient }
+					NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+				}
+				remove_trait = ambitious
+				add_trait_force_tooltip = patient
+				add_character_flag = {
+					flag = tb_trait_shift_ambitious_content
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1002.a.nothing
+				# The defeat stings, but you remain unchanged
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = patient
+			}
+			modifier = {
+				add = 20
+				has_trait = calm
+			}
+			modifier = {
+				add = -30
+				has_trait = wrathful
+			}
+		}
+
+	}
+
+	# Option B: "I will not accept this" — resist change, seethe
+	option = {
+		name = zzzzTB_trait_event.1002.b
+		stress_impact = {
+			ambitious = medium_stress_impact_gain
+			arrogant = medium_stress_impact_gain
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 40
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 30
+				has_trait = wrathful
+			}
+			modifier = {
+				add = 20
+				has_trait = stubborn
+			}
+			modifier = {
+				add = -20
+				has_trait = calm
+			}
+		}
+	}
+}
+
+######################################
+# 1003 — The Taste of Blood
+# Fires on battle commander who won a battle (low chance)
+# Root = commander character
+# Single option — war is changing you whether you like it or not
+######################################
+zzzzTB_trait_event.1003 = {
+	type = character_event
+	title = zzzzTB_trait_event.1003.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = calm }
+				desc = zzzzTB_trait_event.1003.desc.calm
+			}
+			triggered_desc = {
+				trigger = { has_trait = patient }
+				desc = zzzzTB_trait_event.1003.desc.patient
+			}
+			desc = zzzzTB_trait_event.1003.desc
+		}
+	}
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = personality_vengeful
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = calm
+				NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+			}
+			AND = {
+				has_trait = patient
+				NOT = { has_character_flag = tb_trait_shift_patient_impatient }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — this change creeps up on you
+	option = {
+		name = zzzzTB_trait_event.1003.a
+		random_list = {
+			35 = {
+				desc = zzzzTB_trait_event.1003.a.wrathful
+				trigger = {
+					has_trait = calm
+					NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+				}
+				remove_trait = calm
+				add_trait_force_tooltip = wrathful
+				add_character_flag = {
+					flag = tb_trait_shift_calm_wrathful
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1003.a.impatient
+				trigger = {
+					has_trait = patient
+					NOT = { has_character_flag = tb_trait_shift_patient_impatient }
+				}
+				remove_trait = patient
+				add_trait_force_tooltip = impatient
+				add_character_flag = {
+					flag = tb_trait_shift_patient_impatient
+					years = 10
+				}
+			}
+			15 = {
+				desc = zzzzTB_trait_event.1003.a.ambitious
+				trigger = {
+					has_trait = content
+					NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+				}
+				remove_trait = content
+				add_trait_force_tooltip = ambitious
+				add_character_flag = {
+					flag = tb_trait_shift_ambitious_content
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1003.a.nothing
+				# Nothing changes — war hasn't gotten to you yet
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1004 — The Grinding Siege
+# Fires on commander who completed a siege
+# Root = commander character (siege attacker)
+# Two options for characters who can resist, single for neutrals
+######################################
+zzzzTB_trait_event.1004 = {
+	type = character_event
+	title = zzzzTB_trait_event.1004.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = patient }
+				desc = zzzzTB_trait_event.1004.desc.patient
+			}
+			triggered_desc = {
+				trigger = { has_trait = impatient }
+				desc = zzzzTB_trait_event.1004.desc.impatient
+			}
+			desc = zzzzTB_trait_event.1004.desc
+		}
+	}
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = stress
+	}
+
+	cooldown = { years = 3 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_trait_shift_patient_impatient }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "Endurance is its own reward" — lean into patience
+	option = {
+		name = zzzzTB_trait_event.1004.a
+		random_list = {
+			30 = {
+				desc = zzzzTB_trait_event.1004.a.patient
+				trigger = {
+					has_trait = impatient
+				}
+				remove_trait = impatient
+				add_trait_force_tooltip = patient
+				add_character_flag = {
+					flag = tb_trait_shift_patient_impatient
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1004.a.patient_gain
+				trigger = {
+					NOR = {
+						has_trait = patient
+						has_trait = impatient
+					}
+				}
+				add_trait_force_tooltip = patient
+				add_character_flag = {
+					flag = tb_trait_shift_patient_impatient
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1004.a.nothing
+				# The siege taught you nothing new
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = patient
+			}
+			modifier = {
+				add = 20
+				has_trait = calm
+			}
+			modifier = {
+				add = -20
+				has_trait = wrathful
+			}
+			modifier = {
+				add = -30
+				has_trait = impatient
+			}
+		}
+
+	}
+
+	# Option B: "Never again — I'd rather storm the walls" — lean into impatience
+	option = {
+		name = zzzzTB_trait_event.1004.b
+		random_list = {
+			25 = {
+				desc = zzzzTB_trait_event.1004.b.impatient
+				trigger = {
+					has_trait = patient
+				}
+				remove_trait = patient
+				add_trait_force_tooltip = impatient
+				add_character_flag = {
+					flag = tb_trait_shift_patient_impatient
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1004.b.impatient_gain
+				trigger = {
+					NOR = {
+						has_trait = patient
+						has_trait = impatient
+					}
+				}
+				add_trait_force_tooltip = impatient
+				add_character_flag = {
+					flag = tb_trait_shift_patient_impatient
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1004.b.nothing
+				# Your frustration fades with time
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = impatient
+			}
+			modifier = {
+				add = 20
+				has_trait = wrathful
+			}
+			modifier = {
+				add = 20
+				has_trait = brave
+			}
+			modifier = {
+				add = -20
+				has_trait = calm
+			}
+			modifier = {
+				add = -30
+				has_trait = patient
+			}
+		}
+
+	}
+}
+
+######################################
+# 1005 — The Weight of a Life
+# Fires on killer when someone dies (on_death hook)
+# Root = the killer
+# scope:victim = the person who died
+# Once per lifetime — first kill only
+# Single option — you don't choose how this affects you
+######################################
+zzzzTB_trait_event.1005 = {
+	type = character_event
+	title = zzzzTB_trait_event.1005.t
+	desc = zzzzTB_trait_event.1005.desc
+
+	theme = corruption
+	left_portrait = {
+		character = root
+		animation = shock
+	}
+	right_portrait = {
+		character = scope:victim
+		animation = death
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		has_trait = compassionate
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_has_killed }
+		NOT = { has_character_flag = tb_trait_shift_compassionate_callous }
+	}
+
+	immediate = {
+		add_character_flag = tb_has_killed
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — taking a life changes you whether you want it to or not
+	option = {
+		name = zzzzTB_trait_event.1005.a
+		random_list = {
+			30 = {
+				desc = zzzzTB_trait_event.1005.a.callous
+				trigger = {
+					has_trait = compassionate
+				}
+				remove_trait = compassionate
+				add_trait_force_tooltip = callous
+				add_character_flag = {
+					flag = tb_trait_shift_compassionate_callous
+					years = 10
+				}
+			}
+			15 = {
+				desc = zzzzTB_trait_event.1005.a.cynical
+				trigger = {
+					has_trait = compassionate
+					NOT = { has_trait = cynical }
+				}
+				remove_trait = compassionate
+				add_trait_force_tooltip = cynical
+				add_character_flag = {
+					flag = tb_trait_shift_compassionate_callous
+					years = 10
+				}
+			}
+			30 = {
+				desc = zzzzTB_trait_event.1005.a.nothing
+				# The weight is there, but you carry it
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1006 — Victory in Single Combat
+# Fires from quarterly pulse when character has recent won_duel memory
+# Root = the duel winner
+# scope:duel_opponent = the person they beat
+# Two options — embrace glory or stay humble
+######################################
+zzzzTB_trait_event.1006 = {
+	type = character_event
+	title = zzzzTB_trait_event.1006.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = craven }
+				desc = zzzzTB_trait_event.1006.desc.craven
+			}
+			triggered_desc = {
+				trigger = { has_trait = content }
+				desc = zzzzTB_trait_event.1006.desc.content
+			}
+			desc = zzzzTB_trait_event.1006.desc
+		}
+	}
+
+	theme = martial
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+	right_portrait = {
+		character = scope:duel_opponent
+		trigger = {
+			scope:duel_opponent = { is_alive = yes }
+		}
+		animation = shame
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_duel_won_processed }
+		OR = {
+			AND = {
+				has_trait = craven
+				NOT = { has_character_flag = tb_trait_shift_brave_craven }
+			}
+			AND = {
+				has_trait = content
+				NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+		add_character_flag = {
+			flag = tb_duel_won_processed
+			years = 3
+		}
+	}
+
+	# Option A: "I proved myself" — embrace the change
+	option = {
+		name = zzzzTB_trait_event.1006.a
+		random_list = {
+			20 = {
+				desc = zzzzTB_trait_event.1006.a.brave
+				trigger = {
+					has_trait = craven
+					NOT = { has_character_flag = tb_trait_shift_brave_craven }
+				}
+				remove_trait = craven
+				add_trait_force_tooltip = brave
+				add_character_flag = {
+					flag = tb_trait_shift_brave_craven
+					years = 10
+				}
+			}
+			10 = {
+				desc = zzzzTB_trait_event.1006.a.ambitious
+				trigger = {
+					has_trait = content
+					NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+				}
+				remove_trait = content
+				add_trait_force_tooltip = ambitious
+				add_character_flag = {
+					flag = tb_trait_shift_ambitious_content
+					years = 10
+				}
+			}
+			30 = {
+				desc = zzzzTB_trait_event.1006.a.nothing
+				# The victory fades from memory
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				prowess >= 12
+			}
+			modifier = {
+				add = -20
+				has_trait = humble
+			}
+		}
+
+	}
+
+	# Option B: "It was just a fight" — stay as you are
+	option = {
+		name = zzzzTB_trait_event.1006.b
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = content
+			}
+			modifier = {
+				add = 20
+				has_trait = humble
+			}
+			modifier = {
+				add = -20
+				has_trait = ambitious
+			}
+		}
+	}
+}
+
+######################################
+# 1007 — Bested in Single Combat
+# Fires from quarterly pulse when character has recent lost_duel memory
+# Root = the duel loser
+# scope:duel_opponent = the person who beat them
+# Two options — learn from it or seethe
+######################################
+zzzzTB_trait_event.1007 = {
+	type = character_event
+	title = zzzzTB_trait_event.1007.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = arrogant }
+				desc = zzzzTB_trait_event.1007.desc.arrogant
+			}
+			triggered_desc = {
+				trigger = { has_trait = brave }
+				desc = zzzzTB_trait_event.1007.desc.brave
+			}
+			desc = zzzzTB_trait_event.1007.desc
+		}
+	}
+
+	theme = martial
+	left_portrait = {
+		character = root
+		animation = shame
+	}
+	right_portrait = {
+		character = scope:duel_opponent
+		trigger = {
+			scope:duel_opponent = { is_alive = yes }
+		}
+		animation = personality_bold
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_duel_lost_processed }
+		OR = {
+			AND = {
+				has_trait = arrogant
+				NOT = { has_character_flag = tb_trait_shift_arrogant_humble }
+			}
+			AND = {
+				has_trait = brave
+				NOT = { has_character_flag = tb_trait_shift_brave_craven }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+		add_character_flag = {
+			flag = tb_duel_lost_processed
+			years = 3
+		}
+	}
+
+	# Option A: "I have much to learn" — accept the humbling
+	option = {
+		name = zzzzTB_trait_event.1007.a
+		random_list = {
+			30 = {
+				desc = zzzzTB_trait_event.1007.a.humble
+				trigger = {
+					has_trait = arrogant
+					NOT = { has_character_flag = tb_trait_shift_arrogant_humble }
+				}
+				remove_trait = arrogant
+				add_trait_force_tooltip = humble
+				add_character_flag = {
+					flag = tb_trait_shift_arrogant_humble
+					years = 10
+				}
+			}
+			30 = {
+				desc = zzzzTB_trait_event.1007.a.nothing
+				# You accept the loss, but it doesn't change you
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = patient
+			}
+			modifier = {
+				add = 20
+				has_trait = calm
+			}
+			modifier = {
+				add = -30
+				has_trait = wrathful
+			}
+		}
+
+	}
+
+	# Option B: "Never again" — refuse to accept it
+	option = {
+		name = zzzzTB_trait_event.1007.b
+		random_list = {
+			15 = {
+				desc = zzzzTB_trait_event.1007.b.craven
+				trigger = {
+					has_trait = brave
+					NOT = { has_character_flag = tb_trait_shift_brave_craven }
+				}
+				remove_trait = brave
+				add_trait_force_tooltip = craven
+				add_character_flag = {
+					flag = tb_trait_shift_brave_craven
+					years = 10
+				}
+			}
+			40 = {
+				desc = zzzzTB_trait_event.1007.b.nothing
+				# Your pride holds, for now
+			}
+		}
+		stress_impact = {
+			arrogant = medium_stress_impact_gain
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = stubborn
+			}
+			modifier = {
+				add = 20
+				has_trait = wrathful
+			}
+			modifier = {
+				add = 20
+				has_trait = arrogant
+			}
+			modifier = {
+				add = -20
+				has_trait = calm
+			}
+		}
+
+	}
+}
+
+######################################
+# 1008 — A Parent's Grief
+# Fires on parent when their child dies
+# Root = the grieving parent
+# scope:dead_child = the child who died
+# scope:child_killer = the killer (only if known murder)
+# Single option for natural death, two options if murdered
+######################################
+zzzzTB_trait_event.1008 = {
+	type = character_event
+	title = zzzzTB_trait_event.1008.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					exists = scope:child_killer
+				}
+				desc = zzzzTB_trait_event.1008.desc.murdered
+			}
+			triggered_desc = {
+				trigger = { has_trait = calm }
+				desc = zzzzTB_trait_event.1008.desc.calm
+			}
+			triggered_desc = {
+				trigger = { has_trait = diligent }
+				desc = zzzzTB_trait_event.1008.desc.diligent
+			}
+			desc = zzzzTB_trait_event.1008.desc
+		}
+	}
+
+	theme = death
+	left_portrait = {
+		character = root
+		animation = grief
+	}
+	right_portrait = {
+		character = scope:dead_child
+		animation = death
+	}
+
+	cooldown = { years = 3 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = diligent
+				NOT = { has_character_flag = tb_trait_shift_diligent_lazy }
+			}
+			AND = {
+				has_trait = temperate
+				NOT = { has_character_flag = tb_trait_shift_temperate_gluttonous }
+			}
+			AND = {
+				has_trait = calm
+				NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+			}
+			AND = {
+				# Only if murdered by known killer
+				exists = scope:child_killer
+				has_trait = trusting
+				NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: grief consumes you (single option for natural death)
+	option = {
+		name = zzzzTB_trait_event.1008.a
+		random_list = {
+			25 = {
+				desc = zzzzTB_trait_event.1008.a.lazy
+				trigger = {
+					has_trait = diligent
+					NOT = { has_character_flag = tb_trait_shift_diligent_lazy }
+				}
+				remove_trait = diligent
+				add_trait_force_tooltip = lazy
+				add_character_flag = {
+					flag = tb_trait_shift_diligent_lazy
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1008.a.gluttonous
+				trigger = {
+					has_trait = temperate
+					NOT = { has_character_flag = tb_trait_shift_temperate_gluttonous }
+				}
+				remove_trait = temperate
+				add_trait_force_tooltip = gluttonous
+				add_character_flag = {
+					flag = tb_trait_shift_temperate_gluttonous
+					years = 10
+				}
+			}
+			30 = {
+				desc = zzzzTB_trait_event.1008.a.wrathful
+				trigger = {
+					has_trait = calm
+					NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+				}
+				remove_trait = calm
+				add_trait_force_tooltip = wrathful
+				add_character_flag = {
+					flag = tb_trait_shift_calm_wrathful
+					years = 10
+				}
+			}
+			15 = {
+				desc = zzzzTB_trait_event.1008.a.paranoid
+				trigger = {
+					exists = scope:child_killer
+					has_trait = trusting
+					NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+				}
+				remove_trait = trusting
+				add_trait_force_tooltip = paranoid
+				add_character_flag = {
+					flag = tb_trait_shift_trusting_paranoid
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1008.a.nothing
+				# The grief is immense, but you hold yourself together
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1009 — A Hollow Bed
+# Fires on surviving spouse when their partner dies
+# Root = the surviving spouse
+# scope:dead_spouse = the spouse who died
+# Two options — withdraw or seek distraction
+######################################
+zzzzTB_trait_event.1009 = {
+	type = character_event
+	title = zzzzTB_trait_event.1009.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = gregarious }
+				desc = zzzzTB_trait_event.1009.desc.gregarious
+			}
+			triggered_desc = {
+				trigger = { has_trait = chaste }
+				desc = zzzzTB_trait_event.1009.desc.chaste
+			}
+			triggered_desc = {
+				trigger = { has_trait = content }
+				desc = zzzzTB_trait_event.1009.desc.content
+			}
+			desc = zzzzTB_trait_event.1009.desc
+		}
+	}
+
+	theme = death
+	left_portrait = {
+		character = root
+		animation = grief
+	}
+	right_portrait = {
+		character = scope:dead_spouse
+		animation = death
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = gregarious
+				NOT = { has_character_flag = tb_trait_shift_gregarious_shy }
+			}
+			AND = {
+				has_trait = chaste
+				NOT = { has_character_flag = tb_trait_shift_chaste_lustful }
+			}
+			AND = {
+				has_trait = content
+				NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "The world feels emptier now" — withdraw
+	option = {
+		name = zzzzTB_trait_event.1009.a
+		random_list = {
+			30 = {
+				desc = zzzzTB_trait_event.1009.a.shy
+				trigger = {
+					has_trait = gregarious
+					NOT = { has_character_flag = tb_trait_shift_gregarious_shy }
+				}
+				remove_trait = gregarious
+				add_trait_force_tooltip = shy
+				add_character_flag = {
+					flag = tb_trait_shift_gregarious_shy
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1009.a.ambitious
+				trigger = {
+					has_trait = content
+					NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+				}
+				remove_trait = content
+				add_trait_force_tooltip = ambitious
+				add_character_flag = {
+					flag = tb_trait_shift_ambitious_content
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1009.a.nothing
+				# The grief is heavy, but you carry on
+			}
+		}
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 20
+				has_trait = shy
+			}
+			modifier = {
+				add = -20
+				has_trait = ambitious
+			}
+		}
+
+	}
+
+	# Option B: "I need to feel something — anything" — seek distraction
+	option = {
+		name = zzzzTB_trait_event.1009.b
+		random_list = {
+			20 = {
+				desc = zzzzTB_trait_event.1009.b.lustful
+				trigger = {
+					has_trait = chaste
+					NOT = { has_character_flag = tb_trait_shift_chaste_lustful }
+				}
+				remove_trait = chaste
+				add_trait_force_tooltip = lustful
+				add_character_flag = {
+					flag = tb_trait_shift_chaste_lustful
+					years = 10
+				}
+			}
+			15 = {
+				desc = zzzzTB_trait_event.1009.b.ambitious
+				trigger = {
+					has_trait = content
+					NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+				}
+				remove_trait = content
+				add_trait_force_tooltip = ambitious
+				add_character_flag = {
+					flag = tb_trait_shift_ambitious_content
+					years = 10
+				}
+			}
+			30 = {
+				desc = zzzzTB_trait_event.1009.b.nothing
+				# The distraction is fleeting
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 20
+				has_trait = lustful
+			}
+			modifier = {
+				add = 20
+				has_trait = ambitious
+			}
+			modifier = {
+				add = -20
+				has_trait = zealous
+			}
+		}
+
+	}
+}
+
+######################################
+# 1010 — A Crown Too Soon
+# Fires on young ruler (<25) when their parent dies
+# Root = the young ruler
+# scope:dead_parent = the parent who died
+# Two options — rise to the occasion or crumble
+######################################
+zzzzTB_trait_event.1010 = {
+	type = character_event
+	title = zzzzTB_trait_event.1010.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = lazy }
+				desc = zzzzTB_trait_event.1010.desc.lazy
+			}
+			triggered_desc = {
+				trigger = { has_trait = content }
+				desc = zzzzTB_trait_event.1010.desc.content
+			}
+			desc = zzzzTB_trait_event.1010.desc
+		}
+	}
+
+	theme = death
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+	right_portrait = {
+		character = scope:dead_parent
+		animation = death
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		is_ruler = yes
+		age < 25
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = lazy
+				NOT = { has_character_flag = tb_trait_shift_diligent_lazy }
+			}
+			AND = {
+				has_trait = content
+				NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "I must be worthy of what was left to me" — step up
+	option = {
+		name = zzzzTB_trait_event.1010.a
+		random_list = {
+			30 = {
+				desc = zzzzTB_trait_event.1010.a.diligent
+				trigger = {
+					has_trait = lazy
+					NOT = { has_character_flag = tb_trait_shift_diligent_lazy }
+				}
+				remove_trait = lazy
+				add_trait_force_tooltip = diligent
+				add_character_flag = {
+					flag = tb_trait_shift_diligent_lazy
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1010.a.ambitious
+				trigger = {
+					has_trait = content
+					NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+				}
+				remove_trait = content
+				add_trait_force_tooltip = ambitious
+				add_character_flag = {
+					flag = tb_trait_shift_ambitious_content
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1010.a.nothing
+				# You try, but the weight is too great to change you
+			}
+		}
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 20
+				has_trait = brave
+			}
+			modifier = {
+				add = 20
+				has_trait = ambitious
+			}
+			modifier = {
+				add = -20
+				has_trait = craven
+			}
+		}
+
+	}
+
+	# Option B: "I'm not ready for this" — struggle
+	option = {
+		name = zzzzTB_trait_event.1010.b
+		stress_impact = {
+			lazy = minor_stress_impact_gain
+			content = minor_stress_impact_gain
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				has_trait = craven
+			}
+			modifier = {
+				add = 20
+				has_trait = lazy
+			}
+			modifier = {
+				add = -20
+				has_trait = ambitious
+			}
+		}
+	}
+}
+
+######################################
+# 1011 — A Friend Lost
+# Fires on surviving friend when their close friend dies
+# Root = the surviving friend
+# scope:dead_friend = the friend who died
+# scope:friend_killer = the killer (only if known murder)
+# Option A (vengeance) only if murdered by known killer
+######################################
+zzzzTB_trait_event.1011 = {
+	type = character_event
+	title = zzzzTB_trait_event.1011.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					exists = scope:friend_killer
+				}
+				desc = zzzzTB_trait_event.1011.desc.murdered
+			}
+			triggered_desc = {
+				trigger = { has_trait = forgiving }
+				desc = zzzzTB_trait_event.1011.desc.forgiving
+			}
+			desc = zzzzTB_trait_event.1011.desc
+		}
+	}
+
+	theme = death
+	left_portrait = {
+		character = root
+		animation = grief
+	}
+	right_portrait = {
+		character = scope:dead_friend
+		animation = death
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				exists = scope:friend_killer
+				has_trait = forgiving
+				NOT = { has_character_flag = tb_trait_shift_forgiving_vengeful }
+			}
+			AND = {
+				has_trait = gregarious
+				NOT = { has_character_flag = tb_trait_shift_gregarious_shy }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "I will find who did this" — vengeance (only if murdered by known killer)
+	option = {
+		name = zzzzTB_trait_event.1011.a
+		trigger = {
+			exists = scope:friend_killer
+			has_trait = forgiving
+			NOT = { has_character_flag = tb_trait_shift_forgiving_vengeful }
+		}
+		random_list = {
+			35 = {
+				desc = zzzzTB_trait_event.1011.a.vengeful
+				trigger = {
+					has_trait = forgiving
+					NOT = { has_character_flag = tb_trait_shift_forgiving_vengeful }
+				}
+				remove_trait = forgiving
+				add_trait_force_tooltip = vengeful
+				add_character_flag = {
+					flag = tb_trait_shift_forgiving_vengeful
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1011.a.wrathful
+				trigger = {
+					has_trait = calm
+					NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+				}
+				remove_trait = calm
+				add_trait_force_tooltip = wrathful
+				add_character_flag = {
+					flag = tb_trait_shift_calm_wrathful
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1011.a.nothing
+				# The rage burns but doesn't reshape you
+			}
+		}
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 30
+				has_trait = wrathful
+			}
+			modifier = {
+				add = 20
+				has_trait = brave
+			}
+			modifier = {
+				add = -20
+				has_trait = calm
+			}
+		}
+
+	}
+
+	# Option B: "I just want to be alone" — withdraw
+	option = {
+		name = zzzzTB_trait_event.1011.b
+		random_list = {
+			25 = {
+				desc = zzzzTB_trait_event.1011.b.shy
+				trigger = {
+					has_trait = gregarious
+					NOT = { has_character_flag = tb_trait_shift_gregarious_shy }
+				}
+				remove_trait = gregarious
+				add_trait_force_tooltip = shy
+				add_character_flag = {
+					flag = tb_trait_shift_gregarious_shy
+					years = 10
+				}
+			}
+			15 = {
+				desc = zzzzTB_trait_event.1011.b.paranoid
+				trigger = {
+					has_trait = trusting
+					NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+				}
+				remove_trait = trusting
+				add_trait_force_tooltip = paranoid
+				add_character_flag = {
+					flag = tb_trait_shift_trusting_paranoid
+					years = 10
+				}
+			}
+			30 = {
+				desc = zzzzTB_trait_event.1011.b.nothing
+				# You withdraw for a time, but return to yourself
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 20
+				has_trait = shy
+			}
+			modifier = {
+				add = 20
+				has_trait = calm
+			}
+			modifier = {
+				add = -20
+				has_trait = wrathful
+			}
+		}
+
+	}
+
+	# Option C: "Life goes on" — resist change
+	option = {
+		name = zzzzTB_trait_event.1011.c
+		ai_chance = {
+			base = 30
+			modifier = {
+				add = 20
+				has_trait = content
+			}
+			modifier = {
+				add = 20
+				has_trait = calm
+			}
+		}
+	}
+}
+
+######################################
+# Trait Fluidity — Betrayal & Schemes
+#
+# 1012 — Discover murder plot against you: Trusting → Paranoid (40%), Forgiving → Vengeful (25%), Honest → Deceitful (10%)
+# 1013 — Friend becomes rival: Trusting → Paranoid (35%), Honest → Deceitful (25%), Calm → Wrathful (15%)
+# 1014 — Successfully murder someone: Just → Arbitrary (25%), Honest → Deceitful (25%)
+# 1015 — Your scheme is discovered: Deceitful → Honest (15%)
+# 1016 — Vassal faction fires: Trusting → Paranoid (30%), Calm → Wrathful (25%), Forgiving → Vengeful (15%)
+######################################
+
+######################################
+# 1012 — They Want Me Dead
+# Fires on target of a discovered murder scheme
+# Root = the target (you)
+# scope:schemer = the scheme owner
+# Single option — this realization hits hard
+######################################
+zzzzTB_trait_event.1012 = {
+	type = character_event
+	title = zzzzTB_trait_event.1012.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = trusting }
+				desc = zzzzTB_trait_event.1012.desc.trusting
+			}
+			triggered_desc = {
+				trigger = { has_trait = forgiving }
+				desc = zzzzTB_trait_event.1012.desc.forgiving
+			}
+			desc = zzzzTB_trait_event.1012.desc
+		}
+	}
+
+	theme = corruption
+	left_portrait = {
+		character = root
+		animation = shock
+	}
+	right_portrait = {
+		character = scope:schemer
+		trigger = { exists = scope:schemer }
+		animation = scheme
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = trusting
+				NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+			}
+			AND = {
+				has_trait = forgiving
+				NOT = { has_character_flag = tb_trait_shift_forgiving_vengeful }
+			}
+			AND = {
+				has_trait = honest
+				NOT = { has_character_flag = tb_trait_shift_honest_deceitful }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — someone tried to kill you
+	option = {
+		name = zzzzTB_trait_event.1012.a
+		random_list = {
+			40 = {
+				desc = zzzzTB_trait_event.1012.a.paranoid
+				trigger = {
+					has_trait = trusting
+					NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+				}
+				remove_trait = trusting
+				add_trait_force_tooltip = paranoid
+				add_character_flag = {
+					flag = tb_trait_shift_trusting_paranoid
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1012.a.vengeful
+				trigger = {
+					has_trait = forgiving
+					NOT = { has_character_flag = tb_trait_shift_forgiving_vengeful }
+				}
+				remove_trait = forgiving
+				add_trait_force_tooltip = vengeful
+				add_character_flag = {
+					flag = tb_trait_shift_forgiving_vengeful
+					years = 10
+				}
+			}
+			10 = {
+				desc = zzzzTB_trait_event.1012.a.deceitful
+				trigger = {
+					has_trait = honest
+					NOT = { has_character_flag = tb_trait_shift_honest_deceitful }
+				}
+				remove_trait = honest
+				add_trait_force_tooltip = deceitful
+				add_character_flag = {
+					flag = tb_trait_shift_honest_deceitful
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1012.a.nothing
+				# You survive, shaken but unchanged
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1013 — A Friend Turned Foe
+# Fires when a friend becomes a rival
+# Root = the character, scope:new_rival = the former friend
+# Two options — become suspicious or fight fire with fire
+######################################
+zzzzTB_trait_event.1013 = {
+	type = character_event
+	title = zzzzTB_trait_event.1013.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = trusting }
+				desc = zzzzTB_trait_event.1013.desc.trusting
+			}
+			triggered_desc = {
+				trigger = { has_trait = honest }
+				desc = zzzzTB_trait_event.1013.desc.honest
+			}
+			desc = zzzzTB_trait_event.1013.desc
+		}
+	}
+
+	theme = intrigue
+	left_portrait = {
+		character = root
+		animation = anger
+	}
+	right_portrait = {
+		character = scope:new_rival
+		animation = personality_vengeful
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = trusting
+				NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+			}
+			AND = {
+				has_trait = honest
+				NOT = { has_character_flag = tb_trait_shift_honest_deceitful }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "I'll never let my guard down again" — become suspicious
+	option = {
+		name = zzzzTB_trait_event.1013.a
+		random_list = {
+			35 = {
+				desc = zzzzTB_trait_event.1013.a.paranoid
+				trigger = {
+					has_trait = trusting
+					NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+				}
+				remove_trait = trusting
+				add_trait_force_tooltip = paranoid
+				add_character_flag = {
+					flag = tb_trait_shift_trusting_paranoid
+					years = 10
+				}
+			}
+			30 = {
+				desc = zzzzTB_trait_event.1013.a.nothing
+				# You guard yourself more closely, but it doesn't stick
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 20
+				has_trait = paranoid
+			}
+			modifier = {
+				add = 20
+				has_trait = craven
+			}
+			modifier = {
+				add = -20
+				has_trait = brave
+			}
+		}
+
+	}
+
+	# Option B: "Two can play at that game" — fight dirty
+	option = {
+		name = zzzzTB_trait_event.1013.b
+		random_list = {
+			25 = {
+				desc = zzzzTB_trait_event.1013.b.deceitful
+				trigger = {
+					has_trait = honest
+					NOT = { has_character_flag = tb_trait_shift_honest_deceitful }
+				}
+				remove_trait = honest
+				add_trait_force_tooltip = deceitful
+				add_character_flag = {
+					flag = tb_trait_shift_honest_deceitful
+					years = 10
+				}
+			}
+			15 = {
+				desc = zzzzTB_trait_event.1013.b.wrathful
+				trigger = {
+					has_trait = calm
+					NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+				}
+				remove_trait = calm
+				add_trait_force_tooltip = wrathful
+				add_character_flag = {
+					flag = tb_trait_shift_calm_wrathful
+					years = 10
+				}
+			}
+			30 = {
+				desc = zzzzTB_trait_event.1013.b.nothing
+				# You plot, but it doesn't change who you are
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = wrathful
+			}
+			modifier = {
+				add = -20
+				has_trait = compassionate
+			}
+		}
+
+	}
+}
+
+######################################
+# 1014 — Blood on My Hands
+# Fires on killer after a successful murder (on_death hook)
+# Root = the killer
+# scope:murder_victim = the person who died
+# Not first-kill-only — murder corrupts progressively
+# Two options — justify it or feel the weight
+######################################
+zzzzTB_trait_event.1014 = {
+	type = character_event
+	title = zzzzTB_trait_event.1014.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = just }
+				desc = zzzzTB_trait_event.1014.desc.just
+			}
+			triggered_desc = {
+				trigger = { has_trait = honest }
+				desc = zzzzTB_trait_event.1014.desc.honest
+			}
+			desc = zzzzTB_trait_event.1014.desc
+		}
+	}
+
+	theme = corruption
+	left_portrait = {
+		character = root
+		animation = scheme
+	}
+	right_portrait = {
+		character = scope:murder_victim
+		animation = death
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = just
+				NOT = { has_character_flag = tb_trait_shift_just_arbitrary }
+			}
+			AND = {
+				has_trait = honest
+				NOT = { has_character_flag = tb_trait_shift_honest_deceitful }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "It was necessary" — justify the murder
+	option = {
+		name = zzzzTB_trait_event.1014.a
+		random_list = {
+			25 = {
+				desc = zzzzTB_trait_event.1014.a.arbitrary
+				trigger = {
+					has_trait = just
+					NOT = { has_character_flag = tb_trait_shift_just_arbitrary }
+				}
+				remove_trait = just
+				add_trait_force_tooltip = arbitrary
+				add_character_flag = {
+					flag = tb_trait_shift_just_arbitrary
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1014.a.deceitful
+				trigger = {
+					has_trait = honest
+					NOT = { has_character_flag = tb_trait_shift_honest_deceitful }
+				}
+				remove_trait = honest
+				add_trait_force_tooltip = deceitful
+				add_character_flag = {
+					flag = tb_trait_shift_honest_deceitful
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1014.a.nothing
+				# You justify it, but it doesn't change who you are — yet
+			}
+		}
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 30
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = callous
+			}
+			modifier = {
+				add = -20
+				has_trait = compassionate
+			}
+		}
+
+	}
+
+	# Option B: "What have I become?" — feel remorse
+	option = {
+		name = zzzzTB_trait_event.1014.b
+		stress_impact = {
+			just = major_stress_impact_gain
+			honest = medium_stress_impact_gain
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				has_trait = compassionate
+			}
+			modifier = {
+				add = 20
+				has_trait = just
+			}
+			modifier = {
+				add = -20
+				has_trait = callous
+			}
+		}
+	}
+}
+
+######################################
+# 1015 — Exposed
+# Fires on scheme owner when their scheme is discovered
+# Root = the scheme owner
+# Single option — rare shame-driven reform
+######################################
+zzzzTB_trait_event.1015 = {
+	type = character_event
+	title = zzzzTB_trait_event.1015.t
+	desc = zzzzTB_trait_event.1015.desc
+
+	theme = corruption
+	left_portrait = {
+		character = root
+		animation = shame
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		has_trait = deceitful
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_trait_shift_honest_deceitful }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — the shame of exposure
+	option = {
+		name = zzzzTB_trait_event.1015.a
+		random_list = {
+			15 = {
+				desc = zzzzTB_trait_event.1015.a.honest
+				trigger = {
+					has_trait = deceitful
+				}
+				remove_trait = deceitful
+				add_trait_force_tooltip = honest
+				add_character_flag = {
+					flag = tb_trait_shift_honest_deceitful
+					years = 10
+				}
+			}
+			50 = {
+				desc = zzzzTB_trait_event.1015.a.nothing
+				# The shame passes — you're too set in your ways
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1016 — The Ingratitude of Vassals
+# Fires on liege when a faction presses demands (war or ultimatum)
+# Root = the faction target (liege)
+# scope:faction_leader = leader of the faction
+# Two options — become suspicious or rage
+######################################
+zzzzTB_trait_event.1016 = {
+	type = character_event
+	title = zzzzTB_trait_event.1016.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = trusting }
+				desc = zzzzTB_trait_event.1016.desc.trusting
+			}
+			triggered_desc = {
+				trigger = { has_trait = calm }
+				desc = zzzzTB_trait_event.1016.desc.calm
+			}
+			desc = zzzzTB_trait_event.1016.desc
+		}
+	}
+
+	theme = vassal
+	left_portrait = {
+		character = root
+		animation = anger
+	}
+	right_portrait = {
+		character = scope:faction_leader
+		trigger = { exists = scope:faction_leader }
+		animation = personality_bold
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = trusting
+				NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+			}
+			AND = {
+				has_trait = calm
+				NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "Who else is plotting against me?" — suspicion
+	option = {
+		name = zzzzTB_trait_event.1016.a
+		random_list = {
+			30 = {
+				desc = zzzzTB_trait_event.1016.a.paranoid
+				trigger = {
+					has_trait = trusting
+					NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+				}
+				remove_trait = trusting
+				add_trait_force_tooltip = paranoid
+				add_character_flag = {
+					flag = tb_trait_shift_trusting_paranoid
+					years = 10
+				}
+			}
+			35 = {
+				desc = zzzzTB_trait_event.1016.a.nothing
+				# Suspicion flares but fades
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 20
+				has_trait = paranoid
+			}
+			modifier = {
+				add = 20
+				has_trait = craven
+			}
+			modifier = {
+				add = -20
+				has_trait = brave
+			}
+		}
+
+	}
+
+	# Option B: "How DARE they" — fury
+	option = {
+		name = zzzzTB_trait_event.1016.b
+		random_list = {
+			25 = {
+				desc = zzzzTB_trait_event.1016.b.wrathful
+				trigger = {
+					has_trait = calm
+					NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+				}
+				remove_trait = calm
+				add_trait_force_tooltip = wrathful
+				add_character_flag = {
+					flag = tb_trait_shift_calm_wrathful
+					years = 10
+				}
+			}
+			15 = {
+				desc = zzzzTB_trait_event.1016.b.vengeful
+				trigger = {
+					has_trait = forgiving
+					NOT = { has_character_flag = tb_trait_shift_forgiving_vengeful }
+				}
+				remove_trait = forgiving
+				add_trait_force_tooltip = vengeful
+				add_character_flag = {
+					flag = tb_trait_shift_forgiving_vengeful
+					years = 10
+				}
+			}
+			30 = {
+				desc = zzzzTB_trait_event.1016.b.nothing
+				# The fury burns out before it reshapes you
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = wrathful
+			}
+			modifier = {
+				add = 20
+				has_trait = arrogant
+			}
+			modifier = {
+				add = -20
+				has_trait = patient
+			}
+		}
+
+	}
+}
+
+######################################
+# Trait Fluidity — Rulership & Power
+#
+# 1017 — Crush a tyranny rebellion: Just → Arbitrary (25%), Compassionate → Callous (20%), Forgiving → Vengeful (25%)
+# 1018 — Execute a powerful prisoner: Compassionate → Callous (45%), Just → Arbitrary (25% if unjust)
+# 1019 — Torture someone: Compassionate → Callous (50%), Calm → Sadistic (15%)
+# 1020 — Long peaceful reign (15+ years): Wrathful → Calm (30%), Ambitious → Content (25%), Impatient → Patient (25%)
+# 1021 — Grant title to vassal: Greedy → Generous (15%)
+# 1022 — Revoke title tyrannically: Generous → Greedy (25%), Just → Arbitrary (25%)
+######################################
+
+######################################
+# 1017 — The Rebel's Fate
+# Fires on liege who crushes a liberty faction war
+# Root = the victorious liege (defender who won)
+# scope:rebel_leader = the faction leader (must be prisoner)
+# Two options — execute the rebel or show mercy
+######################################
+zzzzTB_trait_event.1017 = {
+	type = character_event
+	title = zzzzTB_trait_event.1017.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = just }
+				desc = zzzzTB_trait_event.1017.desc.just
+			}
+			triggered_desc = {
+				trigger = { has_trait = compassionate }
+				desc = zzzzTB_trait_event.1017.desc.compassionate
+			}
+			desc = zzzzTB_trait_event.1017.desc
+		}
+	}
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+	right_portrait = {
+		character = scope:rebel_leader
+		trigger = { exists = scope:rebel_leader }
+		animation = prison
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		exists = scope:rebel_leader
+		scope:rebel_leader = {
+			is_alive = yes
+			is_imprisoned_by = root
+		}
+		OR = {
+			AND = {
+				has_trait = just
+				NOT = { has_character_flag = tb_trait_shift_just_arbitrary }
+			}
+			AND = {
+				has_trait = compassionate
+				NOT = { has_character_flag = tb_trait_shift_compassionate_callous }
+			}
+			AND = {
+				has_trait = forgiving
+				NOT = { has_character_flag = tb_trait_shift_forgiving_vengeful }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "Make an example" — execute the rebel leader
+	option = {
+		name = zzzzTB_trait_event.1017.a
+		scope:rebel_leader = {
+			death = {
+				death_reason = death_execution
+				killer = root
+			}
+		}
+		random_list = {
+			25 = {
+				desc = zzzzTB_trait_event.1017.a.arbitrary
+				trigger = {
+					has_trait = just
+					NOT = { has_character_flag = tb_trait_shift_just_arbitrary }
+				}
+				remove_trait = just
+				add_trait_force_tooltip = arbitrary
+				add_character_flag = {
+					flag = tb_trait_shift_just_arbitrary
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1017.a.callous
+				trigger = {
+					has_trait = compassionate
+					NOT = { has_character_flag = tb_trait_shift_compassionate_callous }
+				}
+				remove_trait = compassionate
+				add_trait_force_tooltip = callous
+				add_character_flag = {
+					flag = tb_trait_shift_compassionate_callous
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1017.a.vengeful
+				trigger = {
+					has_trait = forgiving
+					NOT = { has_character_flag = tb_trait_shift_forgiving_vengeful }
+				}
+				remove_trait = forgiving
+				add_trait_force_tooltip = vengeful
+				add_character_flag = {
+					flag = tb_trait_shift_forgiving_vengeful
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1017.a.nothing
+				# The execution is done, but it doesn't change who you are
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = wrathful
+			}
+			modifier = {
+				add = 20
+				has_trait = sadistic
+			}
+			modifier = {
+				add = 20
+				has_trait = vengeful
+			}
+			modifier = {
+				add = -30
+				has_trait = compassionate
+			}
+			modifier = {
+				add = -20
+				has_trait = forgiving
+			}
+		}
+
+	}
+
+	# Option B: "They have suffered enough" — show mercy
+	option = {
+		name = zzzzTB_trait_event.1017.b
+		# No trait shift — mercy preserves who you are
+		stress_impact = {
+			vengeful = medium_stress_impact_gain
+			wrathful = minor_stress_impact_gain
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = compassionate
+			}
+			modifier = {
+				add = 20
+				has_trait = forgiving
+			}
+			modifier = {
+				add = 20
+				has_trait = just
+			}
+			modifier = {
+				add = -30
+				has_trait = sadistic
+			}
+		}
+	}
+}
+
+######################################
+# 1018 — The Executioner's Weight
+# Fires on executioner when a powerful prisoner (duke+ or councillor) is executed
+# Root = the executioner
+# scope:executed_prisoner = the person who was executed
+# Single option — the weight of the act
+######################################
+zzzzTB_trait_event.1018 = {
+	type = character_event
+	title = zzzzTB_trait_event.1018.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = compassionate }
+				desc = zzzzTB_trait_event.1018.desc.compassionate
+			}
+			triggered_desc = {
+				trigger = {
+					has_trait = just
+					NOT = { has_execute_reason = scope:executed_prisoner }
+				}
+				desc = zzzzTB_trait_event.1018.desc.unjust
+			}
+			desc = zzzzTB_trait_event.1018.desc
+		}
+	}
+
+	theme = corruption
+	left_portrait = {
+		character = root
+		animation = personality_callous
+	}
+	right_portrait = {
+		character = scope:executed_prisoner
+		animation = death
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = compassionate
+				NOT = { has_character_flag = tb_trait_shift_compassionate_callous }
+			}
+			AND = {
+				has_trait = just
+				NOT = { has_character_flag = tb_trait_shift_just_arbitrary }
+				NOT = { has_execute_reason = scope:executed_prisoner }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — you ordered the death
+	option = {
+		name = zzzzTB_trait_event.1018.a
+		random_list = {
+			45 = {
+				desc = zzzzTB_trait_event.1018.a.callous
+				trigger = {
+					has_trait = compassionate
+					NOT = { has_character_flag = tb_trait_shift_compassionate_callous }
+				}
+				remove_trait = compassionate
+				add_trait_force_tooltip = callous
+				add_character_flag = {
+					flag = tb_trait_shift_compassionate_callous
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1018.a.arbitrary
+				trigger = {
+					has_trait = just
+					NOT = { has_character_flag = tb_trait_shift_just_arbitrary }
+					NOT = { has_execute_reason = scope:executed_prisoner }
+				}
+				remove_trait = just
+				add_trait_force_tooltip = arbitrary
+				add_character_flag = {
+					flag = tb_trait_shift_just_arbitrary
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1018.a.nothing
+				# The act weighs on you, but doesn't reshape you
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1019 — What Have I Done
+# Fires from quarterly pulse when character has recent torturer_memory
+# Root = the torturer
+# scope:torture_victim = the person they tortured
+# Once per lifetime — first torture only
+# Single option — guaranteed compassionate → callous
+######################################
+zzzzTB_trait_event.1019 = {
+	type = character_event
+	title = zzzzTB_trait_event.1019.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = compassionate }
+				desc = zzzzTB_trait_event.1019.desc.compassionate
+			}
+			triggered_desc = {
+				trigger = { has_trait = calm }
+				desc = zzzzTB_trait_event.1019.desc.calm
+			}
+			desc = zzzzTB_trait_event.1019.desc
+		}
+	}
+
+	theme = corruption
+	left_portrait = {
+		character = root
+		animation = scheme
+	}
+	right_portrait = {
+		character = scope:torture_victim
+		trigger = {
+			exists = scope:torture_victim
+			scope:torture_victim = { is_alive = yes }
+		}
+		animation = pain
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_has_tortured }
+		OR = {
+			AND = {
+				has_trait = compassionate
+				NOT = { has_character_flag = tb_trait_shift_compassionate_callous }
+			}
+			AND = {
+				has_trait = calm
+				NOT = { has_character_flag = tb_trait_shift_calm_sadistic }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = tb_has_tortured
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — what you did changes you
+	option = {
+		name = zzzzTB_trait_event.1019.a
+		random_list = {
+			50 = {
+				desc = zzzzTB_trait_event.1019.a.callous
+				trigger = {
+					has_trait = compassionate
+					NOT = { has_character_flag = tb_trait_shift_compassionate_callous }
+				}
+				remove_trait = compassionate
+				add_trait_force_tooltip = callous
+				add_character_flag = {
+					flag = tb_trait_shift_compassionate_callous
+					years = 10
+				}
+			}
+			15 = {
+				desc = zzzzTB_trait_event.1019.a.sadistic
+				trigger = {
+					has_trait = calm
+					NOT = { has_character_flag = tb_trait_shift_calm_sadistic }
+				}
+				remove_trait = calm
+				add_trait_force_tooltip = sadistic
+				add_character_flag = {
+					flag = tb_trait_shift_calm_sadistic
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1019.a.nothing
+				# The horror lingers but doesn't reshape you
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1020 — The Weight of Peace
+# Fires from quarterly pulse when ruler has gone 15+ years without war
+# Root = the peaceful ruler
+# Two options — embrace the peace or feel restless
+######################################
+zzzzTB_trait_event.1020 = {
+	type = character_event
+	title = zzzzTB_trait_event.1020.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = wrathful }
+				desc = zzzzTB_trait_event.1020.desc.wrathful
+			}
+			triggered_desc = {
+				trigger = { has_trait = ambitious }
+				desc = zzzzTB_trait_event.1020.desc.ambitious
+			}
+			triggered_desc = {
+				trigger = { has_trait = impatient }
+				desc = zzzzTB_trait_event.1020.desc.impatient
+			}
+			desc = zzzzTB_trait_event.1020.desc
+		}
+	}
+
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = personality_content
+	}
+
+	cooldown = { years = 10 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		is_ruler = yes
+		is_landless_adventurer = no
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { is_at_war = yes }
+		OR = {
+			AND = {
+				has_trait = wrathful
+				NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+			}
+			AND = {
+				has_trait = ambitious
+				NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+			}
+			AND = {
+				has_trait = impatient
+				NOT = { has_character_flag = tb_trait_shift_patient_impatient }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "Peace has its own rewards" — embrace the calm
+	option = {
+		name = zzzzTB_trait_event.1020.a
+		random_list = {
+			30 = {
+				desc = zzzzTB_trait_event.1020.a.calm
+				trigger = {
+					has_trait = wrathful
+					NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+				}
+				remove_trait = wrathful
+				add_trait_force_tooltip = calm
+				add_character_flag = {
+					flag = tb_trait_shift_calm_wrathful
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1020.a.content
+				trigger = {
+					has_trait = ambitious
+					NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+				}
+				remove_trait = ambitious
+				add_trait_force_tooltip = content
+				add_character_flag = {
+					flag = tb_trait_shift_ambitious_content
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1020.a.patient
+				trigger = {
+					has_trait = impatient
+					NOT = { has_character_flag = tb_trait_shift_patient_impatient }
+				}
+				remove_trait = impatient
+				add_trait_force_tooltip = patient
+				add_character_flag = {
+					flag = tb_trait_shift_patient_impatient
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1020.a.nothing
+				# Peace hasn't changed you — yet
+			}
+		}
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 20
+				has_trait = calm
+			}
+			modifier = {
+				add = 20
+				has_trait = content
+			}
+			modifier = {
+				add = -20
+				has_trait = ambitious
+			}
+		}
+
+	}
+
+	# Option B: "Something is missing" — resist the softening
+	option = {
+		name = zzzzTB_trait_event.1020.b
+		stress_impact = {
+			wrathful = minor_stress_impact_gain
+			ambitious = minor_stress_impact_gain
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = wrathful
+			}
+			modifier = {
+				add = -20
+				has_trait = content
+			}
+		}
+	}
+}
+
+######################################
+# 1021 — The Gift of Land
+# Fires on ruler who grants a title to a vassal
+# Root = the ruler who granted the title
+# scope:granted_title = the title given away
+# Single option — rare shift
+######################################
+zzzzTB_trait_event.1021 = {
+	type = character_event
+	title = zzzzTB_trait_event.1021.t
+	desc = zzzzTB_trait_event.1021.desc
+
+	theme = stewardship
+	left_portrait = {
+		character = root
+		animation = happiness
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		has_trait = greedy
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_trait_shift_greedy_generous }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — giving felt unexpectedly good
+	option = {
+		name = zzzzTB_trait_event.1021.a
+		random_list = {
+			15 = {
+				desc = zzzzTB_trait_event.1021.a.generous
+				trigger = {
+					has_trait = greedy
+				}
+				remove_trait = greedy
+				add_trait_force_tooltip = generous
+				add_character_flag = {
+					flag = tb_trait_shift_greedy_generous
+					years = 10
+				}
+			}
+			50 = {
+				desc = zzzzTB_trait_event.1021.a.nothing
+				# It felt good, but not good enough to change your ways
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1022 — What's Theirs Is Mine
+# Fires on ruler who revokes a title tyrannically
+# Root = the ruler who revoked the title
+# Single option — power corrupts
+######################################
+zzzzTB_trait_event.1022 = {
+	type = character_event
+	title = zzzzTB_trait_event.1022.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = generous }
+				desc = zzzzTB_trait_event.1022.desc.generous
+			}
+			triggered_desc = {
+				trigger = { has_trait = just }
+				desc = zzzzTB_trait_event.1022.desc.just
+			}
+			desc = zzzzTB_trait_event.1022.desc
+		}
+	}
+
+	theme = stewardship
+	left_portrait = {
+		character = root
+		animation = personality_greedy
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = generous
+				NOT = { has_character_flag = tb_trait_shift_greedy_generous }
+			}
+			AND = {
+				has_trait = just
+				NOT = { has_character_flag = tb_trait_shift_just_arbitrary }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — taking what's theirs changes you
+	option = {
+		name = zzzzTB_trait_event.1022.a
+		random_list = {
+			25 = {
+				desc = zzzzTB_trait_event.1022.a.greedy
+				trigger = {
+					has_trait = generous
+					NOT = { has_character_flag = tb_trait_shift_greedy_generous }
+				}
+				remove_trait = generous
+				add_trait_force_tooltip = greedy
+				add_character_flag = {
+					flag = tb_trait_shift_greedy_generous
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1022.a.arbitrary
+				trigger = {
+					has_trait = just
+					NOT = { has_character_flag = tb_trait_shift_just_arbitrary }
+				}
+				remove_trait = just
+				add_trait_force_tooltip = arbitrary
+				add_character_flag = {
+					flag = tb_trait_shift_just_arbitrary
+					years = 10
+				}
+			}
+			30 = {
+				desc = zzzzTB_trait_event.1022.a.nothing
+				# Power is tempting, but you resist its pull
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# Trait Fluidity — Imprisonment & Suffering
+#
+# 1023 — Long imprisonment (2+ years): Impatient → Patient, Brave → Craven, Arrogant → Humble, Gregarious → Shy
+# 1024 — Released from prison: Forgiving → Vengeful, Trusting → Paranoid
+# 1025 — Escaped from prison: Craven → Brave, Content → Ambitious
+######################################
+
+######################################
+# 1023 — The Walls Close In
+# Fires from pulse on imprisoned characters (2+ years)
+# Root = the prisoner
+# Single option — imprisonment grinds you down
+######################################
+zzzzTB_trait_event.1023 = {
+	type = character_event
+	title = zzzzTB_trait_event.1023.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = impatient }
+				desc = zzzzTB_trait_event.1023.desc.impatient
+			}
+			triggered_desc = {
+				trigger = { has_trait = brave }
+				desc = zzzzTB_trait_event.1023.desc.brave
+			}
+			triggered_desc = {
+				trigger = { has_trait = arrogant }
+				desc = zzzzTB_trait_event.1023.desc.arrogant
+			}
+			triggered_desc = {
+				trigger = { has_trait = gregarious }
+				desc = zzzzTB_trait_event.1023.desc.gregarious
+			}
+			desc = zzzzTB_trait_event.1023.desc
+		}
+	}
+
+	theme = prison
+	left_portrait = {
+		character = root
+		animation = prison
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		is_imprisoned = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = impatient
+				NOT = { has_character_flag = tb_trait_shift_patient_impatient }
+			}
+			AND = {
+				has_trait = brave
+				NOT = { has_character_flag = tb_trait_shift_brave_craven }
+			}
+			AND = {
+				has_trait = arrogant
+				NOT = { has_character_flag = tb_trait_shift_arrogant_humble }
+			}
+			AND = {
+				has_trait = gregarious
+				NOT = { has_character_flag = tb_trait_shift_gregarious_shy }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — the cell changes you
+	option = {
+		name = zzzzTB_trait_event.1023.a
+		random_list = {
+			30 = {
+				desc = zzzzTB_trait_event.1023.a.patient
+				trigger = {
+					has_trait = impatient
+					NOT = { has_character_flag = tb_trait_shift_patient_impatient }
+				}
+				remove_trait = impatient
+				add_trait_force_tooltip = patient
+				add_character_flag = {
+					flag = tb_trait_shift_patient_impatient
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1023.a.craven
+				trigger = {
+					has_trait = brave
+					NOT = { has_character_flag = tb_trait_shift_brave_craven }
+				}
+				remove_trait = brave
+				add_trait_force_tooltip = craven
+				add_character_flag = {
+					flag = tb_trait_shift_brave_craven
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1023.a.humble
+				trigger = {
+					has_trait = arrogant
+					NOT = { has_character_flag = tb_trait_shift_arrogant_humble }
+				}
+				remove_trait = arrogant
+				add_trait_force_tooltip = humble
+				add_character_flag = {
+					flag = tb_trait_shift_arrogant_humble
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1023.a.shy
+				trigger = {
+					has_trait = gregarious
+					NOT = { has_character_flag = tb_trait_shift_gregarious_shy }
+				}
+				remove_trait = gregarious
+				add_trait_force_tooltip = shy
+				add_character_flag = {
+					flag = tb_trait_shift_gregarious_shy
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1023.a.nothing
+				# The walls close in, but you hold firm
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1024 — Free at Last
+# Fires on release from prison
+# Root = the released prisoner
+# Two options — rage or suspicion
+######################################
+zzzzTB_trait_event.1024 = {
+	type = character_event
+	title = zzzzTB_trait_event.1024.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = forgiving }
+				desc = zzzzTB_trait_event.1024.desc.forgiving
+			}
+			triggered_desc = {
+				trigger = { has_trait = trusting }
+				desc = zzzzTB_trait_event.1024.desc.trusting
+			}
+			desc = zzzzTB_trait_event.1024.desc
+		}
+	}
+
+	theme = prison
+	left_portrait = {
+		character = root
+		animation = anger
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = escaped_from_prison_flag }
+		OR = {
+			AND = {
+				has_trait = forgiving
+				NOT = { has_character_flag = tb_trait_shift_forgiving_vengeful }
+			}
+			AND = {
+				has_trait = trusting
+				NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "I will never forgive this" — rage
+	option = {
+		name = zzzzTB_trait_event.1024.a
+		random_list = {
+			35 = {
+				desc = zzzzTB_trait_event.1024.a.vengeful
+				trigger = {
+					has_trait = forgiving
+					NOT = { has_character_flag = tb_trait_shift_forgiving_vengeful }
+				}
+				remove_trait = forgiving
+				add_trait_force_tooltip = vengeful
+				add_character_flag = {
+					flag = tb_trait_shift_forgiving_vengeful
+					years = 10
+				}
+			}
+			30 = {
+				desc = zzzzTB_trait_event.1024.a.nothing
+				# The rage burns, but you keep yourself in check
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = wrathful
+			}
+			modifier = {
+				add = -20
+				has_trait = calm
+			}
+		}
+
+	}
+
+	# Option B: "Trust no one" — suspicion
+	option = {
+		name = zzzzTB_trait_event.1024.b
+		random_list = {
+			30 = {
+				desc = zzzzTB_trait_event.1024.b.paranoid
+				trigger = {
+					has_trait = trusting
+					NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+				}
+				remove_trait = trusting
+				add_trait_force_tooltip = paranoid
+				add_character_flag = {
+					flag = tb_trait_shift_trusting_paranoid
+					years = 10
+				}
+			}
+			35 = {
+				desc = zzzzTB_trait_event.1024.b.nothing
+				# Suspicion flares, but fades with freedom
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 20
+				has_trait = paranoid
+			}
+			modifier = {
+				add = -20
+				has_trait = brave
+			}
+		}
+
+	}
+}
+
+######################################
+# 1025 — Against All Chains
+# Fires on escape from prison
+# Root = the escapee
+# Two options — embrace boldness or burn with ambition
+######################################
+zzzzTB_trait_event.1025 = {
+	type = character_event
+	title = zzzzTB_trait_event.1025.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = craven }
+				desc = zzzzTB_trait_event.1025.desc.craven
+			}
+			triggered_desc = {
+				trigger = { has_trait = content }
+				desc = zzzzTB_trait_event.1025.desc.content
+			}
+			desc = zzzzTB_trait_event.1025.desc
+		}
+	}
+
+	theme = prison
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		has_character_flag = escaped_from_prison_flag
+		OR = {
+			AND = {
+				has_trait = craven
+				NOT = { has_character_flag = tb_trait_shift_brave_craven }
+			}
+			AND = {
+				has_trait = content
+				NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "I found courage I didn't know I had"
+	option = {
+		name = zzzzTB_trait_event.1025.a
+		random_list = {
+			25 = {
+				desc = zzzzTB_trait_event.1025.a.brave
+				trigger = {
+					has_trait = craven
+					NOT = { has_character_flag = tb_trait_shift_brave_craven }
+				}
+				remove_trait = craven
+				add_trait_force_tooltip = brave
+				add_character_flag = {
+					flag = tb_trait_shift_brave_craven
+					years = 10
+				}
+			}
+			30 = {
+				desc = zzzzTB_trait_event.1025.a.nothing
+				# The courage was real, but fleeting
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 20
+				prowess >= 10
+			}
+		}
+
+	}
+
+	# Option B: "Never again — I will make sure of it"
+	option = {
+		name = zzzzTB_trait_event.1025.b
+		random_list = {
+			30 = {
+				desc = zzzzTB_trait_event.1025.b.ambitious
+				trigger = {
+					has_trait = content
+					NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+				}
+				remove_trait = content
+				add_trait_force_tooltip = ambitious
+				add_character_flag = {
+					flag = tb_trait_shift_ambitious_content
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1025.b.nothing
+				# The ambition fades as freedom becomes routine
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = ambitious
+			}
+		}
+
+	}
+}
+
+######################################
+# Trait Fluidity — Religion & Piety
+#
+# 1026 — Pilgrimage completed: Cynical → Zealous, Lustful → Chaste, Greedy → Generous
+# 1027 — Hallucination (ill or lunatic): Cynical → Zealous (major disease only)
+# 1028 — Forced conversion: Zealous → Cynical (guaranteed)
+######################################
+
+######################################
+# 1026 — The Road Changed Me
+# Fires from pulse when character has recent completed_pilgrimage memory
+# Root = the pilgrim
+# Two options — embrace faith or dismiss it
+######################################
+zzzzTB_trait_event.1026 = {
+	type = character_event
+	title = zzzzTB_trait_event.1026.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = cynical }
+				desc = zzzzTB_trait_event.1026.desc.cynical
+			}
+			triggered_desc = {
+				trigger = { has_trait = lustful }
+				desc = zzzzTB_trait_event.1026.desc.lustful
+			}
+			triggered_desc = {
+				trigger = { has_trait = greedy }
+				desc = zzzzTB_trait_event.1026.desc.greedy
+			}
+			desc = zzzzTB_trait_event.1026.desc
+		}
+	}
+
+	theme = faith
+	left_portrait = {
+		character = root
+		animation = personality_zealous
+	}
+
+	cooldown = { years = 10 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_pilgrimage_processed }
+		OR = {
+			AND = {
+				has_trait = cynical
+				NOT = { has_character_flag = tb_trait_shift_cynical_zealous }
+			}
+			AND = {
+				has_trait = lustful
+				NOT = { has_character_flag = tb_trait_shift_chaste_lustful }
+			}
+			AND = {
+				has_trait = greedy
+				NOT = { has_character_flag = tb_trait_shift_greedy_generous }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+		add_character_flag = {
+			flag = tb_pilgrimage_processed
+			years = 5
+		}
+	}
+
+	# Option A: "I found something on the road" — embrace the change
+	option = {
+		name = zzzzTB_trait_event.1026.a
+		random_list = {
+			20 = {
+				desc = zzzzTB_trait_event.1026.a.zealous
+				trigger = {
+					has_trait = cynical
+					NOT = { has_character_flag = tb_trait_shift_cynical_zealous }
+				}
+				remove_trait = cynical
+				add_trait_force_tooltip = zealous
+				add_character_flag = {
+					flag = tb_trait_shift_cynical_zealous
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1026.a.chaste
+				trigger = {
+					has_trait = lustful
+					NOT = { has_character_flag = tb_trait_shift_chaste_lustful }
+				}
+				remove_trait = lustful
+				add_trait_force_tooltip = chaste
+				add_character_flag = {
+					flag = tb_trait_shift_chaste_lustful
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1026.a.generous
+				trigger = {
+					has_trait = greedy
+					NOT = { has_character_flag = tb_trait_shift_greedy_generous }
+				}
+				remove_trait = greedy
+				add_trait_force_tooltip = generous
+				add_character_flag = {
+					flag = tb_trait_shift_greedy_generous
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1026.a.nothing
+				# The road was long, but the change doesn't stick
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 20
+				has_trait = zealous
+			}
+			modifier = {
+				add = -20
+				has_trait = cynical
+			}
+		}
+
+	}
+
+	# Option B: "It was just a long walk" — dismiss it
+	option = {
+		name = zzzzTB_trait_event.1026.b
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = cynical
+			}
+			modifier = {
+				add = -20
+				has_trait = zealous
+			}
+		}
+	}
+}
+
+######################################
+# 1027 — Visions in the Fever
+# Fires from pulse when ill/lunatic character has a major disease
+# Root = the sick/mad character
+# Single option — the vision shakes your certainty
+######################################
+zzzzTB_trait_event.1027 = {
+	type = character_event
+	title = zzzzTB_trait_event.1027.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					OR = {
+						has_trait = lunatic_1
+						has_trait = lunatic_genetic
+					}
+				}
+				desc = zzzzTB_trait_event.1027.desc.lunatic
+			}
+			desc = zzzzTB_trait_event.1027.desc
+		}
+	}
+
+	theme = faith
+	left_portrait = {
+		character = root
+		animation = stress
+	}
+
+	cooldown = { years = 10 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		has_trait = cynical
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_trait_shift_cynical_zealous }
+		# Must be lunatic or have a major disease
+		OR = {
+			has_trait = lunatic_1
+			has_trait = lunatic_genetic
+			has_trait = pneumonic
+			has_trait = typhus
+			has_trait = consumption
+			has_trait = smallpox
+			has_trait = bubonic_plague
+			has_trait = leper
+			has_trait = great_pox
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — the vision is undeniable
+	option = {
+		name = zzzzTB_trait_event.1027.a
+		random_list = {
+			30 = {
+				desc = zzzzTB_trait_event.1027.a.zealous
+				trigger = {
+					has_trait = cynical
+				}
+				remove_trait = cynical
+				add_trait_force_tooltip = zealous
+				add_character_flag = {
+					flag = tb_trait_shift_cynical_zealous
+					years = 10
+				}
+				# Faith literally keeping you alive
+				add_character_modifier = {
+					modifier = tb_strength_from_higher_power
+					years = 5
+				}
+			}
+			35 = {
+				desc = zzzzTB_trait_event.1027.a.nothing
+				# The visions fade with the fever
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1028 — Faith Shattered
+# Fires on forced conversion (on_character_faith_change)
+# Root = the converted character
+# scope:old_faith = the faith they lost
+# Single option — guaranteed zealous → cynical
+######################################
+zzzzTB_trait_event.1028 = {
+	type = character_event
+	title = zzzzTB_trait_event.1028.t
+	desc = zzzzTB_trait_event.1028.desc
+
+	theme = faith
+	left_portrait = {
+		character = root
+		animation = grief
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		has_trait = zealous
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_trait_shift_cynical_zealous }
+		# Must be a forced conversion (prisoner or under duress)
+		is_imprisoned = yes
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — near-guaranteed shift
+	option = {
+		name = zzzzTB_trait_event.1028.a
+		random_list = {
+			70 = {
+				desc = zzzzTB_trait_event.1028.a.cynical
+				trigger = {
+					has_trait = zealous
+				}
+				remove_trait = zealous
+				add_trait_force_tooltip = cynical
+				add_character_flag = {
+					flag = tb_trait_shift_cynical_zealous
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1028.a.nothing
+				# Your faith endures even forced conversion
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# Trait Fluidity — Social & Court Life
+#
+# 1029 — Feast hosted: Shy → Gregarious
+# 1030 — Gain a rival: Forgiving → Vengeful, Calm → Wrathful
+# 1031 — Befriend someone: Paranoid → Trusting, Shy → Gregarious
+# 1032 — Caught in adultery: Deceitful → Honest, Arrogant → Humble
+######################################
+
+######################################
+# 1029 — The Joy of Company
+# Fires from pulse when character recently hosted a feast
+# Root = the feast host
+# Two options — embrace the social side or dismiss it
+######################################
+zzzzTB_trait_event.1029 = {
+	type = character_event
+	title = zzzzTB_trait_event.1029.t
+	desc = zzzzTB_trait_event.1029.desc
+
+	theme = feast_activity
+	left_portrait = {
+		character = root
+		animation = happiness
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		has_trait = shy
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_trait_shift_gregarious_shy }
+		NOT = { has_character_flag = tb_feast_processed }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+		add_character_flag = {
+			flag = tb_feast_processed
+			years = 3
+		}
+	}
+
+	# Option A: "Perhaps I should do this more often" — embrace it
+	option = {
+		name = zzzzTB_trait_event.1029.a
+		random_list = {
+			20 = {
+				desc = zzzzTB_trait_event.1029.a.gregarious
+				trigger = {
+					has_trait = shy
+				}
+				remove_trait = shy
+				add_trait_force_tooltip = gregarious
+				add_character_flag = {
+					flag = tb_trait_shift_gregarious_shy
+					years = 10
+				}
+			}
+			40 = {
+				desc = zzzzTB_trait_event.1029.a.nothing
+				# It was fun, but you're still more comfortable alone
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 20
+				diplomacy >= 12
+			}
+		}
+
+	}
+
+	# Option B: "It was exhausting" — dismiss it
+	option = {
+		name = zzzzTB_trait_event.1029.b
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = shy
+			}
+		}
+	}
+}
+
+######################################
+# 1030 — A New Enemy
+# Fires when gaining a rival (on_set_relation_rival)
+# Root = character, scope:new_rival = the rival
+# Two options — rage or resist
+######################################
+zzzzTB_trait_event.1030 = {
+	type = character_event
+	title = zzzzTB_trait_event.1030.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = forgiving }
+				desc = zzzzTB_trait_event.1030.desc.forgiving
+			}
+			triggered_desc = {
+				trigger = { has_trait = calm }
+				desc = zzzzTB_trait_event.1030.desc.calm
+			}
+			desc = zzzzTB_trait_event.1030.desc
+		}
+	}
+
+	theme = intrigue
+	left_portrait = {
+		character = root
+		animation = anger
+	}
+	right_portrait = {
+		character = scope:new_rival
+		trigger = { exists = scope:new_rival }
+		animation = personality_vengeful
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = forgiving
+				NOT = { has_character_flag = tb_trait_shift_forgiving_vengeful }
+			}
+			AND = {
+				has_trait = calm
+				NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "I will make them pay" — rage
+	option = {
+		name = zzzzTB_trait_event.1030.a
+		random_list = {
+			25 = {
+				desc = zzzzTB_trait_event.1030.a.vengeful
+				trigger = {
+					has_trait = forgiving
+					NOT = { has_character_flag = tb_trait_shift_forgiving_vengeful }
+				}
+				remove_trait = forgiving
+				add_trait_force_tooltip = vengeful
+				add_character_flag = {
+					flag = tb_trait_shift_forgiving_vengeful
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1030.a.wrathful
+				trigger = {
+					has_trait = calm
+					NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+				}
+				remove_trait = calm
+				add_trait_force_tooltip = wrathful
+				add_character_flag = {
+					flag = tb_trait_shift_calm_wrathful
+					years = 10
+				}
+			}
+			30 = {
+				desc = zzzzTB_trait_event.1030.a.nothing
+				# The anger burns but doesn't consume you
+			}
+		}
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 20
+				has_trait = wrathful
+			}
+			modifier = {
+				add = 20
+				has_trait = ambitious
+			}
+		}
+
+	}
+
+	# Option B: "They are not worth my anger" — resist
+	option = {
+		name = zzzzTB_trait_event.1030.b
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				has_trait = content
+			}
+			modifier = {
+				add = 20
+				has_trait = calm
+			}
+		}
+	}
+}
+
+######################################
+# 1031 — An Unexpected Bond
+# Fires on gaining a friend (on_set_relation_friend)
+# Root = character, scope:new_friend = the friend
+# Two options — open up or stay guarded
+######################################
+zzzzTB_trait_event.1031 = {
+	type = character_event
+	title = zzzzTB_trait_event.1031.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = paranoid }
+				desc = zzzzTB_trait_event.1031.desc.paranoid
+			}
+			triggered_desc = {
+				trigger = { has_trait = shy }
+				desc = zzzzTB_trait_event.1031.desc.shy
+			}
+			desc = zzzzTB_trait_event.1031.desc
+		}
+	}
+
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = happiness
+	}
+	right_portrait = {
+		character = scope:new_friend
+		trigger = { exists = scope:new_friend }
+		animation = personality_content
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = paranoid
+				NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+			}
+			AND = {
+				has_trait = shy
+				NOT = { has_character_flag = tb_trait_shift_gregarious_shy }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "Perhaps the world isn't so hostile" — open up
+	option = {
+		name = zzzzTB_trait_event.1031.a
+		random_list = {
+			20 = {
+				desc = zzzzTB_trait_event.1031.a.trusting
+				trigger = {
+					has_trait = paranoid
+					NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+				}
+				remove_trait = paranoid
+				add_trait_force_tooltip = trusting
+				add_character_flag = {
+					flag = tb_trait_shift_trusting_paranoid
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1031.a.gregarious
+				trigger = {
+					has_trait = shy
+					NOT = { has_character_flag = tb_trait_shift_gregarious_shy }
+				}
+				remove_trait = shy
+				add_trait_force_tooltip = gregarious
+				add_character_flag = {
+					flag = tb_trait_shift_gregarious_shy
+					years = 10
+				}
+			}
+			30 = {
+				desc = zzzzTB_trait_event.1031.a.nothing
+				# The bond is real, but old habits die hard
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 20
+				diplomacy >= 12
+			}
+			modifier = {
+				add = -20
+				has_trait = paranoid
+			}
+		}
+
+	}
+
+	# Option B: "One friend changes nothing" — stay guarded
+	option = {
+		name = zzzzTB_trait_event.1031.b
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 30
+				has_trait = paranoid
+			}
+			modifier = {
+				add = 20
+				has_trait = shy
+			}
+		}
+	}
+}
+
+######################################
+# 1032 — Exposed Shame
+# Fires from pulse when character has adulterer/fornicator trait
+# Root = the exposed adulterer
+# Single option — shame changes you
+######################################
+zzzzTB_trait_event.1032 = {
+	type = character_event
+	title = zzzzTB_trait_event.1032.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = deceitful }
+				desc = zzzzTB_trait_event.1032.desc.deceitful
+			}
+			triggered_desc = {
+				trigger = { has_trait = arrogant }
+				desc = zzzzTB_trait_event.1032.desc.arrogant
+			}
+			desc = zzzzTB_trait_event.1032.desc
+		}
+	}
+
+	theme = seduction
+	left_portrait = {
+		character = root
+		animation = shame
+	}
+
+	cooldown = { years = 10 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_adultery_processed }
+		# Must have a lover who is NOT a spouse or concubine
+		any_relation = {
+			type = lover
+			NOR = {
+				is_spouse_of = root
+				is_concubine_of = root
+			}
+		}
+		OR = {
+			AND = {
+				has_trait = deceitful
+				NOT = { has_character_flag = tb_trait_shift_honest_deceitful }
+			}
+			AND = {
+				has_trait = arrogant
+				NOT = { has_character_flag = tb_trait_shift_arrogant_humble }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+		add_character_flag = tb_adultery_processed
+	}
+
+	# Single option — the shame hits
+	option = {
+		name = zzzzTB_trait_event.1032.a
+		random_list = {
+			15 = {
+				desc = zzzzTB_trait_event.1032.a.honest
+				trigger = {
+					has_trait = deceitful
+					NOT = { has_character_flag = tb_trait_shift_honest_deceitful }
+				}
+				remove_trait = deceitful
+				add_trait_force_tooltip = honest
+				add_character_flag = {
+					flag = tb_trait_shift_honest_deceitful
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1032.a.humble
+				trigger = {
+					has_trait = arrogant
+					NOT = { has_character_flag = tb_trait_shift_arrogant_humble }
+				}
+				remove_trait = arrogant
+				add_trait_force_tooltip = humble
+				add_character_flag = {
+					flag = tb_trait_shift_arrogant_humble
+					years = 10
+				}
+			}
+			40 = {
+				desc = zzzzTB_trait_event.1032.a.nothing
+				# The shame stings, but doesn't reshape you
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# Trait Fluidity — Aging & Life Stage
+#
+# 1033 — Reach old age (50+): Ambitious → Content, Wrathful → Calm, Lustful → Chaste
+# 1034 — Diseased and reckoning: Gluttonous → Temperate, Arrogant → Humble, Cynical → Zealous
+######################################
+
+######################################
+# 1033 — The Twilight Years
+# Fires on 50th birthday (on_birthday)
+# Root = the aging character
+# Two options — accept aging or rage against it
+######################################
+zzzzTB_trait_event.1033 = {
+	type = character_event
+	title = zzzzTB_trait_event.1033.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = ambitious }
+				desc = zzzzTB_trait_event.1033.desc.ambitious
+			}
+			triggered_desc = {
+				trigger = { has_trait = wrathful }
+				desc = zzzzTB_trait_event.1033.desc.wrathful
+			}
+			triggered_desc = {
+				trigger = { has_trait = lustful }
+				desc = zzzzTB_trait_event.1033.desc.lustful
+			}
+			desc = zzzzTB_trait_event.1033.desc
+		}
+	}
+
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = personality_content
+	}
+
+	cooldown = { years = 50 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		age = 50
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = ambitious
+				NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+			}
+			AND = {
+				has_trait = wrathful
+				NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+			}
+			AND = {
+				has_trait = lustful
+				NOT = { has_character_flag = tb_trait_shift_chaste_lustful }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "I've made my peace" — accept the softening
+	option = {
+		name = zzzzTB_trait_event.1033.a
+		random_list = {
+			25 = {
+				desc = zzzzTB_trait_event.1033.a.content
+				trigger = {
+					has_trait = ambitious
+					NOT = { has_character_flag = tb_trait_shift_ambitious_content }
+				}
+				remove_trait = ambitious
+				add_trait_force_tooltip = content
+				add_character_flag = {
+					flag = tb_trait_shift_ambitious_content
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1033.a.calm
+				trigger = {
+					has_trait = wrathful
+					NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+				}
+				remove_trait = wrathful
+				add_trait_force_tooltip = calm
+				add_character_flag = {
+					flag = tb_trait_shift_calm_wrathful
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1033.a.chaste
+				trigger = {
+					has_trait = lustful
+					NOT = { has_character_flag = tb_trait_shift_chaste_lustful }
+				}
+				remove_trait = lustful
+				add_trait_force_tooltip = chaste
+				add_character_flag = {
+					flag = tb_trait_shift_chaste_lustful
+					years = 10
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1033.a.nothing
+				# Age hasn't softened you — yet
+			}
+		}
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 20
+				has_trait = patient
+			}
+			modifier = {
+				add = -30
+				has_trait = ambitious
+			}
+		}
+
+	}
+
+	# Option B: "I am not done yet" — resist
+	option = {
+		name = zzzzTB_trait_event.1033.b
+		stress_impact = {
+			ambitious = minor_stress_impact_gain
+			wrathful = minor_stress_impact_gain
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = stubborn
+			}
+		}
+	}
+}
+
+######################################
+# 1034 — A Reckoning with Mortality
+# Fires from pulse when diseased character has relevant traits
+# Gluttonous + any illness, Arrogant + any illness, Cynical + major disease
+# Root = the sick character
+# Single option — illness forces reflection
+######################################
+zzzzTB_trait_event.1034 = {
+	type = character_event
+	title = zzzzTB_trait_event.1034.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = gluttonous }
+				desc = zzzzTB_trait_event.1034.desc.gluttonous
+			}
+			triggered_desc = {
+				trigger = { has_trait = arrogant }
+				desc = zzzzTB_trait_event.1034.desc.arrogant
+			}
+			triggered_desc = {
+				trigger = { has_trait = cynical }
+				desc = zzzzTB_trait_event.1034.desc.cynical
+			}
+			desc = zzzzTB_trait_event.1034.desc
+		}
+	}
+
+	theme = recovery
+	left_portrait = {
+		character = root
+		animation = stress
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			# Gluttonous + any illness
+			AND = {
+				has_trait = gluttonous
+				NOT = { has_character_flag = tb_trait_shift_temperate_gluttonous }
+				OR = {
+					has_trait = ill
+					has_trait = pneumonic
+					has_trait = typhus
+					has_trait = consumption
+					has_trait = smallpox
+					has_trait = bubonic_plague
+					has_trait = leper
+					has_trait = great_pox
+				}
+			}
+			# Arrogant + any illness
+			AND = {
+				has_trait = arrogant
+				NOT = { has_character_flag = tb_trait_shift_arrogant_humble }
+				OR = {
+					has_trait = ill
+					has_trait = pneumonic
+					has_trait = typhus
+					has_trait = consumption
+					has_trait = smallpox
+					has_trait = bubonic_plague
+					has_trait = leper
+					has_trait = great_pox
+				}
+			}
+			# Cynical + major disease only
+			AND = {
+				has_trait = cynical
+				NOT = { has_character_flag = tb_trait_shift_cynical_zealous }
+				OR = {
+					has_trait = pneumonic
+					has_trait = typhus
+					has_trait = consumption
+					has_trait = smallpox
+					has_trait = bubonic_plague
+					has_trait = leper
+					has_trait = great_pox
+				}
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — illness forces reflection
+	option = {
+		name = zzzzTB_trait_event.1034.a
+		random_list = {
+			30 = {
+				desc = zzzzTB_trait_event.1034.a.temperate
+				trigger = {
+					has_trait = gluttonous
+					NOT = { has_character_flag = tb_trait_shift_temperate_gluttonous }
+				}
+				remove_trait = gluttonous
+				add_trait_force_tooltip = temperate
+				add_character_flag = {
+					flag = tb_trait_shift_temperate_gluttonous
+					years = 10
+				}
+			}
+			10 = {
+				desc = zzzzTB_trait_event.1034.a.diligent
+				trigger = {
+					has_trait = gluttonous
+					NOT = { has_trait = diligent }
+					NOT = { has_character_flag = tb_trait_shift_diligent_lazy }
+				}
+				remove_trait = gluttonous
+				add_trait_force_tooltip = diligent
+				add_character_flag = {
+					flag = tb_trait_shift_diligent_lazy
+					years = 10
+				}
+			}
+			20 = {
+				desc = zzzzTB_trait_event.1034.a.humble
+				trigger = {
+					has_trait = arrogant
+					NOT = { has_character_flag = tb_trait_shift_arrogant_humble }
+				}
+				remove_trait = arrogant
+				add_trait_force_tooltip = humble
+				add_character_flag = {
+					flag = tb_trait_shift_arrogant_humble
+					years = 10
+				}
+			}
+			15 = {
+				desc = zzzzTB_trait_event.1034.a.zealous
+				trigger = {
+					has_trait = cynical
+					NOT = { has_character_flag = tb_trait_shift_cynical_zealous }
+				}
+				remove_trait = cynical
+				add_trait_force_tooltip = zealous
+				add_character_flag = {
+					flag = tb_trait_shift_cynical_zealous
+					years = 10
+				}
+				# Faith literally keeping you alive
+				add_character_modifier = {
+					modifier = tb_strength_from_higher_power
+					years = 5
+				}
+			}
+			25 = {
+				desc = zzzzTB_trait_event.1034.a.nothing
+				# The illness passes without changing you
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# Trait Fluidity — Gap Fill (Redemption & Growth)
+#
+# 1035 — Release a prisoner you hate: Callous → Compassionate (20%), Vengeful → Forgiving (20%)
+# 1036 — Witness your child's birth: Callous → Compassionate (15%), Wrathful → Calm (15%)
+# 1037 — Win a defensive war: Humble → Arrogant (25%)
+# 1038 — Take a lover: Chaste → Lustful (25%)
+# 1039 — Complete a building in your capital: Lazy → Diligent (20%)
+######################################
+
+######################################
+# 1035 — The Undeserved Mercy
+# Fires on the imprisoner when they release someone they hate
+# Root = the imprisoner (fired from on_release_from_prison wrapper)
+# scope:released_prisoner = the person released
+# Two options — let it change you, or harden further
+######################################
+zzzzTB_trait_event.1035 = {
+	type = character_event
+	title = zzzzTB_trait_event.1035.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = callous }
+				desc = zzzzTB_trait_event.1035.desc.callous
+			}
+			triggered_desc = {
+				trigger = { has_trait = vengeful }
+				desc = zzzzTB_trait_event.1035.desc.vengeful
+			}
+			desc = zzzzTB_trait_event.1035.desc
+		}
+	}
+
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = personality_compassionate
+	}
+	right_portrait = {
+		character = scope:released_prisoner
+		animation = beg
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = callous
+				NOT = { has_character_flag = tb_trait_shift_callous_compassionate }
+			}
+			AND = {
+				has_trait = vengeful
+				NOT = { has_character_flag = tb_trait_shift_vengeful_forgiving }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "Why did I let them go?" — the mercy changes you
+	option = {
+		name = zzzzTB_trait_event.1035.a
+		random_list = {
+			20 = {
+				trigger = {
+					has_trait = callous
+					NOT = { has_character_flag = tb_trait_shift_callous_compassionate }
+				}
+				remove_trait = callous
+				add_trait_force_tooltip = compassionate
+				add_character_flag = {
+					flag = tb_trait_shift_callous_compassionate
+					years = 10
+				}
+			}
+			20 = {
+				trigger = {
+					has_trait = vengeful
+					NOT = { has_character_flag = tb_trait_shift_vengeful_forgiving }
+				}
+				remove_trait = vengeful
+				add_trait_force_tooltip = forgiving
+				add_character_flag = {
+					flag = tb_trait_shift_vengeful_forgiving
+					years = 10
+				}
+			}
+			30 = {
+				# The mercy doesn't quite take root
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 20
+				has_trait = compassionate
+			}
+			modifier = {
+				add = 20
+				has_trait = forgiving
+			}
+			modifier = {
+				add = 15
+				has_trait = just
+			}
+			modifier = {
+				add = -20
+				has_trait = sadistic
+			}
+		}
+
+	}
+
+	# Option B: "They deserved worse" — resist the change
+	option = {
+		name = zzzzTB_trait_event.1035.b
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 30
+				has_trait = sadistic
+			}
+			modifier = {
+				add = 20
+				has_trait = wrathful
+			}
+			modifier = {
+				add = -30
+				has_trait = just
+			}
+			modifier = {
+				add = -20
+				has_trait = forgiving
+			}
+		}
+	}
+}
+
+######################################
+# 1036 — A New Light
+# Fires on parent when their child is born
+# Root = parent (fired from on_birth_father / on_birth_mother wrapper)
+# scope:child = the newborn
+# Two options — let it change you, or compartmentalize
+######################################
+zzzzTB_trait_event.1036 = {
+	type = character_event
+	title = zzzzTB_trait_event.1036.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = callous }
+				desc = zzzzTB_trait_event.1036.desc.callous
+			}
+			triggered_desc = {
+				trigger = { has_trait = wrathful }
+				desc = zzzzTB_trait_event.1036.desc.wrathful
+			}
+			desc = zzzzTB_trait_event.1036.desc
+		}
+	}
+
+	theme = family
+	left_portrait = {
+		character = root
+		animation = happiness
+	}
+	right_portrait = {
+		character = scope:child
+		animation = idle
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = callous
+				NOT = { has_character_flag = tb_trait_shift_callous_compassionate }
+			}
+			AND = {
+				has_trait = wrathful
+				NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "Something stirs in me" — the child changes you
+	option = {
+		name = zzzzTB_trait_event.1036.a
+		random_list = {
+			15 = {
+				trigger = {
+					has_trait = callous
+					NOT = { has_character_flag = tb_trait_shift_callous_compassionate }
+				}
+				remove_trait = callous
+				add_trait_force_tooltip = compassionate
+				add_character_flag = {
+					flag = tb_trait_shift_callous_compassionate
+					years = 10
+				}
+			}
+			15 = {
+				trigger = {
+					has_trait = wrathful
+					NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+				}
+				remove_trait = wrathful
+				add_trait_force_tooltip = calm
+				add_character_flag = {
+					flag = tb_trait_shift_calm_wrathful
+					years = 10
+				}
+			}
+			35 = {
+				# The moment passes — you're still you
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 20
+				has_trait = compassionate
+			}
+			modifier = {
+				add = 15
+				has_trait = patient
+			}
+			modifier = {
+				add = -20
+				has_trait = sadistic
+			}
+		}
+
+	}
+
+	# Option B: "I have a realm to run" — compartmentalize
+	option = {
+		name = zzzzTB_trait_event.1036.b
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 20
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = sadistic
+			}
+			modifier = {
+				add = -20
+				has_trait = compassionate
+			}
+		}
+	}
+}
+
+######################################
+# 1037 — The Savior's Pride
+# Fires on ruler who won a defensive war
+# Root = the defender (winner)
+# Two options — bask in glory, or stay grounded
+######################################
+zzzzTB_trait_event.1037 = {
+	type = character_event
+	title = zzzzTB_trait_event.1037.t
+	desc = zzzzTB_trait_event.1037.desc
+
+	theme = war
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		has_trait = humble
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_trait_shift_arrogant_humble }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "They should know who saved them" — embrace the pride
+	option = {
+		name = zzzzTB_trait_event.1037.a
+		random_list = {
+			25 = {
+				remove_trait = humble
+				add_trait_force_tooltip = arrogant
+				add_character_flag = {
+					flag = tb_trait_shift_arrogant_humble
+					years = 10
+				}
+			}
+			25 = {
+				# The pride swells but doesn't take root
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				martial >= 14
+			}
+			modifier = {
+				add = -20
+				has_trait = content
+			}
+		}
+
+	}
+
+	# Option B: "It was my duty. Nothing more." — stay grounded
+	option = {
+		name = zzzzTB_trait_event.1037.b
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 30
+				has_trait = content
+			}
+			modifier = {
+				add = 20
+				has_trait = just
+			}
+			modifier = {
+				add = -30
+				has_trait = ambitious
+			}
+		}
+	}
+}
+
+######################################
+# 1038 — The Forbidden Taste
+# Fires when a chaste character takes a lover
+# Root = character gaining lover (fired from on_set_relation_lover wrapper)
+# scope:new_lover = the lover
+# Two options — want more, or regret
+######################################
+zzzzTB_trait_event.1038 = {
+	type = character_event
+	title = zzzzTB_trait_event.1038.t
+	desc = zzzzTB_trait_event.1038.desc
+
+	theme = seduction
+	left_portrait = {
+		character = root
+		animation = flirtation
+	}
+	right_portrait = {
+		character = scope:new_lover
+		animation = flirtation_left
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		has_trait = chaste
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_trait_shift_lustful_chaste }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "I want more" — the dam breaks
+	option = {
+		name = zzzzTB_trait_event.1038.a
+		random_list = {
+			25 = {
+				remove_trait = chaste
+				add_trait_force_tooltip = lustful
+				add_character_flag = {
+					flag = tb_trait_shift_lustful_chaste
+					years = 10
+				}
+			}
+			25 = {
+				# Temptation stirs but discipline holds
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				has_trait = deceitful
+			}
+			modifier = {
+				add = 20
+				has_trait = gregarious
+			}
+			modifier = {
+				add = -20
+				has_trait = zealous
+			}
+		}
+
+	}
+
+	# Option B: "This was a mistake. Never again." — resist
+	option = {
+		name = zzzzTB_trait_event.1038.b
+		stress_impact = {
+			lustful = minor_stress_impact_gain
+		}
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 30
+				has_trait = zealous
+			}
+			modifier = {
+				add = 20
+				has_trait = honest
+			}
+			modifier = {
+				add = -20
+				has_trait = deceitful
+			}
+		}
+	}
+}
+
+######################################
+# 1039 — The Fruits of Labor
+# Fires when a lazy character completes a building in their capital
+# Root = the builder (fired from on_building_completed wrapper)
+# Two options — embrace the work ethic, or see it as a one-off
+######################################
+zzzzTB_trait_event.1039 = {
+	type = character_event
+	title = zzzzTB_trait_event.1039.t
+	desc = zzzzTB_trait_event.1039.desc
+
+	theme = stewardship
+	left_portrait = {
+		character = root
+		animation = personality_rational
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		has_trait = lazy
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_trait_shift_diligent_lazy }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "I could build more" — work ethic awakens
+	option = {
+		name = zzzzTB_trait_event.1039.a
+		random_list = {
+			20 = {
+				remove_trait = lazy
+				add_trait_force_tooltip = diligent
+				add_character_flag = {
+					flag = tb_trait_shift_diligent_lazy
+					years = 10
+				}
+			}
+			30 = {
+				# Satisfaction fades — old habits return
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				stewardship >= 12
+			}
+			modifier = {
+				add = -20
+				has_trait = content
+			}
+		}
+
+	}
+
+	# Option B: "A fine project. Now where's my wine?" — one-off
+	option = {
+		name = zzzzTB_trait_event.1039.b
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 20
+				has_trait = content
+			}
+			modifier = {
+				add = 20
+				has_trait = gluttonous
+			}
+			modifier = {
+				add = -30
+				has_trait = ambitious
+			}
+		}
+	}
+}
+
+######################################
+# 1040 — Faith Abandoned
+# Fires on the attacker who LOST a holy war
+# Root = the losing attacker (fired from on_war_won_defender wrapper)
+# Forced — defeat shatters faith
+######################################
+zzzzTB_trait_event.1040 = {
+	type = character_event
+	title = zzzzTB_trait_event.1040.t
+	desc = zzzzTB_trait_event.1040.desc
+
+	theme = faith
+	left_portrait = {
+		character = root
+		animation = grief
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		has_trait = zealous
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_trait_shift_cynical_zealous }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — defeat in God's name breaks something
+	option = {
+		name = zzzzTB_trait_event.1040.a
+		random_list = {
+			30 = {
+				remove_trait = zealous
+				add_trait_force_tooltip = cynical
+				add_character_flag = {
+					flag = tb_trait_shift_cynical_zealous
+					years = 10
+				}
+			}
+			30 = {
+				# Faith bends but does not break
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1041 — Grown Together
+# Fires on birthday when married 15+ years with good spouse opinion
+# Root = the married character
+# Forced — gradual, unconscious change like old age (1033)
+######################################
+zzzzTB_trait_event.1041 = {
+	type = character_event
+	title = zzzzTB_trait_event.1041.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = paranoid }
+				desc = zzzzTB_trait_event.1041.desc.paranoid
+			}
+			triggered_desc = {
+				trigger = { has_trait = wrathful }
+				desc = zzzzTB_trait_event.1041.desc.wrathful
+			}
+			desc = zzzzTB_trait_event.1041.desc
+		}
+	}
+
+	theme = family
+	left_portrait = {
+		character = root
+		animation = happiness
+	}
+	right_portrait = {
+		character = root.primary_spouse
+		animation = happiness
+	}
+
+	cooldown = { years = 10 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		exists = primary_spouse
+		primary_spouse = { is_alive = yes }
+		opinion = {
+			target = primary_spouse
+			value >= 40
+		}
+		OR = {
+			AND = {
+				has_trait = paranoid
+				NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+			}
+			AND = {
+				has_trait = wrathful
+				NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — time changes you
+	option = {
+		name = zzzzTB_trait_event.1041.a
+		random_list = {
+			15 = {
+				trigger = {
+					has_trait = paranoid
+					NOT = { has_character_flag = tb_trait_shift_trusting_paranoid }
+				}
+				remove_trait = paranoid
+				add_trait_force_tooltip = trusting
+				add_character_flag = {
+					flag = tb_trait_shift_trusting_paranoid
+					years = 10
+				}
+			}
+			15 = {
+				trigger = {
+					has_trait = wrathful
+					NOT = { has_character_flag = tb_trait_shift_calm_wrathful }
+				}
+				remove_trait = wrathful
+				add_trait_force_tooltip = calm
+				add_character_flag = {
+					flag = tb_trait_shift_calm_wrathful
+					years = 10
+				}
+			}
+			35 = {
+				# The warmth is there but nothing shifts
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1042 — The Feast of Plenty
+# Fires yearly when character is wealthy and realm prospers
+# Root = the prosperous ruler
+# Two options — indulge, or maintain discipline
+######################################
+zzzzTB_trait_event.1042 = {
+	type = character_event
+	title = zzzzTB_trait_event.1042.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = temperate }
+				desc = zzzzTB_trait_event.1042.desc.temperate
+			}
+			triggered_desc = {
+				trigger = { has_trait = generous }
+				desc = zzzzTB_trait_event.1042.desc.generous
+			}
+			desc = zzzzTB_trait_event.1042.desc
+		}
+	}
+
+	theme = stewardship
+	left_portrait = {
+		character = root
+		animation = personality_greedy
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		is_ruler = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = temperate
+				NOT = { has_character_flag = tb_trait_shift_gluttonous_temperate }
+			}
+			AND = {
+				has_trait = generous
+				NOT = { has_character_flag = tb_trait_shift_greedy_generous }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "Why deny myself?" — indulge
+	option = {
+		name = zzzzTB_trait_event.1042.a
+		random_list = {
+			20 = {
+				trigger = {
+					has_trait = temperate
+					NOT = { has_character_flag = tb_trait_shift_gluttonous_temperate }
+				}
+				remove_trait = temperate
+				add_trait_force_tooltip = gluttonous
+				add_character_flag = {
+					flag = tb_trait_shift_gluttonous_temperate
+					years = 10
+				}
+			}
+			15 = {
+				trigger = {
+					has_trait = generous
+					NOT = { has_character_flag = tb_trait_shift_greedy_generous }
+				}
+				remove_trait = generous
+				add_trait_force_tooltip = greedy
+				add_character_flag = {
+					flag = tb_trait_shift_greedy_generous
+					years = 10
+				}
+			}
+			30 = {
+				# Temptation calls but old habits hold
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				has_trait = ambitious
+			}
+			modifier = {
+				add = 20
+				has_trait = lustful
+			}
+			modifier = {
+				add = -20
+				has_trait = zealous
+			}
+		}
+
+	}
+
+	# Option B: "Discipline is what built this" — resist
+	option = {
+		name = zzzzTB_trait_event.1042.b
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 30
+				has_trait = zealous
+			}
+			modifier = {
+				add = 20
+				has_trait = just
+			}
+			modifier = {
+				add = -30
+				has_trait = gluttonous
+			}
+		}
+	}
+}
+
+######################################
+# 1043 — Scarcity's Teacher
+# Fires yearly when character is in debt
+# Root = the indebted ruler
+# Forced — poverty gives you no choice
+######################################
+zzzzTB_trait_event.1043 = {
+	type = character_event
+	title = zzzzTB_trait_event.1043.t
+	desc = zzzzTB_trait_event.1043.desc
+
+	theme = stewardship
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		is_ruler = yes
+		has_trait = gluttonous
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_trait_shift_gluttonous_temperate }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — necessity teaches discipline
+	option = {
+		name = zzzzTB_trait_event.1043.a
+		random_list = {
+			20 = {
+				remove_trait = gluttonous
+				add_trait_force_tooltip = temperate
+				add_character_flag = {
+					flag = tb_trait_shift_gluttonous_temperate
+					years = 10
+				}
+			}
+			30 = {
+				# You tighten the belt but old cravings persist
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1045 — Doubt Creeps In
+# Fires when a zealous character loses a piety level
+# Root = the character (fired from on_piety_level_loss wrapper)
+# Two options — question faith, or double down
+######################################
+zzzzTB_trait_event.1045 = {
+	type = character_event
+	title = zzzzTB_trait_event.1045.t
+	desc = zzzzTB_trait_event.1045.desc
+
+	theme = faith
+	left_portrait = {
+		character = root
+		animation = worry
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		has_trait = zealous
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_trait_shift_cynical_zealous }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "What good is devotion?" — faith wavers
+	option = {
+		name = zzzzTB_trait_event.1045.a
+		random_list = {
+			20 = {
+				remove_trait = zealous
+				add_trait_force_tooltip = cynical
+				add_character_flag = {
+					flag = tb_trait_shift_cynical_zealous
+					years = 10
+				}
+			}
+			30 = {
+				# Doubt stirs but faith holds
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 30
+				has_trait = deceitful
+			}
+			modifier = {
+				add = 20
+				has_trait = cynical
+			}
+			modifier = {
+				add = -30
+				has_trait = honest
+			}
+		}
+
+	}
+
+	# Option B: "This is a test of faith" — double down
+	option = {
+		name = zzzzTB_trait_event.1045.b
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 30
+				has_trait = honest
+			}
+			modifier = {
+				add = 20
+				has_trait = brave
+			}
+			modifier = {
+				add = -20
+				has_trait = deceitful
+			}
+		}
+	}
+}
+
+######################################
+# 1046 — The Weight of Acclaim
+# Fires when a humble character gains a prestige level
+# Root = the character (fired from on_prestige_level_gain wrapper)
+# Forced — ego inflation is gradual and unconscious
+######################################
+zzzzTB_trait_event.1046 = {
+	type = character_event
+	title = zzzzTB_trait_event.1046.t
+	desc = zzzzTB_trait_event.1046.desc
+
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = personality_bold
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		has_trait = humble
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_trait_shift_arrogant_humble }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — success changes you whether you want it to or not
+	option = {
+		name = zzzzTB_trait_event.1046.a
+		random_list = {
+			20 = {
+				remove_trait = humble
+				add_trait_force_tooltip = arrogant
+				add_character_flag = {
+					flag = tb_trait_shift_arrogant_humble
+					years = 10
+				}
+			}
+			30 = {
+				# The praise washes over you without sticking
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1047 — The Comfort of Success
+# Fires on birthday when diligent character has been at peace 15+ years with high gold
+# Root = the character
+# Forced — complacency creeps in unbidden
+######################################
+zzzzTB_trait_event.1047 = {
+	type = character_event
+	title = zzzzTB_trait_event.1047.t
+	desc = zzzzTB_trait_event.1047.desc
+
+	theme = stewardship
+	left_portrait = {
+		character = root
+		animation = idle
+	}
+
+	cooldown = { years = 10 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		has_trait = diligent
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		NOT = { has_character_flag = tb_trait_shift_diligent_lazy }
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Single option — ease erodes discipline
+	option = {
+		name = zzzzTB_trait_event.1047.a
+		random_list = {
+			15 = {
+				remove_trait = diligent
+				add_trait_force_tooltip = lazy
+				add_character_flag = {
+					flag = tb_trait_shift_diligent_lazy
+					years = 10
+				}
+			}
+			35 = {
+				# The comfort is there but old habits hold
+			}
+		}
+		ai_chance = { base = 100 }
+
+	}
+}
+
+######################################
+# 1048 — A Friend's Example
+# Fires when befriending someone who has just or forgiving trait
+# Root = the character (fired from on_set_relation_friend wrapper)
+# scope:new_friend = the friend
+# Two options — learn from them, or dismiss it
+######################################
+zzzzTB_trait_event.1048 = {
+	type = character_event
+	title = zzzzTB_trait_event.1048.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = arbitrary }
+				desc = zzzzTB_trait_event.1048.desc.arbitrary
+			}
+			triggered_desc = {
+				trigger = { has_trait = vengeful }
+				desc = zzzzTB_trait_event.1048.desc.vengeful
+			}
+			desc = zzzzTB_trait_event.1048.desc
+		}
+	}
+
+	theme = diplomacy
+	left_portrait = {
+		character = root
+		animation = happiness
+	}
+	right_portrait = {
+		character = scope:new_friend
+		animation = personality_compassionate
+	}
+
+	cooldown = { years = 5 }
+
+	trigger = {
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_character_flag = tb_trait_shift_cooldown }
+		OR = {
+			AND = {
+				has_trait = arbitrary
+				NOT = { has_character_flag = tb_trait_shift_just_arbitrary }
+			}
+			AND = {
+				has_trait = vengeful
+				NOT = { has_character_flag = tb_trait_shift_vengeful_forgiving }
+			}
+		}
+	}
+
+	immediate = {
+		add_character_flag = {
+			flag = tb_trait_shift_cooldown
+			years = 3
+		}
+	}
+
+	# Option A: "Perhaps there is a better way" — learn from your friend
+	option = {
+		name = zzzzTB_trait_event.1048.a
+		random_list = {
+			20 = {
+				trigger = {
+					has_trait = arbitrary
+					NOT = { has_character_flag = tb_trait_shift_just_arbitrary }
+				}
+				remove_trait = arbitrary
+				add_trait_force_tooltip = just
+				add_character_flag = {
+					flag = tb_trait_shift_just_arbitrary
+					years = 10
+				}
+			}
+			20 = {
+				trigger = {
+					has_trait = vengeful
+					NOT = { has_character_flag = tb_trait_shift_vengeful_forgiving }
+				}
+				remove_trait = vengeful
+				add_trait_force_tooltip = forgiving
+				add_character_flag = {
+					flag = tb_trait_shift_vengeful_forgiving
+					years = 10
+				}
+			}
+			30 = {
+				# The example inspires but old patterns hold
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = {
+				add = 20
+				has_trait = honest
+			}
+			modifier = {
+				add = 20
+				has_trait = compassionate
+			}
+			modifier = {
+				add = -20
+				has_trait = sadistic
+			}
+		}
+
+	}
+
+	# Option B: "They are naive. The world doesn't work that way." — dismiss
+	option = {
+		name = zzzzTB_trait_event.1048.b
+		ai_chance = {
+			base = 60
+			modifier = {
+				add = 30
+				has_trait = sadistic
+			}
+			modifier = {
+				add = 20
+				has_trait = wrathful
+			}
+			modifier = {
+				add = -30
+				has_trait = compassionate
+			}
+		}
+	}
+}

@@ -1,0 +1,88 @@
+﻿namespace = zzzzTB_stance_init
+
+######################################
+# 0001 — Delayed Stance Registration
+# Fired from on_vassal_gained with 800-day delay
+# By this time RARE_TASK_TICK has assigned the vassal a stance
+# root = the vassal
+# Adds self to liege's stance list + applies opinions
+######################################
+zzzzTB_stance_init.0001 = {
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		is_alive = yes
+		is_landed = yes
+		exists = liege
+		NOT = { liege = this }
+		# Must have a stance by now
+		OR = {
+			has_vassal_stance = glory_hound
+			has_vassal_stance = courtly
+			has_vassal_stance = zealot
+			has_vassal_stance = parochial
+			has_vassal_stance = belligerent
+			has_vassal_stance = minority
+		}
+		# Not already in any of the current liege's stance lists
+		liege = {
+			NOR = {
+				is_target_in_variable_list = { name = tb_glory_hound_vassals target = prev }
+				is_target_in_variable_list = { name = tb_courtly_vassals target = prev }
+				is_target_in_variable_list = { name = tb_zealot_vassals target = prev }
+				is_target_in_variable_list = { name = tb_parochial_vassals target = prev }
+				is_target_in_variable_list = { name = tb_belligerent_vassals target = prev }
+				is_target_in_variable_list = { name = tb_minority_vassals target = prev }
+			}
+		}
+	}
+
+	immediate = {
+		liege = { save_scope_as = liege_ruler }
+		zzzzTB_add_to_stance_list_effect = yes
+		# Apply stance-specific opinions
+		if = {
+			limit = { has_vassal_stance = glory_hound }
+			zzzzTB_warlike_education_apply_effect = yes
+			zzzzTB_warlike_marshal_apply_effect = yes
+			zzzzTB_glory_hound_prestige_apply_effect = yes
+		}
+		else_if = {
+			limit = { has_vassal_stance = courtly }
+			zzzzTB_cautious_education_apply_effect = yes
+			zzzzTB_cautious_councillor_apply_effect = yes
+			zzzzTB_cautious_alliance_apply_effect = yes
+			zzzzTB_cautious_succession_apply_effect = yes
+			zzzzTB_courtly_activities_apply_effect = yes
+		}
+		else_if = {
+			limit = { has_vassal_stance = zealot }
+			zzzzTB_pious_education_apply_effect = yes
+			zzzzTB_pious_chaplain_apply_effect = yes
+			zzzzTB_pious_sins_apply_effect = yes
+			zzzzTB_pious_piety_apply_effect = yes
+		}
+		else_if = {
+			limit = { has_vassal_stance = parochial }
+			zzzzTB_economical_education_apply_effect = yes
+			zzzzTB_economical_steward_apply_effect = yes
+			zzzzTB_economical_treasury_apply_effect = yes
+			zzzzTB_economical_plague_apply_effect = yes
+			zzzzTB_parochial_warmongering_apply_effect = yes
+		}
+		else_if = {
+			limit = { has_vassal_stance = belligerent }
+			zzzzTB_belligerent_education_apply_effect = yes
+			zzzzTB_belligerent_marshal_apply_effect = yes
+			zzzzTB_belligerent_prowess_apply_effect = yes
+			zzzzTB_belligerent_authority_apply_effect = yes
+		}
+		else_if = {
+			limit = { has_vassal_stance = minority }
+			zzzzTB_minority_acceptance_apply_effect = yes
+			zzzzTB_minority_faith_apply_effect = yes
+			zzzzTB_minority_tolerance_apply_effect = yes
+		}
+	}
+}

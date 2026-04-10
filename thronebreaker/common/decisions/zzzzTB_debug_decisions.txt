@@ -1,0 +1,59 @@
+﻿zzzzTB_debug_test_opinion = {
+	title = zzzzTB_debug_test_opinion
+	desc = zzzzTB_debug_test_opinion_desc
+
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_misc.dds"
+	}
+
+	is_shown = {
+		is_ai = no
+		debug_only = yes
+	}
+
+	is_valid = {
+		always = yes
+	}
+
+	effect = {
+		debug_log = "TB_DEBUG: Decision fired"
+
+		# Test 1: Council snub
+		every_powerful_vassal = {
+			debug_log = "TB_DEBUG: Found powerful vassal"
+			if = {
+				limit = { NOT = { is_councillor_of = root } }
+				debug_log = "TB_DEBUG: Vassal NOT on council, applying snub"
+				add_opinion = {
+					target = root
+					modifier = tb_powerful_vassal_snubbed
+				}
+			}
+			else = {
+				debug_log = "TB_DEBUG: Vassal IS on council"
+			}
+		}
+
+		# Test 2: Glory Hound education
+		save_scope_as = liege_ruler
+		every_vassal = {
+			limit = { has_vassal_stance = glory_hound }
+			debug_log = "TB_DEBUG: Found warlike vassal, applying education check"
+			zzzzTB_warlike_education_clear_effect = yes
+			zzzzTB_warlike_education_apply_effect = yes
+		}
+
+		# Test 3: Raw opinion add
+		random_vassal = {
+			debug_log = "TB_DEBUG: Adding raw -20 test opinion to random vassal"
+			add_opinion = {
+				target = root
+				modifier = tb_powerful_vassal_snubbed
+			}
+		}
+
+		debug_log = "TB_DEBUG: Decision complete"
+	}
+
+	ai_check_interval = 0
+}

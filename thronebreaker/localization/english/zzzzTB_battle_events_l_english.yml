@@ -1,0 +1,241 @@
+﻿l_english:
+
+ ######################################
+ # Battle Events — Standalone (1000-1004)
+ ######################################
+
+ # 1000 — Stray Arrow
+ zzzzTB_battle.1000.t:0 "A Stray Arrow"
+ zzzzTB_battle.1000.desc:0 "The heat of battle is all-consuming — the clash of steel, the screams of the dying, the thunder of hooves churning mud and blood. You turn your head for a split second and see it. A stray arrow, cutting through the chaos, heading right for you. A heartbeat to react."
+ zzzzTB_battle.1000.a:0 "You raise your shield..."
+ zzzzTB_battle.1000.a.death_tt:0 "The arrow hits its mark..."
+ zzzzTB_battle.1000.a.severe_tt:0 "Too low..."
+ zzzzTB_battle.1000.a.wound_tt:0 "Too far to the side..."
+ zzzzTB_battle.1000.a.block_tt:0 "Just in time."
+
+ # 1001 — Reckless Charge
+ zzzzTB_battle.1001.t:0 "No Retreat"
+ zzzzTB_battle.1001.desc:0 "The line is breaking. Men are running. Every instinct screams to turn your horse and join them — but something deeper won't let you. The enemy is right there. You can see their faces."
+ zzzzTB_battle.1001.desc.wrathful:0 "The line is breaking. Men are running. But the fury in your blood won't let you turn. They killed your men. They took this field. And now they'll pay for every inch of it. You spur your horse forward, alone, howling."
+ zzzzTB_battle.1001.desc.impatient:0 "The line is breaking. The retreat is too slow, too cautious, too measured. If we're going to lose this battle then at least you'll make them remember the cost. You dig your spurs in and charge."
+ zzzzTB_battle.1001.a:0 "CHARGE!"
+ zzzzTB_battle.1001.a.death_tt:0 "The enemy shatters you..."
+ zzzzTB_battle.1001.a.decimate_tt:0 "You decimate the enemy unit."
+ zzzzTB_battle.1001.a.route_tt:0 "You route the enemy."
+ zzzzTB_battle.1001.b:0 "Damn them! Sound the retreat!"
+
+ # 1002 — Heir Falls in Battle
+ zzzzTB_battle.1002.t:0 "Blood of My Blood"
+ zzzzTB_battle.1002.desc:0 "A rider comes at the gallop, face white, voice cracking. "My lord! [fallen_heir.GetFirstName]... has fallen on the field. You push through the press of retreating men to find [fallen_heir.GetHerHim]."
+
+ zzzzTB_battle.1002.a:0 "No... not [fallen_heir.GetHerHim]."
+
+ # 1003 — Sworn Shield's Sacrifice
+ zzzzTB_battle.1003.t:0 "A Shield Between"
+ zzzzTB_battle.1003.desc:0 "You see the blow coming — a mounted knight bearing down, lance leveled at your chest. There is no time to turn, no time to raise your guard. Then [brave_shield.GetFirstName] is there, throwing [brave_shield.GetHerselfHimself] between you and the killing stroke, steel ringing against steel."
+ zzzzTB_battle.1003.a:0 "Ride! Now!"
+ zzzzTB_battle.1003.a.duel_tt:0 "[brave_shield.GetFirstName] fights for your life as you escape."
+
+ # 1004 — Captured Enemy Commander
+ zzzzTB_battle.1004.t:0 "A Commander in Chains"
+ zzzzTB_battle.1004.desc:0 "The battle is won, and the prize is kneeling before you in the mud. [captured_commander.GetFirstName] [captured_commander.GetDynastyName], bloodied and disarmed, surrounded by your guard. [captured_commander.GetSheHe] looks up at you, waiting."
+ zzzzTB_battle.1004.a:0 "Clap [captured_commander.GetHerHim] in irons. [captured_commander.GetSheHe] is worth more alive."
+ zzzzTB_battle.1004.b:0 "Justice is swift on the battlefield."
+ zzzzTB_battle.1004.c:0 "Return [captured_commander.GetHerHis] sword. [captured_commander.GetSheHe] fought with honor."
+
+ ######################################
+ # Battle Events — Standalone (1005-1009)
+ ######################################
+
+ # 1005 — Battlefield Epiphany
+ zzzzTB_battle.1005.t:0 "Against All Odds"
+ zzzzTB_battle.1005.desc:0 "The field is yours. It should not be — every calculation, every count of banners and spears said otherwise. Yet here you stand among the dead, alive, victorious. The silence after the slaughter presses in. Something in you has shifted."
+ zzzzTB_battle.1005.a:0 "The gods delivered us. There is no other explanation."
+ zzzzTB_battle.1005.b:0 "No god did this. I did."
+ zzzzTB_battle.1005.c:0 "Look at what we've done..."
+
+ # 1006 — Blood Rage
+ zzzzTB_battle.1006.t:0 "Red Mist"
+ zzzzTB_battle.1006.desc:0 "The battle is won but something in you hasn't stopped. Your sword keeps rising and falling. The enemy is broken, fleeing, begging — and you cannot stop. Your men watch you from a distance, silent."
+ zzzzTB_battle.1006.a:0 "MORE!"
+ zzzzTB_battle.1006.b:0 "...enough. Enough."
+
+ # 1007 — Comrade Falls Beside You
+ zzzzTB_battle.1007.t:0 "A Comrade Falls"
+ zzzzTB_battle.1007.desc:0 "Steel rings, horses scream, and then [fallen_comrade.GetFirstName] staggers. You see the blade pull free, see [fallen_comrade.GetHerHim] clutch the wound, see [fallen_comrade.GetHerHis] knees buckle. The battle rages on around you both."
+ zzzzTB_battle.1007.desc.friend:0 "[fallen_comrade.GetFirstName] — your friend, your companion through a dozen campaigns — staggers beside you. You see the blade pull free, see [fallen_comrade.GetHerHim] clutch the wound, see [fallen_comrade.GetHerHis] knees buckle. The world narrows to this single moment."
+ zzzzTB_battle.1007.a:0 "You'll pay for that!"
+ zzzzTB_battle.1007.a.duel_tt:0 "You challenge the attacker to single combat."
+ zzzzTB_battle.1007.b:0 "Press on. Don't look back."
+ zzzzTB_battle.1007.c:0 "I'm getting you out of here."
+ zzzzTB_battle.1007.c.success_tt:0 "You pull them to safety."
+ zzzzTB_battle.1007.c.wound_tt:0 "You are wounded dragging them to cover."
+ zzzzTB_battle.1007.c.death_tt:0 "Neither of you make it."
+
+ # 1008 — Enemy Recognizes You
+ zzzzTB_battle.1008.t:0 "They Know Your Face"
+ zzzzTB_battle.1008.desc:0 "A shout cuts through the chaos — your name, bellowed across the field. Then another. And another. Enemy soldiers are turning, pointing, surging toward you. They know exactly who you are, and what you're worth."
+ zzzzTB_battle.1008.a:0 "On me! We fight through!"
+ zzzzTB_battle.1008.a.success_tt:0 "You break through their line."
+ zzzzTB_battle.1008.a.wound_tt:0 "You are wounded breaking free."
+ zzzzTB_battle.1008.a.capture_tt:0 "They drag you from your horse."
+ zzzzTB_battle.1008.a.death_tt:0 "They drag you from your horse..."
+ zzzzTB_battle.1008.b:0 "Strip the insignia. Smear mud on your face."
+ zzzzTB_battle.1008.b.success_tt:0 "You slip away unnoticed."
+ zzzzTB_battle.1008.b.capture_tt:0 "They see through the disguise."
+ zzzzTB_battle.1008.b.death_tt:0 "They see through the disguise..."
+ zzzzTB_battle.1008.c:0 "I yield. Take me to your lord."
+
+ # 1009 — Mercy on the Field
+ zzzzTB_battle.1009.t:0 "At Your Mercy"
+ zzzzTB_battle.1009.desc:0 "The fighting is over. Among the wounded you find [wounded_enemy.GetFirstName] [wounded_enemy.GetDynastyName], disarmed and bleeding in the mud. [wounded_enemy.GetSheHe] looks up at you, waiting for judgment."
+ zzzzTB_battle.1009.a:0 "[wounded_enemy.GetSheHe] is worth more in gold than in blood."
+ zzzzTB_battle.1009.b:0 "End it."
+ zzzzTB_battle.1009.c:0 "Fetch a healer. [wounded_enemy.GetSheHe] fought well."
+
+ ######################################
+ # Battle Events — Standalone (1012-1014)
+ ######################################
+
+ # 1012 — The Standard Falls
+ zzzzTB_battle.1012.t:0 "The Standard Falls"
+ zzzzTB_battle.1012.desc:0 "A roar goes up from the enemy — your banner has gone down. You see it in the mud, trampled, the bearer nowhere to be seen. Around you, men falter. Eyes dart sideways, looking for an excuse to run."
+ zzzzTB_battle.1012.a:0 "That banner is MINE!"
+ zzzzTB_battle.1012.a.success_tt:0 "You recover the standard. The line holds."
+ zzzzTB_battle.1012.a.wound_tt:0 "You recover it, but take a blow in the process."
+ zzzzTB_battle.1012.a.death_tt:0 "You never reach it."
+ zzzzTB_battle.1012.b:0 "It's lost. Fall back!"
+ zzzzTB_battle.1012.c:0 "Rally to ME! I am your standard!"
+ zzzzTB_battle.1012.c.success_tt:0 "The troops rally around you."
+ zzzzTB_battle.1012.c.fail_tt:0 "Your words are lost in the rout."
+ zzzzTB_battle.1012.c.death_tt:0 "You make yourself the tallest target on the field..."
+
+ # 1013 — Old Wound Reopens
+ zzzzTB_battle.1013.t:0 "Old Wounds"
+ zzzzTB_battle.1013.desc:0 "The jolt of combat tears something loose — a scar that never fully healed, a bone that never set right. Pain lances through you, sudden and blinding. Your grip falters. The world blurs."
+ zzzzTB_battle.1013.desc.leg:0 "Your leg buckles without warning — the old wound, the one they said had healed. You stagger, barely catching yourself on your horse's neck. The pain is white-hot. Around you, the battle rages on."
+ zzzzTB_battle.1013.desc.eye:0 "The empty socket throbs, phantom pain from an eye long gone. But it's more than that — the blind side betrays you. A blow you should have seen coming nearly takes your head."
+ zzzzTB_battle.1013.desc.disfigured:0 "The scar tissue pulls and tears with every swing. Your face is fire. Blood runs into your remaining good eye. The old wound has chosen the worst possible moment to remind you it's still there."
+ zzzzTB_battle.1013.desc.severe:0 "The wound reopens mid-swing — you feel the wetness spreading beneath your armor before the pain hits. Something that was barely holding together has come apart."
+ zzzzTB_battle.1013.a:0 "Fight through it."
+ zzzzTB_battle.1013.a.success_tt:0 "You endure."
+ zzzzTB_battle.1013.a.worsen_tt:0 "The old scar tears open..."
+ zzzzTB_battle.1013.a.death_tt:0 "Your body gives out."
+ zzzzTB_battle.1013.b:0 "Fall back to the command tent."
+ zzzzTB_battle.1013.b.swap_tt:0 "[replacement_commander.GetFirstName] takes command of your army."
+
+ # 1014 — Fog of War
+ zzzzTB_battle.1014.t:0 "Fog of War"
+ zzzzTB_battle.1014.desc:0 "The dust, the smoke, the screaming — you strike before you think. Steel bites flesh and a voice cries out. Not the enemy. [friendly_casualty.GetFirstName]. Your own [friendly_casualty.GetWomanMan]. [friendly_casualty.GetSheHe] staggers back, clutching the wound, staring at you."
+ zzzzTB_battle.1014.a:0 "The fog... I couldn't see."
+ zzzzTB_battle.1014.b:0 "[friendly_casualty.GetFirstName], I... forgive me."
+ zzzzTB_battle.1014.c:0 "You there — why did you let [friendly_casualty.GetHerHim] into my path?"
+ zzzzTB_battle.1014.c.success_tt:0 "They buy it."
+ zzzzTB_battle.1014.c.fail_tt:0 "Nobody believes you."
+
+ ######################################
+ # Chain 14 — Lost on the Battlefield
+ ######################################
+
+ # 2000 — Stage 1: Separated
+ zzzzTB_battle.2000.t:0 "Cut Off"
+ zzzzTB_battle.2000.desc:0 "The line shattered and the retreat became a rout. You look around — your bannermen are gone, your guard scattered. You are behind enemy lines, alone, and they haven't stopped killing."
+ zzzzTB_battle.2000.a:0 "Rally to me! RALLY!"
+ zzzzTB_battle.2000.a.success_tt:0 "Soldiers answer your call. You push through."
+ zzzzTB_battle.2000.a.fail_tt:0 "They scatter. You're on your own."
+ zzzzTB_battle.2000.b:0 "Spur the horse — ride for the flank!"
+ zzzzTB_battle.2000.b.success_tt:0 "You break through."
+ zzzzTB_battle.2000.b.fail_tt:0 "Your horse goes down. You're on foot."
+
+ # 2001 — Stage 2: Three Soldiers
+ zzzzTB_battle.2001.t:0 "No Way Around"
+ zzzzTB_battle.2001.desc:0 "Three enemy soldiers step out of the chaos ahead. They see the quality of your armor, the insignia on your surcoat. They know what you're worth. They spread out, cutting off retreat. There is no talking your way past this."
+ zzzzTB_battle.2001.a:0 "Steel against steel, then."
+ zzzzTB_battle.2001.a.duel_tt:0 "Bring them on!"
+
+ # 2005 — Stage 3: Cornered
+ zzzzTB_battle.2005.t:0 "Cornered"
+ zzzzTB_battle.2005.desc:0 "You're still breathing, but more are coming. Your weapon arm is screaming, your armor dented and slick with blood. In the mud beside a fallen soldier, you spot a weapon — battered, but whole."
+ zzzzTB_battle.2005.a:0 "Pick it up."
+ zzzzTB_battle.2005.a.pickup_tt:0 "You take the fallen soldier's weapon."
+ zzzzTB_battle.2005.a.success_tt:0 "The fresh steel makes the difference."
+ zzzzTB_battle.2005.a.wound_tt:0 "You fight on, bleeding."
+ zzzzTB_battle.2005.b:0 "No. I fight with what I have."
+ zzzzTB_battle.2005.b.success_tt:0 "You carve through them."
+ zzzzTB_battle.2005.b.wound_tt:0 "A blade gets through your guard."
+ zzzzTB_battle.2005.c:0 "I yield."
+ zzzzTB_battle.2005.c.surrender_tt:0 "You throw down your weapon."
+
+ # 2006 — Stage 4: Breaking Free
+ zzzzTB_battle.2006.t:0 "One Last Push"
+ zzzzTB_battle.2006.desc:0 "Friendly banners ahead rise above the horizon, through the last knot of enemy soldiers, through the blood and the mud and the dying. One last fight between you and safety."
+ zzzzTB_battle.2006.a:0 "Cut through them!"
+ zzzzTB_battle.2006.a.prowess_tt:0 "Your prowess will be tested."
+
+ # 2008 — Rescue Event
+ zzzzTB_battle.2008.t:0 "A Familiar Voice"
+ zzzzTB_battle.2008.desc.heir:0 "You brace for the end — and then [tb_chain_heir.GetFirstName] is there, cutting through the press, grabbing your arm, dragging you toward friendly lines. Your [tb_chain_heir.GetRelationToMeShort] found you."
+ zzzzTB_battle.2008.desc.shield:0 "You brace for the end — and then [tb_chain_shield.GetFirstName] is there, shield raised, blade swinging, carving a path through the chaos. [tb_chain_shield.GetSheHe] grabs your arm and pulls."
+ zzzzTB_battle.2008.desc:0 "You brace for the end — and then a familiar voice cuts through the chaos. Friendly steel, friendly hands, a path opening through the enemy. Someone found you."
+ zzzzTB_battle.2008.a:0 "Move! NOW!"
+
+ # 2007 — Stage 5: Resolution
+ zzzzTB_battle.2007.t:0 "Alive"
+ zzzzTB_battle.2007.desc:0 "Friendly hands pull you behind the lines. You collapse to your knees in the mud, chest heaving. You're alive. Everything hurts, but you're alive."
+ zzzzTB_battle.2007.a:0 "I survived."
+ zzzzTB_battle.2007.artifact_upgrade_tt:0 "The weapon that saved your life will not be forgotten."
+ zzzzTB_battle.2007.shield_died_tt:0 "[tb_chain_shield.GetFirstName] did not make it back."
+ zzzzTB_battle.2007.heir_died_tt:0 "[tb_chain_heir.GetFirstName] did not make it back."
+
+ # Artifact
+ tb_battered_weapon_name:0 "Battered Blade"
+ tb_battered_weapon_desc:0 "A weapon pulled from the mud of a battlefield. Scarred and dented, but it held when it mattered."
+
+ ######################################
+ # Chain 16 — Holdout
+ ######################################
+
+ # 2100 — Wave 1: Preparation
+ zzzzTB_battle.2100.t:0 "Hold This Ground"
+ zzzzTB_battle.2100.desc:0 "The retreat has ground to a halt at a chokepoint — a stone bridge over a swollen river, flanked by steep banks and tangled undergrowth. Your battered column presses through behind you, but the enemy is close. You can hear their drums. If this crossing falls, they'll ride your men down in the open fields beyond. Someone has to buy time. You look at the bridge, at the narrow ground, at the treeline. Minutes. That's all you have."
+ zzzzTB_battle.2100.a:0 "Shore up the defenses!"
+ zzzzTB_battle.2100.a.success:0 "The position holds."
+ zzzzTB_battle.2100.a.fail:0 "The defenses buckle."
+ zzzzTB_battle.2100.b:0 "Set an ambush in the treeline."
+ zzzzTB_battle.2100.b.success:0 "They walk right into it."
+ zzzzTB_battle.2100.b.fail:0 "They spotted the trap."
+ zzzzTB_battle.2100.c:0 "Form up! We meet them steel to steel!"
+ zzzzTB_battle.2100.c.success:0 "You break their charge."
+ zzzzTB_battle.2100.c.fail:0 "Their charge breaks you."
+ zzzzTB_battle.2100.d:0 "Funnel them in. Make every step cost them."
+ zzzzTB_battle.2100.d.success:0 "The killbox works perfectly."
+
+ # 2101 — Wave 2: Flanked
+ zzzzTB_battle.2101.t:0 "Flanked!"
+ zzzzTB_battle.2101.desc:0 "The shout goes up from your rear guard — steel and screaming from a direction that should have been safe. They found a ford, a goat path, a gap you didn't see. Enemy soldiers are pouring in behind you now, cutting into your flank while the main force presses from the front. The men are looking to you. Some are starting to waver. You have seconds to decide before the flankers roll up your entire line."
+ zzzzTB_battle.2101.a:0 "Split the force — send men to the flank!"
+ zzzzTB_battle.2101.a.success:0 "The flankers are driven back."
+ zzzzTB_battle.2101.a.fail:0 "The detachment is overwhelmed."
+ zzzzTB_battle.2101.b:0 "Fall back to tighter ground!"
+ zzzzTB_battle.2101.b.tt:0 "You give ground but hold formation."
+ zzzzTB_battle.2101.c:0 "With me! We hit the flank ourselves!"
+ zzzzTB_battle.2101.c.success:0 "You scatter the flankers."
+ zzzzTB_battle.2101.c.fail:0 "You are wounded leading the charge."
+
+ # 2102 — Wave 3: Final Stand
+ zzzzTB_battle.2102.t:0 "Final Stand"
+ zzzzTB_battle.2102.desc:0 "The ground is churned to red mud. Bodies everywhere — yours, theirs, impossible to tell apart. Your shield wall is a ragged thing now, gaps where men used to stand, the living holding the line through nothing but stubbornness and fear. And here they come again. The last wave. You can see their commander screaming at them, whipping them forward. This is the final push. If you break them here, it's over. If they break you, there's nothing left."
+ zzzzTB_battle.2102.a:0 "Push them back! NOW!"
+ zzzzTB_battle.2102.a.success:0 "They break!"
+ zzzzTB_battle.2102.a.fail:0 "They don't break."
+ zzzzTB_battle.2102.b:0 "Hold! Hold the line!"
+ zzzzTB_battle.2102.b.success:0 "The line holds."
+ zzzzTB_battle.2102.b.fail:0 "The line buckles."
+
+ # 2103 — Resolution
+ zzzzTB_battle.2103.t:0 "Relief at Last"
+ zzzzTB_battle.2103.desc.legendary:0 "A horn sounds — distant at first, then closer. Friendly banners crest the ridge, cavalry thundering down the slope. The enemy sees them and the fight goes out of them all at once. They break, they run, and your men — bloodied, exhausted, barely standing — begin to cheer. You lean on your sword and look at the carnage around you. They came with everything they had and you held them. Every single one. The soldiers are staring at you with something you haven't seen before. Not respect. Awe."
+ zzzzTB_battle.2103.desc.pyrrhic:0 "A horn sounds. Friendly banners on the ridge. The enemy pulls back, sensing the tide turning, and for a moment there is silence. Then you look around. The bodies piled at the barricade. The groaning wounded. The faces missing from the line. You held this ground, yes. But the cost of holding it will haunt you longer than the glory."
+ zzzzTB_battle.2103.desc.overwhelmed:0 "A horn sounds somewhere in the distance — friendly banners, cresting the ridge. But they are too late. The barricade is overrun, your men scattered or dead, enemy soldiers pouring through the gap you were supposed to hold. Someone grabs you, drags you. The world narrows to pain and noise and mud."
+ zzzzTB_battle.2103.desc.held:0 "A horn sounds. Friendly banners on the ridge. The enemy looks up, hesitates, and begins to withdraw — slowly at first, then faster as the cavalry comes into view. You held. It wasn't pretty. It wasn't the stuff of songs. But the men who retreated through this crossing are alive because you stood here, and that's enough."
+ zzzzTB_battle.2103.a:0 "It's over."
