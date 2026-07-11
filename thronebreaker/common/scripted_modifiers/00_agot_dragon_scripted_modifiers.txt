@@ -46,6 +46,7 @@ agot_dragon_bonding_scheme_modifier = {
 	}
 	# Dragon is depressed
 	modifier = {
+		scope:target = { has_trait = dragon_depressed }
 		add = dragon_scheme_base_depressed_value
 		desc = scheme_depressed_dragon
 	}
@@ -461,6 +462,9 @@ dragon_scorpion_battle_event_modifiers = {
 			}
 		}
 	}
+	#AGOT TODO: Add modifiers for holding the battle is on
+	# Currently this is not...neat, since we need to check holder of the holding is an enemy of the dragon,
+	# but that is very unwieldy since IIRC there is not a single trigger like is_enemy_of
 }
 
 dragon_water_wizard_battle_event_modifiers = {

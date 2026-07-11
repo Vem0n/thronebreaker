@@ -71,9 +71,19 @@ tb_pruning_evaluate = {
 					flag = tb_pruning_cooldown
 					years = 1
 				}
-				trigger_event = {
-					on_action = tb_pruning_pick_event
-					days = { 1 30 }
+				# AGOT: Route dragons to dragon-specific events
+				if = {
+					limit = { has_trait = dragon }
+					trigger_event = {
+						on_action = tb_pruning_pick_event_dragon
+						days = { 1 30 }
+					}
+				}
+				else = {
+					trigger_event = {
+						on_action = tb_pruning_pick_event
+						days = { 1 30 }
+					}
 				}
 			}
 			# Protected characters that miss the roll get a longer cooldown to prevent rapid re-checks
@@ -183,5 +193,24 @@ tb_pruning_pick_event = {
 		100 = zzzzTB_pruning.1012	# The Shivers
 		100 = zzzzTB_pruning.1013	# The Bloody Flux
 		100 = zzzzTB_pruning.1014	# Trampled by horse
+	}
+}
+
+######################################
+# AGOT: Dragon-specific event picker
+# Wild dragons die of dragon-appropriate causes
+######################################
+tb_pruning_pick_event_dragon = {
+	trigger = {
+		is_alive = yes
+		has_trait = dragon
+	}
+	random_events = {
+		100 = zzzzTB_pruning.4001	# Never returned from the Smoking Sea
+		100 = zzzzTB_pruning.4002	# Flew east past Asshai
+		100 = zzzzTB_pruning.4003	# Flew west into the Sunset Sea
+		100 = zzzzTB_pruning.4004	# Lost in Sothoryos
+		100 = zzzzTB_pruning.4005	# Gone in Ulthos
+		100 = zzzzTB_pruning.4006	# Torn apart by something larger
 	}
 }

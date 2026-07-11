@@ -23,19 +23,32 @@ tb_pruning_skip_this_cycle_trigger = {
 }
 
 # PHASE 2: Is this character immune? (never pruned, 0%)
-# Only dynasty extinction prevention — everyone else is at least 3%
+# Only dynasty extinction and ridden/pitted dragons
 tb_pruning_is_immune_trigger = {
-	dynasty = {
-		any_dynasty_member = {
-			is_alive = yes
-			is_visibly_fertile = yes
-			count < 10
+	OR = {
+		# Dynasty extinction prevention
+		dynasty = {
+			any_dynasty_member = {
+				is_alive = yes
+				is_visibly_fertile = yes
+				count < 10
+			}
+		}
+		# AGOT: Ridden dragon — someone's bonded mount
+		AND = {
+			has_trait = dragon
+			exists = var:current_rider
+		}
+		# AGOT: Pitted dragon — housed in a dragonpit, someone's property
+		AND = {
+			has_trait = dragon
+			exists = var:pitted_dragon_location
 		}
 	}
 }
 
 # PHASE 3: Is this character in the protected tier? (3%)
-# Rulers, adventurers, noble families, councillors, knights, heirs, spouses, close family of rulers
+# Rulers, adventurers, noble families, dragonriders, councillors, knights, heirs, spouses, close family of rulers
 tb_pruning_is_protected_trigger = {
 	# Rulers, adventurers, noble families — life happens to everyone
 	trigger_if = {
@@ -48,7 +61,31 @@ tb_pruning_is_protected_trigger = {
 		}
 		always = yes
 	}
-	# Cheap checks — BPC ordering principle
+	# AGOT: Dragonriders — important but not immune
+	trigger_else_if = {
+		limit = { has_trait = dragonrider }
+		always = yes
+	}
+	# AGOT: Wild dragon — no rider, no pit, still a dragon
+	trigger_else_if = {
+		limit = {
+			has_trait = dragon
+			NOT = { exists = var:current_rider }
+			NOT = { exists = var:pitted_dragon_location }
+		}
+		always = yes
+	}
+	# AGOT: Dragonless dragonrider / dragonwidowed — narratively important
+	trigger_else_if = {
+		limit = {
+			OR = {
+				has_trait = dragonless_dragonrider
+				has_trait = dragonwidowed
+			}
+		}
+		always = yes
+	}
+	# Cheap checks first — BPC ordering principle
 	trigger_else_if = {
 		limit = { is_councillor = yes }
 		always = yes
@@ -366,30 +403,38 @@ tb_pruning_is_extended_trigger = {
 # Must pass before any tier check
 tb_pruning_is_valid_target_trigger = {
 	is_alive = yes
-	exists = dynasty
 	NOT = { has_character_flag = tb_pruning_cooldown }
-	# Only prune if host's court is above the engine cap for their tier
-	# MAX_COURTIERS_AND_GUESTS_PER_TIER: { 0 0 6 8 12 20 36 }
+	# AGOT: Dragons are valid targets (they bypass the dynasty/court checks)
 	trigger_if = {
-		limit = { exists = host }
+		limit = { has_trait = dragon }
+		always = yes
+	}
+	# Everyone else: must have a dynasty, court over cap
+	trigger_else = {
+		exists = dynasty
+		# Only prune if host's court is above the engine cap for their tier
+		# MAX_COURTIERS_AND_GUESTS_PER_TIER: { 0 0 6 8 12 20 36 }
 		trigger_if = {
-			limit = { host = { highest_held_title_tier >= tier_empire } }
-			host = { any_courtier = { count > 20 } }
-		}
-		trigger_else_if = {
-			limit = { host = { highest_held_title_tier >= tier_kingdom } }
-			host = { any_courtier = { count > 12 } }
-		}
-		trigger_else_if = {
-			limit = { host = { highest_held_title_tier >= tier_duchy } }
-			host = { any_courtier = { count > 8 } }
-		}
-		trigger_else_if = {
-			limit = { host = { highest_held_title_tier >= tier_county } }
-			host = { any_courtier = { count > 6 } }
-		}
-		trigger_else = {
-			always = no
+			limit = { exists = host }
+			trigger_if = {
+				limit = { host = { highest_held_title_tier >= tier_empire } }
+				host = { any_courtier = { count > 20 } }
+			}
+			trigger_else_if = {
+				limit = { host = { highest_held_title_tier >= tier_kingdom } }
+				host = { any_courtier = { count > 12 } }
+			}
+			trigger_else_if = {
+				limit = { host = { highest_held_title_tier >= tier_duchy } }
+				host = { any_courtier = { count > 8 } }
+			}
+			trigger_else_if = {
+				limit = { host = { highest_held_title_tier >= tier_county } }
+				host = { any_courtier = { count > 6 } }
+			}
+			trigger_else = {
+				always = no
+			}
 		}
 	}
 }

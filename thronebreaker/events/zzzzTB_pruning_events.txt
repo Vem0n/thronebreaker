@@ -363,3 +363,69 @@ zzzzTB_pruning.1014 = {
 		}
 	}
 }
+
+######################################
+# AGOT: Dragon-specific pruning events
+# All hidden — AGOT's on_death handles the global popup
+# Custom death reasons provide the narrative
+######################################
+
+# 4001 — Never Returned from the Smoking Sea
+zzzzTB_pruning.4001 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_alive = yes }
+	immediate = {
+		death = { death_reason = death_tb_dragon_smoking_sea }
+	}
+}
+
+# 4002 — Flew East Past Asshai
+zzzzTB_pruning.4002 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_alive = yes }
+	immediate = {
+		death = { death_reason = death_tb_dragon_flew_east }
+	}
+}
+
+# 4003 — Flew West into the Sunset Sea
+zzzzTB_pruning.4003 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_alive = yes }
+	immediate = {
+		death = { death_reason = death_tb_dragon_flew_west }
+	}
+}
+
+# 4004 — Lost in Sothoryos
+zzzzTB_pruning.4004 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_alive = yes }
+	immediate = {
+		death = { death_reason = death_tb_dragon_sothoryos }
+	}
+}
+
+# 4005 — Gone in Ulthos
+zzzzTB_pruning.4005 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_alive = yes }
+	immediate = {
+		death = { death_reason = death_tb_dragon_ulthos }
+	}
+}
+
+# 4006 — Torn Apart by Something Larger
+zzzzTB_pruning.4006 = {
+	type = character_event
+	hidden = yes
+	trigger = { is_alive = yes }
+	immediate = {
+		death = { death_reason = death_tb_dragon_torn_apart }
+	}
+}

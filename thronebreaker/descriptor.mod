@@ -9,3 +9,6 @@ tags={
 }
 name="Thronebreaker"
 supported_version="1.18.4"
+dependencies={
+	"A Game of Thrones"
+}

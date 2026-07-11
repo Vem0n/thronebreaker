@@ -2,6 +2,8 @@
 # Root does not exist
 yearly_global_pulse = {
 	effect = {
+		# Random chance for the Black Plague to spawn
+		bd_random_game_rule_effect = yes
 		# Historical character spawner
 		if = {
 			limit = {
@@ -9,679 +11,689 @@ yearly_global_pulse = {
 					has_game_rule = no_historical_characters
 				}
 			}
+			#AGOT Needs Flavor
 			spawn_historical_characters_effect = yes
 		}
+		#AGOT Disabled
 		# Visigothic culture split
 		## Deprecated; to reenable, remove always = no line & decomment the trigger_event section.
-		if = {
-			limit = {
-				always = no
-				current_date <= 920.1.1 # No need to check this in later starts
-				NOT = { has_global_variable = visigothic_culture_split }
-				current_date >= 850.1.1
-			}
-			random = {
-				chance = 0 # No chance the first year of play if starting in 867
-				modifier = {
-					add = 10
-					current_date >= 868.1.1
-				}
-				modifier = {
-					add = 10 # 20% chance
-					current_date >= 875.1.1
-				}
-				modifier = {
-					add = 10 # 30% chance
-					current_date >= 890.1.1
-				}
-				set_global_variable = {
-					name = visigothic_culture_split
-					value = yes
-				}
-				#trigger_event = {
-					#id = global_culture.0001
-					#days = { 60 300 }
-				#}
-			}
-		}
+		# if = {
+		# 	limit = {
+		# 		always = no
+		# 		current_date <= 920.1.1 # No need to check this in later starts
+		# 		NOT = { has_global_variable = visigothic_culture_split }
+		# 		current_date >= 850.1.1
+		# 	}
+		# 	random = {
+		# 		chance = 0 # No chance the first year of play if starting in 867
+		# 		modifier = {
+		# 			add = 10
+		# 			current_date >= 868.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 10 # 20% chance
+		# 			current_date >= 875.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 10 # 30% chance
+		# 			current_date >= 890.1.1
+		# 		}
+		# 		set_global_variable = {
+		# 			name = visigothic_culture_split
+		# 			value = yes
+		# 		}
+		# 		#trigger_event = {
+		# 			#id = global_culture.0001
+		# 			#days = { 60 300 }
+		# 		#}
+		# 	}
+		# }
+		#AGOT Disabled
 		# Norse culture split.
-		if = {
-			limit = {
-				current_date < 990.1.1
-				NOT = { has_global_variable = norse_culture_split }
-				current_date >= 950.1.1
-			}
-			random = {
-				chance = 10
-				modifier = {
-					add = 20 # 30% chance
-					current_date >= 960.1.1
-				}
-				modifier = {
-					add = 30 # 60% chance
-					current_date >= 970.1.1
-				}
-				modifier = {
-					add = 40 # 100% chance
-					current_date >= 980.1.1
-				}
-				set_global_variable = {
-					name = norse_culture_split
-					value = yes
-				}
-				trigger_event = {
-					id = global_culture.0011
-					days = { 60 300 }
-				}
-			}
-		}
+		# if = {
+		# 	limit = {
+		# 		current_date < 990.1.1
+		# 		NOT = { has_global_variable = norse_culture_split }
+		# 		current_date >= 950.1.1
+		# 	}
+		# 	random = {
+		# 		chance = 10
+		# 		modifier = {
+		# 			add = 20 # 30% chance
+		# 			current_date >= 960.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 30 # 60% chance
+		# 			current_date >= 970.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 40 # 100% chance
+		# 			current_date >= 980.1.1
+		# 		}
+		# 		set_global_variable = {
+		# 			name = norse_culture_split
+		# 			value = yes
+		# 		}
+		# 		trigger_event = {
+		# 			id = global_culture.0011
+		# 			days = { 60 300 }
+		# 		}
+		# 	}
+		# }
+		#AGOT Disabled
 		# Anglo-Saxon -> Scottish Culture Shift
-		if = {
-			limit = {
-				current_date <= 1066.1.1 # No need to check this in later starts
-				NOT = { has_global_variable = scottish_culture_creation }
-				current_date >= 867.1.1
-			}
-			random = {
-				chance = 0 # No chance the first year of play if starting in 867
-				modifier = {
-					add = 2 # 2% chance per year
-					current_date >= 900.1.1
-				}
-				modifier = {
-					add = 8 # 10% chance per year
-					current_date >= 950.1.1
-				}
-				modifier = {
-					add = 15 # 25% chance per year
-					current_date >= 1000.1.1
-				}
-				set_global_variable = {
-					name = scottish_culture_creation
-					value = yes
-				}
-				trigger_event = {
-					id = global_culture.0031
-					days = { 60 300 }
-				}
-			}
-		}
+		# if = {
+		# 	limit = {
+		# 		current_date <= 1066.1.1 # No need to check this in later starts
+		# 		NOT = { has_global_variable = scottish_culture_creation }
+		# 		current_date >= 867.1.1
+		# 	}
+		# 	random = {
+		# 		chance = 0 # No chance the first year of play if starting in 867
+		# 		modifier = {
+		# 			add = 2 # 2% chance per year
+		# 			current_date >= 900.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 8 # 10% chance per year
+		# 			current_date >= 950.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 15 # 25% chance per year
+		# 			current_date >= 1000.1.1
+		# 		}
+		# 		set_global_variable = {
+		# 			name = scottish_culture_creation
+		# 			value = yes
+		# 		}
+		# 		trigger_event = {
+		# 			id = global_culture.0031
+		# 			days = { 60 300 }
+		# 		}
+		# 	}
+		# }
+		#AGOT Disabled
 		# Mongol Invasion
-		if = { limit = { has_game_rule = never_mongol_invasion } }
-		else_if = {
-			limit = {
-				has_game_rule = random_mongol_invasion
-				NOT = { has_global_variable = mongols_have_appeared }
-				#Greatest of khans hasn't come along
-				NOT = { has_global_variable = greatest_of_khans_title }
-				#Someone's not currently trying to be greatest of khans
-				NOT = { has_global_variable = mpo_gok_war_ongoing }
-				#Temujin dying prevents Mongol invasion for at least 50 years
-				NOT = {
-					has_global_variable = temujin_failed
-				}
-			}
-			random = {
-				chance = temujin_appearance_base_chance
-				modifier = {
-					factor = 0.25
-					current_date < 1180.1.1
-				}
-				modifier = {
-					add = 3
-					current_date > 1200.1.1
-				}
-				modifier = {
-					add = 5
-					current_date > 1220.1.1
-				}
-				modifier = {
-					add = 5
-					current_date > 1235.1.1
-				}
-				set_global_variable = {
-					name = mongols_have_appeared
-					value = yes
-				}
-				debug_log = "Attempting to spawn mongol invasion within 240 days"
-				trigger_event = {
-					id = mongol_invasion.0001
-					days = { 2 240 }
-				}
-			}
-		}
-		else = {
-			if = {
-				limit = {
-					current_date > 1180.1.1
-					current_date < 1250.1.1
-					NOT = { has_global_variable = mongols_have_appeared }
-					#Greatest of khans hasn't come along
-					NOT = { has_global_variable = greatest_of_khans_title }
-					#Someone's not currently trying to be greatest of khans
-					NOT = { has_global_variable = mpo_gok_war_ongoing }
-					trigger_if = {
-						limit = {
-							game_start_date = 1178.10.1
-						}
-						years_from_game_start >= 20
-					}
-					#Temujin dying prevents Mongol invasion for at least 50 years
-					NOT = {
-						has_global_variable = temujin_failed
-					}
-				}
-				debug_log = "Checking for chance of spawning mongols under historical settings"
-				random = {
-					chance = temujin_appearance_base_chance
-					modifier = {
-						add = 9
-						current_date > 1200.1.1
-					}
-					modifier = {
-						add = 10
-						current_date > 1220.1.1
-					}
-					modifier = {
-						add = 20
-						current_date > 1235.1.1
-					}
-					modifier = {
-						add = 30
-						exists = character:125501 # Temüjin
-						character:125501 = {
-							is_physically_able_ai_adult = yes
-						}
-					}
-					set_global_variable = {
-						name = mongols_have_appeared
-						value = yes
-					}
-					debug_log = "Attempting to spawn mongol invasion within 240 days"
-					trigger_event = {
-						id = mongol_invasion.0001
-						days = { 2 240 }
-					}
-				}
-			}
-		}
+		#if = { limit = { has_game_rule = never_mongol_invasion } }
+		#else_if = {
+		#	limit = {
+		#		has_game_rule = random_mongol_invasion
+		#		NOT = { has_global_variable = mongols_have_appeared }
+		#		#Greatest of khans hasn't come along
+		#		NOT = { has_global_variable = greatest_of_khans_title }
+		#		#Someone's not currently trying to be greatest of khans
+		#		NOT = { has_global_variable = mpo_gok_war_ongoing }
+		#		#Temujin dying prevents Mongol invasion for at least 50 years
+		#		NOT = {
+		#			has_global_variable = temujin_failed
+		#		}
+		#	}
+		#	random = {
+		#		chance = temujin_appearance_base_chance
+		#		modifier = {
+		#			factor = 0.25
+		#			current_date < 1180.1.1
+		#		}
+		#		modifier = {
+		#			add = 3
+		#			current_date > 1200.1.1
+		#		}
+		#		modifier = {
+		#			add = 5
+		#			current_date > 1220.1.1
+		#		}
+		#		modifier = {
+		#			add = 5
+		#			current_date > 1235.1.1
+		#		}
+		#		set_global_variable = {
+		#			name = mongols_have_appeared
+		#			value = yes
+		#		}
+		#		debug_log = "Attempting to spawn mongol invasion within 240 days"
+		#		trigger_event = {
+		#			id = mongol_invasion.0001
+		#			days = { 2 240 }
+		#		}
+		#	}
+		#}
+		#else = {
+		#	if = {
+		#		limit = {
+		#			current_date > 1180.1.1
+		#			current_date < 1250.1.1
+		#			NOT = { has_global_variable = mongols_have_appeared }
+		#			#Greatest of khans hasn't come along
+		#			NOT = { has_global_variable = greatest_of_khans_title }
+		#			#Someone's not currently trying to be greatest of khans
+		#			NOT = { has_global_variable = mpo_gok_war_ongoing }
+		#			trigger_if = {
+		#				limit = {
+		#					game_start_date = 1178.10.1
+		#				}
+		#				years_from_game_start >= 20
+		#			}
+		#			#Temujin dying prevents Mongol invasion for at least 50 years
+		#			NOT = {
+		#				has_global_variable = temujin_failed
+		#			}
+		#		}
+		#		debug_log = "Checking for chance of spawning mongols under historical settings"
+		#		random = {
+		#			chance = temujin_appearance_base_chance
+		#			modifier = {
+		#				add = 9
+		#				current_date > 1200.1.1
+		#			}
+		#			modifier = {
+		#				add = 10
+		#				current_date > 1220.1.1
+		#			}
+		#			modifier = {
+		#				add = 20
+		#				current_date > 1235.1.1
+		#			}
+		#			modifier = {
+		#				add = 30
+		#				exists = character:125501 # Temüjin
+		#				character:125501 = {
+		#					is_physically_able_ai_adult = yes
+		#				}
+		#			}
+		#			set_global_variable = {
+		#				name = mongols_have_appeared
+		#				value = yes
+		#			}
+		#			debug_log = "Attempting to spawn mongol invasion within 240 days"
+		#			trigger_event = {
+		#				id = mongol_invasion.0001
+		#				days = { 2 240 }
+		#			}
+		#		}
+		#	}
+		#}
+		#AGOT Disabled
 		# Almohad Invasion
-		if = {
-			limit = {
-				current_date >= 1110.1.1
-				current_date < 1150.1.1
-				NOT = { has_global_variable = spawned_almohads }
-			}
-			random = {
-				chance = almohad_appearance_base_chance
-				modifier = {
-					add = 3
-					current_date >= 1130.1.1
-				}
-				modifier = {
-					add = 3
-					current_date >= 1140.1.1
-				}
-				debug_log = "Attempting to spawn Almohads within 240 days"
-				trigger_event = {
-					id = almohad.0001
-					days = { 2 240 }
-				}
-			}
-		}
+		# if = {
+		# 	limit = {
+		# 		current_date >= 1110.1.1
+		# 		current_date < 1150.1.1
+		# 		NOT = { has_global_variable = spawned_almohads }
+		# 	}
+		# 	random = {
+		# 		chance = almohad_appearance_base_chance
+		# 		modifier = {
+		# 			add = 3
+		# 			current_date >= 1130.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 3
+		# 			current_date >= 1140.1.1
+		# 		}
+		# 		debug_log = "Attempting to spawn Almohads within 240 days"
+		# 		trigger_event = {
+		# 			id = almohad.0001
+		# 			days = { 2 240 }
+		# 		}
+		# 	}
+		# }
+		#AGOT Disabled
 		# Jomsvikings form autonomously.
-		if = {
-			limit = {
-				# Do we have the correct flavour pack?
-				has_fp1_dlc_trigger = yes
-				# Must be within the 10th century.
-				current_date >= 900.1.1
-				current_date < 1000.1.1
-				# The Jomsvikings cannot have already formed for any reason & by any method.
-				fp1_jomsvikings_have_not_existed_trigger = yes
-				# Must be a valid target somewhere in the appropriate region.
-				any_county_in_region = {
-					region = dlc_fp1_region_non_scandinavian_southern_baltic
-					holder = { fp1_ruler_eligible_for_jomsviking_coup = yes }
-				}
-			}
-			random = {
-				# Low initial chance, to give the player time.
-				chance = 5
-				# Add 5% every decade for the first half of the century.
-				modifier = {
-					add = 5
-					current_date >= 910.1.1
-				}
-				modifier = {
-					add = 5
-					current_date >= 920.1.1
-				}
-				modifier = {
-					add = 5
-					current_date >= 930.1.1
-				}
-				modifier = {
-					add = 5
-					current_date >= 940.1.1
-				}
-				modifier = {
-					add = 5
-					current_date >= 950.1.1
-				}
-				# And then add another 25% solid chance for the whole of the latter half of the century.
-				modifier = {
-					add = 25
-					current_date >= 960.1.1
-				}
-				# Fire the event.
-				trigger_event = {
-					id = fp1_jomsvikings.1011
-					days = { 30 300 }
-				}
-			}
-		}
+		# if = {
+		# 	limit = {
+		# 		# Do we have the correct flavour pack?
+		# 		has_fp1_dlc_trigger = yes
+		# 		# Must be within the 10th century.
+		# 		current_date >= 900.1.1
+		# 		current_date < 1000.1.1
+		# 		# The Jomsvikings cannot have already formed for any reason & by any method.
+		# 		fp1_jomsvikings_have_not_existed_trigger = yes
+		# 		# Must be a valid target somewhere in the appropriate region.
+		# 		any_county_in_region = {
+		# 			region = dlc_fp1_region_non_scandinavian_southern_baltic
+		# 			holder = { fp1_ruler_eligible_for_jomsviking_coup = yes }
+		# 		}
+		# 	}
+		# 	random = {
+		# 		# Low initial chance, to give the player time.
+		# 		chance = 5
+		# 		# Add 5% every decade for the first half of the century.
+		# 		modifier = {
+		# 			add = 5
+		# 			current_date >= 910.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 5
+		# 			current_date >= 920.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 5
+		# 			current_date >= 930.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 5
+		# 			current_date >= 940.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 5
+		# 			current_date >= 950.1.1
+		# 		}
+		# 		# And then add another 25% solid chance for the whole of the latter half of the century.
+		# 		modifier = {
+		# 			add = 25
+		# 			current_date >= 960.1.1
+		# 		}
+		# 		# Fire the event.
+		# 		trigger_event = {
+		# 			id = fp1_jomsvikings.1011
+		# 			days = { 30 300 }
+		# 		}
+		# 	}
+		# }
+		#AGOT Disabled
 		# A wandering French monk appears.
-		if = {
-			limit = {
-				# Do we have the correct flavour pack?
-				has_fp2_dlc_trigger = yes
-				# Must be before the monk would likely die.
-				current_date <= 880.1.1
-				# The monk hasn't already tried to turn up somewhere.
-				NOT = {
-					is_target_in_global_variable_list = {
-						name = unavailable_unique_events
-						target = flag:lyonese_monk_event
-					}
-				}
-			}
-			# If there's a player in this region, we wait for one to become eligible.
-			if = {
-				limit = {
-					any_player = {
-						capital_province = { geographical_region = dlc_fp2_lyonese_monk_region }
-					}
-				}
-				if = {
-					limit = {
-						OR = {
-							any_player = {
-								capital_province = { geographical_region = dlc_fp2_lyonese_monk_region }
-								fp2_lyonese_monk_0002_valid_character_configuration_trigger = yes
-							}
-							current_date = 880.1.1
-						}
-					}
-					# Fire the event.
-					trigger_event = {
-						id = fp2_lyonese_monk.0002
-						days = { 30 90 }
-					}
-				}
-			}
-			# Otherwise, we roll randomly per year immediately.
-			else_if = {
-				limit = {
-					any_county_in_region = {
-						region = dlc_fp2_lyonese_monk_region
-						holder = { fp2_lyonese_monk_0002_valid_court_trigger = yes }
-					}
-				}
-				random = {
-					# Low initial chance, to give the player time.
-					chance = 5
-					# Slowly ramp up the chance till *someone* is selected, assuming we have any valid candidates.
-					modifier = {
-						add = 20
-						current_date >= 870.1.1
-					}
-					modifier = {
-						add = 25
-						current_date >= 873.1.1
-					}
-					modifier = {
-						add = 25
-						current_date >= 876.1.1
-					}
-					modifier = {
-						add = 25
-						current_date = 880.1.1
-					}
-					# Fire the event.
-					trigger_event = {
-						id = fp2_lyonese_monk.0002
-						days = { 30 90 }
-					}
-				}
-			}
-		}
-
+		# if = {
+		# 	limit = {
+		# 		# Do we have the correct flavour pack?
+		# 		has_fp2_dlc_trigger = yes
+		# 		# Must be before the monk would likely die.
+		# 		current_date <= 880.1.1
+		# 		# The monk hasn't already tried to turn up somewhere.
+		# 		NOT = {
+		# 			is_target_in_global_variable_list = {
+		# 				name = unavailable_unique_events
+		# 				target = flag:lyonese_monk_event
+		# 			}
+		# 		}
+		# 	}
+		# 	# If there's a player in this region, we wait for one to become eligible.
+		# 	if = {
+		# 		limit = {
+		# 			any_player = {
+		# 				capital_province = { geographical_region = dlc_fp2_lyonese_monk_region }
+		# 			}
+		# 		}
+		# 		if = {
+		# 			limit = {
+		# 				OR = {
+		# 					any_player = {
+		# 						capital_province = { geographical_region = dlc_fp2_lyonese_monk_region }
+		# 						fp2_lyonese_monk_0002_valid_character_configuration_trigger = yes
+		# 					}
+		# 					current_date = 880.1.1
+		# 				}
+		# 			}
+		# 			# Fire the event.
+		# 			trigger_event = {
+		# 				id = fp2_lyonese_monk.0002
+		# 				days = { 30 90 }
+		# 			}
+		# 		}
+		# 	}
+		# 	# Otherwise, we roll randomly per year immediately.
+		# 	else_if = {
+		# 		limit = {
+		# 			any_county_in_region = {
+		# 				region = dlc_fp2_lyonese_monk_region
+		# 				holder = { fp2_lyonese_monk_0002_valid_court_trigger = yes }
+		# 			}
+		# 		}
+		# 		random = {
+		# 			# Low initial chance, to give the player time.
+		# 			chance = 5
+		# 			# Slowly ramp up the chance till *someone* is selected, assuming we have any valid candidates.
+		# 			modifier = {
+		# 				add = 20
+		# 				current_date >= 870.1.1
+		# 			}
+		# 			modifier = {
+		# 				add = 25
+		# 				current_date >= 873.1.1
+		# 			}
+		# 			modifier = {
+		# 				add = 25
+		# 				current_date >= 876.1.1
+		# 			}
+		# 			modifier = {
+		# 				add = 25
+		# 				current_date = 880.1.1
+		# 			}
+		# 			# Fire the event.
+		# 			trigger_event = {
+		# 				id = fp2_lyonese_monk.0002
+		# 				days = { 30 90 }
+		# 			}
+		# 		}
+		# 	}
+		# }
+		#AGOT Disabled
 		# Rabbinicism becomes Monogamous
-		if = {
-			limit = {
-				# Rabbi Gershom bans polygamy sometime in the 11th century
-				current_date > "1000.01.01"
-				# Make sure this hasn't happened already
-				faith:rabbinism = {
-					has_doctrine = doctrine_polygamy
-					NOT = {
-						has_variable = rabbinicism_accepted_monogamy
-						has_variable = rabbinicism_rejected_monogamy
-					}
-				}
-			}
-			religion:judaism_religion = {
-				every_faith = {
-					limit = {
-						has_doctrine = doctrine_polygamy
-						has_doctrine = temple_authority_rabbinic_doctrine
-					}
-					if = {
-						limit = {
-							exists = religious_head
-						}
-						if = {
-							limit = {
-								religious_head = { top_liege != this }
-								religious_head.top_liege.faith = this
-							}
-							religious_head.top_liege = { trigger_event = jewish_events.0001 }
-						}
-						else_if = {
-							limit = {
-								religious_head = { top_liege != this }
-								religious_head.liege.faith = this
-							}
-							religious_head.liege = { trigger_event = jewish_events.0001 }
-						}
-						else = {
-							religious_head = { trigger_event = jewish_events.0001 }
-						}
-					}
-					else_if = {
-						limit = {
-							any_player = { # Checking players is more performant than checking faith characters and limiting it to players
-								faith = prev
-							}
-						}
-						random_player = {
-							limit = { faith = prev }
-							trigger_event = jewish_events.0001
-						}
-					}
-					else = {
-						random_faith_character = {
-							trigger_event = jewish_events.0001
-						}
-					}
-				}
-			}
-		}
+		# if = {
+		# 	limit = {
+		# 		# Rabbi Gershom bans polygamy sometime in the 11th century
+		# 		current_date > "1000.01.01"
+		# 		# Make sure this hasn't happened already
+		# 		faith:rabbinism = {
+		# 			has_doctrine = doctrine_polygamy
+		# 			NOT = {
+		# 				has_variable = rabbinicism_accepted_monogamy
+		# 				has_variable = rabbinicism_rejected_monogamy
+		# 			}
+		# 		}
+		# 	}
+		# 	religion:judaism_religion = {
+		# 		every_faith = {
+		# 			limit = {
+		# 				has_doctrine = doctrine_polygamy
+		# 				has_doctrine = temple_authority_rabbinic_doctrine
+		# 			}
+		# 			if = {
+		# 				limit = {
+		# 					exists = religious_head
+		# 				}
+		# 				if = {
+		# 					limit = {
+		# 						religious_head = { top_liege != this }
+		# 						religious_head.top_liege.faith = this
+		# 					}
+		# 					religious_head.top_liege = { trigger_event = jewish_events.0001 }
+		# 				}
+		# 				else_if = {
+		# 					limit = {
+		# 						religious_head = { top_liege != this }
+		# 						religious_head.liege.faith = this
+		# 					}
+		# 					religious_head.liege = { trigger_event = jewish_events.0001 }
+		# 				}
+		# 				else = {
+		# 					religious_head = { trigger_event = jewish_events.0001 }
+		# 				}
+		# 			}
+		# 			else_if = {
+		# 				limit = {
+		# 					any_player = { # Checking players is more performant than checking faith characters and limiting it to players
+		# 						faith = prev
+		# 					}
+		# 				}
+		# 				random_player = {
+		# 					limit = { faith = prev }
+		# 					trigger_event = jewish_events.0001
+		# 				}
+		# 			}
+		# 			else = {
+		# 				random_faith_character = {
+		# 					trigger_event = jewish_events.0001
+		# 				}
+		# 			}
+		# 		}
+		# 	}
+		# }
 
 		# The Rise of the Seljuk
-		if = { limit = { has_game_rule = never_seljuk_invasion } }
-		else_if = { # Random Seljuk Invasion
-			limit = {
-				has_game_rule = random_seljuk_invasion
-				NOR = {
-					exists = global_var:seljuk_invasion_happened
-					exists = struggle:persian_struggle # We don't allow it during the struggle (not that it can happen in 930)
-				}
-			}
-			random = {
-				chance = fp3_seljuk_chance_of_appearance
-				modifier = {
-					add = 5
-					current_date > 965.1.1
-				}
-				modifier = {
-					add = 5
-					current_date > 985.1.1
-				}
-				modifier = {
-					add = 5
-					current_date > 1005.1.1
-				}
-				modifier = {
-					factor = 0.25
-					OR = {
-						culture:turkish = { culture_number_of_counties = 0 }
-						faith:ashari = { has_followers_trigger = no }
-					}
-				}
-				set_global_variable = {
-					name = seljuk_invasion_happened
-					value = yes
-				}
-				debug_log = "Attempting to spawn seljuk invasion within 240 days"
-				trigger_event = {
-					id = fp3_story_cycle_seljuks_invasion_events.0001
-					days = { 2 240 }
-				}
-			}
-		}
-		else_if = { # Historical Seljuk Invasion
-			limit = {
-				current_date < 1066.1.1
-				current_date >= 945.1.1
-				NOR = {
-					exists = global_var:seljuk_invasion_happened
-					exists = struggle:persian_struggle # We don't allow it during the struggle (not that it can happen in 930)
-				}
-			}
-			random = {
-				chance = fp3_seljuk_chance_of_appearance
-				modifier = {
-					add = 5
-					current_date > 965.1.1
-				}
-				modifier = {
-					add = 5
-					current_date > 985.1.1
-				}
-				modifier = {
-					add = 5
-					current_date > 1005.1.1
-				}
-				modifier = {
-					factor = 0.25
-					OR = {
-						culture:turkish = { culture_number_of_counties = 0 }
-						faith:ashari = { has_followers_trigger = no }
-					}
-				}
-				set_global_variable = {
-					name = seljuk_invasion_happened
-					value = yes
-				}
-				debug_log = "Attempting to spawn seljuk invasion within 240 days"
-				trigger_event = {
-					id = fp3_story_cycle_seljuks_invasion_events.0001
-					days = { 2 240 }
-				}
-			}
-		}
+		#AGOT Disabled
+		# if = { limit = { has_game_rule = never_seljuk_invasion } }
+		# else_if = { # Random Seljuk Invasion
+		# 	limit = {
+		# 		has_game_rule = random_seljuk_invasion
+		# 		NOR = {
+		# 			exists = global_var:seljuk_invasion_happened
+		# 			exists = struggle:persian_struggle # We don't allow it during the struggle (not that it can happen in 930)
+		# 		}
+		# 	}
+		# 	random = {
+		# 		chance = fp3_seljuk_chance_of_appearance
+		# 		modifier = {
+		# 			add = 5
+		# 			current_date > 965.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 5
+		# 			current_date > 985.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 5
+		# 			current_date > 1005.1.1
+		# 		}
+		# 		modifier = {
+		# 			factor = 0.25
+		# 			OR = {
+		# 				culture:turkish = { culture_number_of_counties = 0 }
+		# 				faith:ashari = { has_followers_trigger = no }
+		# 			}
+		# 		}
+		# 		set_global_variable = {
+		# 			name = seljuk_invasion_happened
+		# 			value = yes
+		# 		}
+		# 		debug_log = "Attempting to spawn seljuk invasion within 240 days"
+		# 		trigger_event = {
+		# 			id = fp3_story_cycle_seljuks_invasion_events.0001
+		# 			days = { 2 240 }
+		# 		}
+		# 	}
+		# }
+		# else_if = { # Historical Seljuk Invasion
+		# 	limit = {
+		# 		current_date < 1066.1.1
+		# 		current_date >= 945.1.1
+		# 		NOR = {
+		# 			exists = global_var:seljuk_invasion_happened
+		# 			exists = struggle:persian_struggle # We don't allow it during the struggle (not that it can happen in 930)
+		# 		}
+		# 	}
+		# 	random = {
+		# 		chance = fp3_seljuk_chance_of_appearance
+		# 		modifier = {
+		# 			add = 5
+		# 			current_date > 965.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 5
+		# 			current_date > 985.1.1
+		# 		}
+		# 		modifier = {
+		# 			add = 5
+		# 			current_date > 1005.1.1
+		# 		}
+		# 		modifier = {
+		# 			factor = 0.25
+		# 			OR = {
+		# 				culture:turkish = { culture_number_of_counties = 0 }
+		# 				faith:ashari = { has_followers_trigger = no }
+		# 			}
+		# 		}
+		# 		set_global_variable = {
+		# 			name = seljuk_invasion_happened
+		# 			value = yes
+		# 		}
+		# 		debug_log = "Attempting to spawn seljuk invasion within 240 days"
+		# 		trigger_event = {
+		# 			id = fp3_story_cycle_seljuks_invasion_events.0001
+		# 			days = { 2 240 }
+		# 		}
+		# 	}
+		# }
 
 		# Zanj Rebellion
-		if = {
-			limit = {
-				current_date = 868.1.2
-				NOT = { exists = global_var:zanj_rebellion_happened }
-			}
-			debug_log = "Zanj Rebellion Story Cycle Started"
-			trigger_event = {
-				id = fp3_story_cycle_zanj_rebellion_events.0001
-				days = { 100 5000 }
-			}
-			set_global_variable = {
-				name = zanj_rebellion_happened
-				value = yes
-			}
-		}
+		#AGOT Disabled
+		# if = {
+		# 	limit = {
+		# 		current_date = 868.1.2
+		# 		NOT = { exists = global_var:zanj_rebellion_happened }
+		# 	}
+		# 	debug_log = "Zanj Rebellion Story Cycle Started"
+		# 	trigger_event = {
+		# 		id = fp3_story_cycle_zanj_rebellion_events.0001
+		# 		days = { 100 5000 }
+		# 	}
+		# 	set_global_variable = {
+		# 		name = zanj_rebellion_happened
+		# 		value = yes
+		# 	}
+		# }
 		#Grant latin emperor a de jure kingdom after 100 years, if they've failed to grab any de jure lands yet
-		if = {
-			limit = {
-				exists = global_var:byz_collapse_counter
-				current_year >= global_var:byz_collapse_counter
-				exists = title:e_latin_empire.holder
-				title:e_latin_empire.holder = {
-					is_alive = yes
-					primary_title = title:e_latin_empire
-					capital_county.kingdom = {
-						empire = title:e_byzantium
-						any_de_jure_county = {
-							percent >= 0.5
-							holder.top_liege = {
-								this = title:e_latin_empire.holder
-							}
-						}
-					}
-				}
-				NOT = {
-					title:e_latin_empire = {
-						any_in_de_jure_hierarchy = {
-							tier <= tier_kingdom
-						}
-					}
-				}
-			}
-			title:e_latin_empire.holder = {
-				trigger_event = ep3_frankokratia_events.0140
-			}
-		}
+		#if = {
+		#	limit = {
+		#		exists = global_var:byz_collapse_counter
+		#		current_year >= 1global_var:byz_collapse_counter
+		#		exists = title:e_latin_empire.holder
+		#		title:e_latin_empire.holder = {
+		#			is_alive = yes
+		#			primary_title = title:e_latin_empire
+		#			capital_county.kingdom = {
+		#				empire = title:e_byzantium
+		#				any_de_jure_county = {
+		#					percent >= 0.5
+		#					holder.top_liege = {
+		#						this = title:e_latin_empire.holder
+		#					}
+		#				}
+		#			}
+		#		}
+		#		NOT = {
+		#			title:e_latin_empire = {
+		#				any_in_de_jure_hierarchy = {
+		#					tier <= tier_kingdom
+		#				}
+		#			}
+		#		}
+		#	}
+		#	title:e_latin_empire.holder = {
+		#		trigger_event = ep3_frankokratia_events.0140
+		#	}
+		#}
 		#Greek anarchy CB becomes unavailable when things are settled
-		if = {
-			limit = {
-				exists = global_var:byz_collapse_counter
-				current_year >= global_var:byz_collapse_counter
-				OR = {
-					NOT = {
-						exists = title:e_latin_empire.holder
-					}
-					title:e_latin_empire.holder ?= {
-						NOT = {
-							any_realm_county = {
-								OR = {
-									empire = title:e_latin_empire
-									empire = title:e_byzantium
-								}
-							}
-						}
-					}
-					title:e_latin_empire.holder ?= {
-						any_held_title = {
-							this = title:e_byzantium
-						}
-					}
-				}
-			}
-			remove_global_variable = byz_collapse_counter
+		#if = {
+		#	limit = {
+		#		exists = global_var:byz_collapse_counter
+		#		current_year >= global_var:byz_collapse_counter
+		#		OR = {
+		#			NOT = {
+		#				exists = title:e_latin_empire.holder
+		#			}
+		#			title:e_latin_empire.holder ?= {
+		#				NOT = {
+		#					any_realm_county = {
+		#						OR = {
+		#							empire = title:e_latin_empire
+		#							empire = title:e_byzantium
+		#						}
+		#					}
+		#				}
+		#			}
+		#			title:e_latin_empire.holder ?= {
+		#				any_held_title = {
+		#					this = title:e_byzantium
+		#				}
+		#			}
+		#		}
+		#	}
+		#	remove_global_variable = byz_collapse_counter
 
-			#Send notification out to everyone in de jure latin empire
-			if = {
-				limit = {
-					title:e_latin_empire = {
-						any_in_de_jure_hierarchy = {
-							holder ?= {
-								is_ai = no
-							}
-						}
-					}
-				}
-				title:e_latin_empire = {
-					every_in_de_jure_hierarchy = {
-						limit = {
-							holder ?= {
-								is_ai = no
-							}
-						}
-						if = {
-							limit = {
-								holder ?= {
-									NOT = { is_in_list = latin_byz_notify }
-								}
-							}
-							holder = {
-								add_to_list = latin_byz_notify
-							}
-						}
-					}
-				}
-			}
-			if = {
-				limit = {
-					title:e_byzantium = {
-						any_in_de_jure_hierarchy = {
-							holder ?= {
-								is_ai = no
-							}
-						}
-					}
-				}
-				title:e_byzantium = {
-					every_in_de_jure_hierarchy = {
-						limit = {
-							holder ?= {
-								is_ai = no
-							}
-						}
-						if = {
-							limit = {
-								holder = {
-									NOT = { is_in_list = latin_byz_notify }
-								}
-							}
-							holder = {
-								add_to_list = latin_byz_notify
-							}
-						}
-					}
-				}
-			}
-			title:e_latin_empire.holder = {
-				if = {
-					limit = {
-						is_ai = no
-						NOT = { is_in_list = latin_byz_notify }
-					}
-					add_to_list = latin_byz_notify
-				}
-				trigger_event = ep3_frankokratia_events.0081
-			}
-			title:e_byzantium.holder = {
-				if = {
-					limit = {
-						is_ai = no
-						NOT = { is_in_list = latin_byz_notify }
-					}
-					add_to_list = latin_byz_notify
-				}
-			}
-			title:e_byzantium = {
-				save_scope_as = byzantium
-			}
-			if = {
-				limit = {
-					any_in_list = {
-						list = latin_byz_notify
-						count > 0
-					}
-				}
-				every_in_list = {
-					list = latin_byz_notify
-					send_interface_message = {
-						type = msg_frankokratia_anarchy_end
-						title = msg_greek_anarchy_cb_loss.t
-						desc = msg_greek_anarchy_cb_loss.desc
-						right_icon = scope:byzantium
-						custom_tooltip = lose_greek_anarchy_cb_tt
-					}
-				}
-			}
-		}
+		# 	#Send notification out to everyone in de jure latin empire
+		# 	if = {
+		# 		limit = {
+		# 			title:e_latin_empire = {
+		# 				any_in_de_jure_hierarchy = {
+		# 					holder ?= {
+		# 						is_ai = no
+		# 					}
+		# 				}
+		# 			}
+		# 		}
+		# 		title:e_latin_empire = {
+		# 			every_in_de_jure_hierarchy = {
+		# 				limit = {
+		# 					holder ?= {
+		# 						is_ai = no
+		# 					}
+		# 				}
+		# 				if = {
+		# 					limit = {
+		# 						holder ?= {
+		# 							NOT = { is_in_list = latin_byz_notify }
+		# 						}
+		# 					}
+		# 					holder = {
+		# 						add_to_list = latin_byz_notify
+		# 					}
+		# 				}
+		# 			}
+		# 		}
+		# 	}
+		# 	if = {
+		# 		limit = {
+		# 			title:e_byzantium = {
+		# 				any_in_de_jure_hierarchy = {
+		# 					holder ?= {
+		# 						is_ai = no
+		# 					}
+		# 				}
+		# 			}
+		# 		}
+		# 		title:e_byzantium = {
+		# 			every_in_de_jure_hierarchy = {
+		# 				limit = {
+		# 					holder ?= {
+		# 						is_ai = no
+		# 					}
+		# 				}
+		# 				if = {
+		# 					limit = {
+		# 						holder = {
+		# 							NOT = { is_in_list = latin_byz_notify }
+		# 						}
+		# 					}
+		# 					holder = {
+		# 						add_to_list = latin_byz_notify
+		# 					}
+		# 				}
+		# 			}
+		# 		}
+		# 	}
+		# 	title:e_latin_empire.holder = {
+		# 		if = {
+		# 			limit = {
+		# 				is_ai = no
+		# 				NOT = { is_in_list = latin_byz_notify }
+		# 			}
+		# 			add_to_list = latin_byz_notify
+		# 		}
+		# 		trigger_event = ep3_frankokratia_events.0081
+		# 	}
+		# 	title:e_byzantium.holder = {
+		# 		if = {
+		# 			limit = {
+		# 				is_ai = no
+		# 				NOT = { is_in_list = latin_byz_notify }
+		# 			}
+		# 			add_to_list = latin_byz_notify
+		# 		}
+		# 	}
+		# 	title:e_byzantium = {
+		# 		save_scope_as = byzantium
+		# 	}
+		# 	if = {
+		# 		limit = {
+		# 			any_in_list = {
+		# 				list = latin_byz_notify
+		# 				count > 0
+		# 			}
+		# 		}
+		# 		every_in_list = {
+		# 			list = latin_byz_notify
+		# 			send_interface_message = {
+		# 				type = msg_frankokratia_anarchy_end
+		# 				title = msg_greek_anarchy_cb_loss.t
+		# 				desc = msg_greek_anarchy_cb_loss.desc
+		# 				right_icon = scope:byzantium
+		# 				custom_tooltip = lose_greek_anarchy_cb_tt
+		# 			}
+		# 		}
+		# 	}
+		# }
 		# TGP House Relations tracking
-		every_active_dynasty = {
+		every_dynasty = {
 			every_dynasty_house = {
 				every_house_relation = {
 					if = {
@@ -702,108 +714,132 @@ yearly_global_pulse = {
 				}
 			}
 		}
-		if = {
-			limit = {
-				title:h_china.holder ?= {
-					can_have_tributaries_trigger = yes
-					any_tributary = {
-						count < 20 # hol' up with this if China already has 20 tributaries or more
-					}
-				}
-			}
-			random_county_in_region = {
-				region = tgp_china_tributary_region
-				limit = {
-					holder.top_overlord = {
-						is_ai = yes
-						is_independent_ruler = yes
-						any_county_in_region = {
-							region = tgp_china_tributary_region
-							this = prev.primary_title
-						}
-						NOR = {
-							any_owned_story = {
-								OR = {
-									story_type = story_mongol_invasion
-									story_type = story_greatest_of_khans
-								}
-							}
-							mpo_has_gok_mongol_empire_trigger = yes
-							has_trait = conqueror
-							has_trait = greatest_of_khans
-							is_gurkhan = yes
-						}
-					}
-				}
-				holder.top_overlord = {
-					set_variable = {
-						name = wants_to_become_tributary_of_china
-						years = 10 # if they haven't completed a tribute mission within 10 years we stop trying
-					}
-				}
-			}
-		}
+		#AGOT Disabled
+		# if = {
+		# 	limit = {
+		# 		title:h_china.holder ?= {
+		# 			can_have_tributaries_trigger = yes
+		# 			any_tributary = {
+		# 				count < 20 # hol' up with this if China already has 20 tributaries or more
+		# 			}
+		# 		}
+		# 	}
+		# 	random_county_in_region = {
+		# 		region = tgp_china_tributary_region
+		# 		limit = {
+		# 			holder.top_overlord = {
+		# 				is_ai = yes
+		# 				is_independent_ruler = yes
+		# 				any_county_in_region = {
+		# 					region = tgp_china_tributary_region
+		# 					this = prev.primary_title
+		# 				}
+		# 				NOR = {
+		# 					any_owned_story = {
+		# 						OR = {
+		# 							story_type = story_mongol_invasion
+		# 							story_type = story_greatest_of_khans
+		# 						}
+		# 					}
+		# 					mpo_has_gok_mongol_empire_trigger = yes
+		# 					has_trait = conqueror
+		# 					has_trait = greatest_of_khans
+		# 					is_gurkhan = yes
+		# 				}
+		# 			}
+		# 		}
+		# 		holder.top_overlord = {
+		# 			set_variable = {
+		# 				name = wants_to_become_tributary_of_china
+		# 				years = 10 # if they haven't completed a tribute mission within 10 years we stop trying
+		# 			}
+		# 		}
+		# 	}
+		# }
 
 
-		every_hegemony = {
-			holder ?= {
-				if = {
-					limit = {
-						has_title = title:h_china
-						exists = top_participant_group:dynastic_cycle
-					}
-					every_tributary = { # update tributary favor
-						limit = { subject_standing >= 1 } #We do not reduce it if it is below 1
-						add_subject_standing = {
-							value = {
-								situation:dynastic_cycle = {
-									switch = {
-										trigger = situation_current_phase
-										situation_dynastic_cycle_phase_stability = {
-											value = imperial_grace_loss_situation_dynastic_cycle_phase_stability
-										}
-										situation_dynastic_cycle_phase_stability_expansion = {
-											value = imperial_grace_loss_situation_dynastic_cycle_phase_stability_expansion
-										}
-										situation_dynastic_cycle_phase_stability_advancement = {
-											value = imperial_grace_loss_situation_dynastic_cycle_phase_stability_advancement
-										}
-										situation_dynastic_cycle_phase_instability = {
-											value = imperial_grace_loss_situation_dynastic_cycle_phase_instability
-										}
-										situation_dynastic_cycle_phase_instability_conquest = {
-											value = imperial_grace_loss_situation_dynastic_cycle_phase_instability_conquest
-										}
-										situation_dynastic_cycle_phase_chaos = {
-											value = imperial_grace_loss_situation_dynastic_cycle_phase_chaos
-										}
-									}
-								}
-								min = { #We don't reduce it below 0
-									value = subject_standing
-									multiply = -1
-								}
-							}
-						}
-					}
-				}
-				else = {
-					every_tributary = {
-						limit = { subject_standing > 0 }
-						add_subject_standing = -1
-					}
-				}
-			}
-		}
-		#Yearly Imperial Grace Reduction for Hegemonic Tributaries 
-		if = {
-			limit = {
-				exists = suzerain
-				suzerain = { highest_held_title_tier = tier_hegemony }
-				NOT = { exists = suzerain.top_participant_group:dynastic_cycle }
-			}
-			
-		}
+		#AGOT Disabled
+		# every_hegemony = {
+		# 	holder ?= {
+		# 		if = {
+		# 			limit = {
+		# 				has_title = title:h_china
+		# 				exists = top_participant_group:dynastic_cycle
+		# 			}
+		# 			every_tributary = { # update tributary favor
+		# 				limit = { subject_standing >= 1 } #We do not reduce it if it is below 1
+		# 				add_subject_standing = {
+		# 					value = {
+		# 						situation:dynastic_cycle = {
+		# 							switch = {
+		# 								trigger = situation_current_phase
+		# 								situation_dynastic_cycle_phase_stability = {
+		# 									value = imperial_grace_loss_situation_dynastic_cycle_phase_stability
+		# 								}
+		# 								situation_dynastic_cycle_phase_stability_expansion = {
+		# 									value = imperial_grace_loss_situation_dynastic_cycle_phase_stability_expansion
+		# 								}
+		# 								situation_dynastic_cycle_phase_stability_advancement = {
+		# 									value = imperial_grace_loss_situation_dynastic_cycle_phase_stability_advancement
+		# 								}
+		# 								situation_dynastic_cycle_phase_instability = {
+		# 									value = imperial_grace_loss_situation_dynastic_cycle_phase_instability
+		# 								}
+		# 								situation_dynastic_cycle_phase_instability_conquest = {
+		# 									value = imperial_grace_loss_situation_dynastic_cycle_phase_instability_conquest
+		# 								}
+		# 								situation_dynastic_cycle_phase_chaos = {
+		# 									value = imperial_grace_loss_situation_dynastic_cycle_phase_chaos
+		# 								}
+		# 							}
+		# 						}
+		# 						min = { #We don't reduce it below 0
+		# 							value = subject_standing
+		# 							multiply = -1
+		# 						}
+		# 					}
+		# 				}
+		# 			}
+		# 		}
+		# 		else = {
+		# 			every_tributary = {
+		# 				limit = { subject_standing > 0 }
+		# 				add_subject_standing = -1
+		# 			}
+		# 		}
+		# 	}
+		# }
+
+		# complete grand campaign if whole target kingdom conquered in other way
+		#AGOT Disabled
+		# if = {
+		# 	limit = {
+		# 		exists = title:h_china.holder
+		# 		any_great_project = {
+		# 			great_project_type = grand_campaign_project
+		# 			great_project_owner = title:h_china.holder
+		# 			var:grand_campaign_target_kingdom ?= {
+		# 				any_de_jure_county = {
+		# 					count = all
+		# 					holder.top_overlord = title:h_china.holder
+		# 				}
+		# 			}
+		# 		}
+		# 	}
+		# 	every_great_project = {
+		# 		limit = {
+		# 			great_project_type = grand_campaign_project
+		# 			great_project_owner = title:h_china.holder
+		# 			var:grand_campaign_target_kingdom ?= {
+		# 				any_de_jure_county = {
+		# 					count = all
+		# 					holder.top_overlord = title:h_china.holder
+		# 				}
+		# 			}
+		# 		}
+		# 		complete_great_project = this
+		# 	}
+		# }
 	}
 
 	on_actions = {
@@ -1261,12 +1297,13 @@ yearly_playable_pulse = {
 			}
 			ai_attempt_to_host_activity = activity_feast
 		}
-		else_if = {
-			limit = {
-				has_character_flag = examinations_ai_override
-			}
-			ai_attempt_to_host_activity = activity_imperial_examination
-		}
+		#AGOT Disabled
+		# else_if = {
+		# 	limit = {
+		# 		has_character_flag = examinations_ai_override
+		# 	}
+		# 	ai_attempt_to_host_activity = activity_imperial_examination
+		# }
 
 		# Scalable Modifiers which needs to be reapplied
 		hidden_effect = {
@@ -1613,6 +1650,10 @@ yearly_playable_pulse = {
 					NOT = { government_has_flag = government_is_nomadic }
 					any_held_title = {
 						is_nomad_title = yes
+						trigger_if = {
+							limit = { exists = title_domicile }
+							title_domicile = { is_domicile_type = yurt }
+						}
 					}
 				}
 				save_scope_as = scoped_ruler
@@ -1623,6 +1664,10 @@ yearly_playable_pulse = {
 					every_held_title = {
 						limit = {
 							is_nomad_title = yes
+							trigger_if = {
+								limit = { exists = title_domicile }
+								title_domicile = { is_domicile_type = yurt }
+							}
 						}
 						scope:scoped_ruler = {
 							destroy_title = prev
@@ -1656,11 +1701,19 @@ yearly_playable_pulse = {
 					}
 					any_held_title = {
 						is_nomad_title = yes
+						trigger_if = {
+							limit = { exists = title_domicile }
+							title_domicile = { is_domicile_type = yurt }
+						}
 					}
 				}
 				every_held_title = {
 					limit = {
 						is_nomad_title = yes
+						trigger_if = {
+							limit = { exists = title_domicile }
+							title_domicile = { is_domicile_type = yurt }
+						}
 					}
 					scope:scoped_ruler = {
 						destroy_title = prev
@@ -1786,16 +1839,154 @@ yearly_playable_pulse = {
 				debug_log_scopes = yes
 			}
 		}
+		#Very weak landed nomads are culled
+		if = {
+			limit = {
+				years_from_game_start > 3
+				government_has_flag = government_is_nomadic
+				domicile ?= {
+					herd < 150
+				}
+				is_at_war = no
+				is_landed = yes
+				capital_county.title_province = {
+					has_holding_type = nomad_holding
+				}
+				is_ai = yes
+				any_held_title = {
+					exists = title_domicile
+					NOT = { exists = var:player_domicile_title }
+				}
+				is_imprisoned = no
+				is_migrating = no
+				NOR = {
+					exists = involved_activity
+					any_close_or_extended_family_member = {
+						is_ai = no
+					}
+					liege ?= {
+						is_ai = no
+					}
+					any_ally = {
+						is_ai = no
+					}
+					any_vassal = {
+						is_ai = no
+					}
+					any_tributary = {
+						is_ai = no
+					}
+					any_player = {
+						root = {
+							is_of_major_or_minor_interest_trigger = { CHARACTER = prev }
+						}
+					}
+				}
+			}
+			#Cull if weak or has been slightly weak for multiple years
+			if = {
+				limit = {
+					OR = {
+						domicile ?= {
+							herd <= 50
+						}
+						has_character_flag = weakish_nomad
+					}
+				}
+				#Grant any vassals independence or transfer to liege
+				every_vassal = {
+					limit = {
+						highest_held_title_tier >= tier_county
+					}
+					save_scope_as = nomad_vassal
+					create_title_and_vassal_change = {
+						type = independency
+						save_scope_as = change
+						add_claim_on_loss = no
+					}
+					change_liege_or_become_independent = {
+						CHANGE = scope:change
+						VASSAL = scope:nomad_vassal
+					}
+					resolve_title_and_vassal_change = scope:change
+				}
+				#Give all titles to herders
+				give_domain_to_herders = yes
+				#Make LAAMP or wanderer
+				clean_up_ai_nomad_effect = yes
+			}
+			#Set flag if first year and only slightly weak
+			else = {
+				add_character_flag = {
+					flag = weakish_nomad
+					months = 18
+				}
+			}
+		}
+		#Accolades training squires
+		if = {
+			limit = {
+				any_accolade = {
+					exists = acclaimed_knight
+					acclaimed_knight = {
+						is_incapable = no
+						is_imprisoned = no
+					}
+					accolade_squires_quality_value >= accolade_squires_inexperienced_minimum_value
+				}
+			}
+			random = {
+				chance = {
+					value = 0
+					every_accolade = {
+						limit = {
+							exists = acclaimed_knight
+							acclaimed_knight = {
+								is_incapable = no
+								is_imprisoned = no
+							}
+							accolade_squires_quality_value >= accolade_squires_inexperienced_minimum_value
+						}
+						add = 33
+					}
+				}
+				#Need to trigger one accolade's effect now, and the rest on increments to space out their messages
+				random_accolade = {
+					limit = {
+						#Favour accolades who have not trained squire in last 3 years
+						NOT = {
+							has_variable = recently_trained_squire
+						}
+						accolade_can_train_squire_trigger = yes
+					}
+					alternative_limit = {
+						accolade_can_train_squire_trigger = yes
+					}
+					#Give other accolades a chance to train squires
+					set_variable = {
+						name = recently_trained_squire
+						years = 3
+					}
+					accolade_squire_training_effect = yes
+				}
+			}
+		}
 	}
 	events = {
 		court_maintenance.0012 # Dynasty banner improves with renown
 		court_maintenance.0013 # Remove duplicate dynasty banners
+		#AGOT Added
+		agot_nightswatch_maintenance.0002
 	}
 	on_actions = {
+		#AGOT Added
+		agot_yearly_playable_pulse
+
 		ai_character_pulse
 		delay = { days = 75 }
 
-		pagan_conversion_pulse
+		#AGOT Disabled
+		# pagan_conversion_pulse
 	}
 }
 
@@ -1807,10 +1998,11 @@ three_year_playable_pulse = {
 	}
 	random_events = {
 		800 = 0
-		200 = global_culture.3011
-		600 = global_culture.3012
-		200 = global_culture.4011
-		600 = global_culture.4012
+		#AGOT Disabled
+		# 200 = global_culture.3011
+		# 600 = global_culture.3012
+		# 200 = global_culture.4011
+		# 600 = global_culture.4012
 	}
 	effect = {
 		if = { # Nomadic herd starves if you're landless
@@ -1870,11 +2062,19 @@ three_year_playable_pulse = {
 				limit = {
 					any_held_title = {
 						is_nomad_title = yes
+						trigger_if = {
+							limit = { exists = title_domicile }
+							title_domicile = { is_domicile_type = yurt }
+						}
 					}
 				}
 				every_held_title = {
 					limit = {
 						is_nomad_title = yes
+						trigger_if = {
+							limit = { exists = title_domicile }
+							title_domicile = { is_domicile_type = yurt }
+						}
 					}
 					scope:scoped_ruler = {
 						destroy_title = prev
@@ -1988,28 +2188,106 @@ three_year_playable_pulse = {
 				domicile = { move_domicile = scope:scoped_ruler.capital_province }
 			}
 		}
-		if = { # Inspirations for courtiers of Advancement Movement rulers
+		#AGOT Disabled
+		# if = { # Inspirations for courtiers of Advancement Movement rulers
+		# 	limit = {
+		# 		has_dlc_feature = all_under_heaven
+		# 		top_participant_group:dynastic_cycle ?= {
+		# 			participant_group_type = advancement_movement
+		# 		}
+		# 		any_courtier_or_guest = {
+		# 			is_physically_able_adult = yes
+		# 			ep1_is_valid_character_for_inspiration_trigger = yes
+		# 			save_temporary_scope_as = inspired_courtier
+		# 		}
+		# 	}
+		# 	grant_inspiration_to_character_no_court_artifacts_effect = {
+		# 		CHARACTER = scope:inspired_courtier
+		# 	}
+		# 	send_interface_toast = {
+		# 		type = msg_court_inspiration
+		# 		left_icon = scope:inspired_courtier
+		# 		title = courtier_inspired_message
+		# 		desc = courtier_inspired_effect
+		# 	}
+		# }
+		#Accolade knights training
+		if = {
 			limit = {
-				has_dlc_feature = all_under_heaven
-				top_participant_group:dynastic_cycle ?= {
-					participant_group_type = advancement_movement
-				}
-				any_courtier_or_guest = {
-					is_physically_able_adult = yes
-					ep1_is_valid_character_for_inspiration_trigger = yes
-					save_temporary_scope_as = inspired_courtier
+				any_accolade = {
+					accolade_can_train_knight_trigger = yes
 				}
 			}
-			grant_inspiration_to_character_no_court_artifacts_effect = {
-				CHARACTER = scope:inspired_courtier
-			}
-			send_interface_toast = {
-				type = msg_court_inspiration
-				left_icon = scope:inspired_courtier
-				title = courtier_inspired_message
-				desc = courtier_inspired_effect
+			random = {
+				chance = {
+					value = 0
+					every_accolade = {
+						limit = {
+							accolade_can_train_knight_trigger = yes
+						}
+						if = {
+							limit = {
+								var:lifetime_glory >= monumental_glory_value
+							}
+							add = 33
+						}
+						if = {
+							limit = {
+								var:lifetime_glory >= massive_glory_value
+							}
+							add = 33
+						}
+						if = {
+							limit = {
+								var:lifetime_glory >= major_glory_value
+							}
+							add = 33
+						}
+						add = 33
+					}
+				}
+				#Need to trigger one accolade's effect now, and the rest on increments to space out their messages
+				random_accolade = {
+					weight = {
+						base = 3
+						modifier = {
+							add = 1
+							var:lifetime_glory >= monumental_glory_value
+						}
+						modifier = {
+							add = 1
+							var:lifetime_glory >= massive_glory_value
+						}
+						modifier = {
+							add = 1
+							var:lifetime_glory >= major_glory_value
+						}
+					}
+					limit = {
+						#Favour accolades who have not trained recently
+						NOT = {
+							has_variable = recently_trained_knight
+						}
+						accolade_can_train_knight_trigger = yes
+					}
+					alternative_limit = {
+						accolade_can_train_knight_trigger = yes
+					}
+					#Give other accolades a chance to train squires
+					set_variable = {
+						name = recently_trained_knight
+						years = 15
+					}
+					accolade_knight_training_effect = yes
+				}
 			}
 		}
+	}
+
+	#AGOT Added
+	on_actions = {
+		ai_employ_spy_pulse
+		agot_form_special_titles
 	}
 }
 
@@ -2212,7 +2490,6 @@ five_year_playable_pulse = {
 				}
 			}
 		}
-
 	}
 	events = {
 		courtier_guest_management.3001 	# Courtiers and guests getting relationships & secrets
@@ -2225,6 +2502,9 @@ five_year_playable_pulse = {
 		culture_hybridization_emergence_events
 		delay = { days = { 45 75 } }
 		culture_divergence_emergence_events
+		#AGOT Added
+		delay = { days = { 45 75 } }
+		agot_instability 		# Create Dynamic Revolts and Friction with the Iron Throne
 		#TB ADDED — 5-year opinion safety net (full list rebuild + opinion recalc)
 		delay = { days = { 30 90 } }
 		zzzzTB_yearly_opinion_sync
@@ -2258,6 +2538,10 @@ quarterly_playable_pulse = {
 		# MPO
 		mpo_tributary_check_pulse
 
+		#AGOT Added
+		gather_secrets_pulse
+		agot_dragon_quarterly_playable_pulse
+
 		#TB ADDED — Quarterly checks (only cheap flag-based on_actions remain)
 		zzzzTB_first_pulse_init
 		zzzzTB_powerful_vassal_council_check
@@ -2281,7 +2565,7 @@ quarterly_playable_pulse = {
 		200 = 0
 	}
 	random_on_action = {
-		chance_to_happen = 75
+		chance_to_happen = 50
 		chance_of_no_event = { # Fewer events for the AI
 			value = 0
 			if = {
@@ -2292,6 +2576,10 @@ quarterly_playable_pulse = {
 			}
 		}
 		100 = ep3_yearly_events_laamps
+	}
+	#AGOT Added
+	events = {
+		agot_dragon_warfare.9000 # If facing an enemy with dragons, hire scorpions
 	}
 }
 
@@ -2333,12 +2621,11 @@ random_yearly_playable_pulse = {
 		5 = fp1_yearly_events
 		4 = fp2_yearly_events
 		4 = fp3_yearly_events
-		2 = bp1_yearly_events
-		6 = ep3_yearly_events_byzantium
+		#2 = bp1_yearly_events # Retired on purpose; contents are all in on_yearly_events
 		6 = ep3_yearly_events_admin
 		6 = tgp_japan_yearly_events
 		6 = tgp_china_yearly_events
-		6 = tgp_mandala_yearly_events
+		3 = tgp_mandala_yearly_events
 		6 = ongoing_house_feud_events
 		10 = mpo_yearly_events_nomads
 
@@ -2352,7 +2639,8 @@ random_yearly_playable_pulse = {
 				has_dlc_feature = legends
 				OR = {
 					has_trait = theologian
-					has_trait = sayyid
+					#AGOT Disabled
+					#has_trait = sayyid
 				}
 				NOR = {
 					has_game_rule = historical_legends_only
@@ -2438,14 +2726,14 @@ random_yearly_playable_pulse = {
 		delay = { days = { 181 240 } }
 		bp2_child_pulse
 		delay = { days = { 181 240 } }
-		bp2_parent_guardian_hostage_taker_pulse
-		delay = { days = { 241 290 } }
 		bp2_adult_followups
 		delay = { days = { 291 310 } }
 		court_scholar_ongoing
 		delay = { days = { 25 44 } }
 		clan_events_on_action
-		ep3_akolouthos_on_action
+		#AGOT Disabled
+		#delay = { days = { 14 310 } }
+		# ep3_akolouthos_on_action
 		delay = { days = { 25 44 } }
 		mpo_migration_contract
 		delay = { days = { 1 180 } }
@@ -2465,22 +2753,23 @@ random_yearly_everyone_pulse = {
 		stress_pulse
 		prison_maintenance_pulse
 		house_feud_ai_scheme_pulse
-	}
-	random_on_action = {
-		chance_of_no_event = {
-			value = 95
-		}
-		1 = assign_trait_events
+		#AGOT Added
+		agot_yearly_dragon_pulse
+		agot_yearly_culture_conversion
+		agot_yearly_faith_conversion
 	}
 	events = {
-		holy_order.0206 #To increment the years passed since loan
+		#AGOT Disabled
+		# holy_order.0206 #To increment the years passed since loan
 		marriage_interaction.0007 #One of the betrothed became part of clergy that doesn't allow marriage
-		tgp_silk_road_events.0100 #Culture adopts controlled Silk Road market innovation
+		#AGOT Disabled
+		# tgp_silk_road_events.0100 #Culture adopts controlled Silk Road market innovation
 	}
-	random_events = {
-		500 = 0
-		100 = holy_order.0202 #Holy order demands payment
-	}
+	#AGOT Disabled
+	# random_events = {
+	# 	500 = 0
+	# 	100 = holy_order.0202 #Holy order demands payment
+	# }
 }
 
 # Called from code once every five years for all characters.
@@ -2576,24 +2865,25 @@ five_year_everyone_pulse = {
 		}
 
 		# FP2 - Checks to start El Cid's Travels
-		if = {
-			limit = { # Am I El Cid?
-				has_fp2_dlc_trigger = yes
-				has_ep3_dlc_trigger = no
-				this = character:107590
-				NOT = { has_character_flag = has_already_begun_travelling } # Separate first check, for performance
+		#AGOT Disabled
+		# if = {
+		# 	limit = { # Am I El Cid?
+		# 		has_fp2_dlc_trigger = yes
+		# 		has_ep3_dlc_trigger = no
+		# 		this = character:107590
+		# 		NOT = { has_character_flag = has_already_begun_travelling } # Separate first check, for performance
 
-				NOT = { # Start date employer is either dead or gone
-					OR = {
-						top_liege = character:107500
-						liege = character:107500
-						employer = character:107500
-					}
-				}
-				is_available_healthy_ai_adult = yes # Am I ready to go on an adventure?
-			}
-			trigger_event = fp2_struggle.2045
-		}
+		# 		NOT = { # Start date employer is either dead or gone
+		# 			OR = {
+		# 				top_liege = character:107500
+		# 				liege = character:107500
+		# 				employer = character:107500
+		# 			}
+		# 		}
+		# 		is_available_healthy_ai_adult = yes # Am I ready to go on an adventure?
+		# 	}
+		# 	trigger_event = fp2_struggle.2045
+		# }
 		#young nobodies getting castrated
 		if = {
 			limit = {
@@ -2604,6 +2894,9 @@ five_year_everyone_pulse = {
 	}
 	on_actions = {
 		disease_outbreak_pulse # moved from health_on_actions.txt
+		#AGOT Added
+		agot_nicknames_pulse
+		agot_birthplace_nicknames_pulse
 	}
 	events = {
 		murder_scheme_maintenance.1 # Murder schemes for the AI, including unlanded characters
@@ -2749,7 +3042,8 @@ on_yearly_events = {
 		50 = yearly.3040	#A Good FaithPracticioner
 		100 = yearly.3041	#Chafing Under Secular Laws
 		100 = yearly.3051	#By Right
-		50 = yearly.3061	#Cagots
+		#AGOT Disabled
+		#50 = yearly.3061	#Cagots
 		5 = yearly.3071		#A terrible nightmare
 		5 = party_baron.0001 # Start the Party Baron story cycle
 
@@ -2770,11 +3064,13 @@ on_yearly_events = {
 
 		100 = yearly.7001	#Faction attempts a coup or kidnapping
 
-		10 = yearly.7010	#Opportunity to participate in a football game
+		#AGOT Disabled
+		# 10 = yearly.7010	#Opportunity to participate in a football game
 
 		10 = yearly.7050 	#Foggy Hill
 
-		200 = major_decisions.2011	#Gain a scholar character if you have a University in your sub-realm
+		#AGOT Disabled
+		# 200 = major_decisions.2011	#Gain a scholar character if you have a University in your sub-realm
 
 		#'Nice' events (positive effects)
 		100 = yearly.8000 	# Vassal offers liege a gift
@@ -2797,6 +3093,29 @@ on_yearly_events = {
 		100 = stress_trait_ongoing.4501 # Comfort Eater runs out of favorite food.
 		100 = stress_trait_ongoing.4502 # Cannibal needs to satisfy their craving!
 		100 = stress_trait_ongoing.5001 # Inappetetic has a important character prepare a feast for them.
+		
+		# Interesting Trait events
+		#lunatic
+		5 = trait_specific.1001 #You start experiencing symptoms (hallucinations)
+		5 = trait_specific.1002 #You start experiencing symptoms (disorganized thoughts)
+		#possessed
+		5 = trait_specific.2001 #Start experiencing symptoms (fear, visual distortions, seizure)
+		#depressed
+		15 = trait_specific.3001 #You start to experience symptoms (tiredness, feeling "empty")
+		#witch
+		50 = trait_specific.4001 #You find an old tome
+		#cannibal
+		5 = trait_specific.5001 #You crave rare and exotic meat
+		# 50 = trait_specific.5003 Deprecated
+		#deviant
+		30 = trait_specific.6001 #You discover some books that in turn makes you discover something about yourself
+		50 = trait_specific.6002 #Your deviant lover introduces you to some freaky stuff
+		#drunkard
+		50 = trait_specific.7001 #Find solace in drink
+		#herbalist
+		100 = trait_specific.8001 #A merchant sends you some seeds
+		#poet
+		75 = trait_specific.9001 # You spend an evening musing over (bad) rhymes.
 
 		#Elephant events for India
 		300 = yearly.9020 # A Mighty Elephant
@@ -2819,19 +3138,22 @@ on_yearly_events = {
 		200 = yearly.4081 #Sponsor the translation of a book from Greek
 		200 = yearly.4091 #Your ward and you visit scholars
 
+		#AGOT Disabled
 		# Saharan regional flavour events.
 		## Marginally bumped some weightings for regional effect.
-		500 = yearly_saharan.0001 # An organised faith's merchants try to convert a pagan county in your domain.
-		500 = yearly_saharan.0021 # Desert nomads wish to move to one of your non-nomadic Saharan counties.
-		300 = yearly_saharan.0031 # Local slave raids intensify (aggressor).
-		300 = yearly_saharan.0032 # Local slave raids intensify (defender).
+		# 500 = yearly_saharan.0001 # An organised faith's merchants try to convert a pagan county in your domain.
+		# 500 = yearly_saharan.0021 # Desert nomads wish to move to one of your non-nomadic Saharan counties.
+		# 300 = yearly_saharan.0031 # Local slave raids intensify (aggressor).
+		# 300 = yearly_saharan.0032 # Local slave raids intensify (defender).
 
+		#AGOT Disabled
 		# Persion regional flavor events
-		400 = yearly_persian.1001 # Nowruz, or Persian New Year
-		400 = yearly_persian.1101 # Shu'ubiyya, or Persian Nationalism (From the foreign side)
+		# 400 = yearly_persian.1001 # Nowruz, or Persian New Year
+		# 400 = yearly_persian.1101 # Shu'ubiyya, or Persian Nationalism (From the foreign side)
 
+		#AGOT Disabled
 		# Varangian Guard
-		400 = varangian.0001 # A Courtier wants to join the Varangian Guard
+		# 400 = varangian.0001 # A Courtier wants to join the Varangian Guard
 
 		#Pet story cycles
 		20 = pet_animal.5001 # Rival has cat...
@@ -2843,7 +3165,8 @@ on_yearly_events = {
 		200 = holy_order.2003 # Holy Order suggests you send them a child
 		1000 = holy_order.2004 # Child returns to pick up the mantle
 		100 = holy_order.2005 # A - Possibly Undesirable - Child Returns Home
-		1000 = fp1_jomsvikings.0011	# FP1 - Jomsvikings terrorise their neighbours
+		#AGOT Disabled
+		# 1000 = fp1_jomsvikings.0011	# FP1 - Jomsvikings terrorise their neighbours
 
 		#Relationship Upgrade Events
 		75 = relation_upgrade.0001
@@ -2855,11 +3178,14 @@ on_yearly_events = {
 		100 = trait_specific_ongoing.1001 # You're developing 'glass delusion'
 		100 = trait_specific_ongoing.1003 # Collecting animals
 		100 = trait_specific_ongoing.1005 # Talk to dead people
-		100 = trait_specific_ongoing.1007 # A lunatic dreams of glass (enables the lunatic_building_decision decision)
+		#AGOT Disabled
+		# 100 = trait_specific_ongoing.1007 # A lunatic dreams of glass (enables the lunatic_building_decision decision)
 		50 = trait_specific_ongoing.1008 # You kill a friend :(
 		100 = trait_specific_ongoing.1009 # Grandiose delusions
 		100 = trait_specific_ongoing.1010 # You love your warhorse
-		100 = trait_specific_ongoing.1011 # Force your court to be naked
+		#AGOT Modified, Aerys no
+		# 100 = trait_specific_ongoing.1011 # Force your court to be naked
+		20 = trait_specific_ongoing.1011 # Force your court to be naked
 		20 = trait_specific_ongoing.1012 # Ravings
 		100 = trait_specific_ongoing.1015 # Paranoid delusions
 		#possessed
@@ -2928,7 +3254,8 @@ on_yearly_events = {
 		100 = vassal.2801 # Liege complains abut no province improvement
 		100 = vassal.2901 # Vassal requesting land they have claim on
 		100 = vassal.3001 # You have no heir, ask a vassal for help
-		100 = vassal.5010 # Zealous vassal wants liege to fight religious enemies
+		#AGOT Disabled
+		# 100 = vassal.5010 # Zealous vassal wants liege to fight religious enemies
 		100 = vassal.5050 # Vassal wants liege to fight war over his claim
 
 		# Spouse Events
@@ -2996,22 +3323,23 @@ on_yearly_events = {
 		50 = lover.7005 #Chance that a close family member becomes a potential lover
 
 		#TGP Elder/Disciple events
-		100 = chinese_students.001 #Rivalry between two students
-		100 = chinese_students.010 #Disciple writes a scroll
-		100 = chinese_students.020 #Disciple performs divination
-		100 = chinese_students.030 #Disciple displays talent or requests improvement
+		100 = chinese_students.0001 #Rivalry between two students
+		100 = chinese_students.0010 #Disciple writes a scroll
+		100 = chinese_students.0020 #Disciple performs divination
+		100 = chinese_students.0030 #Disciple displays talent or requests improvement
 
+		#AGOT Disabled, weighting removed in fp1 on_actions
 		#FP1 Events (These ones do not explicitly need you to be norse, but should be more likely if you are - present in both this and fp1_yearly_events)
-		200 = fp1_yearly.2100 # Two lovers duel for your love
-		200 = fp1_yearly.0521 # Blood on the Snow - your child wishes to snowball fight.
-		200 = fp1_yearly.0531 # [Dynasty] on Ice - your child wants to learn how to ice skate.
-		200 = fp1_yearly.0591 # Raised Voices at the Thing - two of your counties are fighting at a regional thing.
-		200 = fp1_yearly.0601 # The Hardest Part of Ruling - you're incredibly bored in a protracted thing session.
-		200 = fp1_yearly.0651 # Leviathan - you spot a whale whilst sailing.
-		200 = fp1_yearly.0661 # A Novel Challenge - a knight challenges you to skiing.
-		200 = fp1_yearly.0671 # A Slippery Slope - your child wants to go sledding.
-		200 = fp1_yearly.0071 # In the Deep Places of the World - locals in your Scandi capital report a troll.
-		15 = fp1_yearly.2000 # A Child wants to run away to marry their beloved
+		# 200 = fp1_yearly.2100 # Two lovers duel for your love
+		# 200 = fp1_yearly.0521 # Blood on the Snow - your child wishes to snowball fight.
+		# 200 = fp1_yearly.0531 # [Dynasty] on Ice - your child wants to learn how to ice skate.
+		# 200 = fp1_yearly.0591 # Raised Voices at the Thing - two of your counties are fighting at a regional thing.
+		# 200 = fp1_yearly.0601 # The Hardest Part of Ruling - you're incredibly bored in a protracted thing session.
+		# 200 = fp1_yearly.0651 # Leviathan - you spot a whale whilst sailing.
+		# 200 = fp1_yearly.0661 # A Novel Challenge - a knight challenges you to skiing.
+		# 200 = fp1_yearly.0671 # A Slippery Slope - your child wants to go sledding.
+		# 200 = fp1_yearly.0071 # In the Deep Places of the World - locals in your Scandi capital report a troll.
+		# 15 = fp1_yearly.2000 # A Child wants to run away to marry their beloved
 
 		#EP1 Flavor Events
 		50 = ep1_flavor.0001 # A neighbouring court has a secret child
@@ -3043,9 +3371,11 @@ on_yearly_events = {
 		80 = artifact.4040 # The Eye of the Expert
 		100 = artifact.4050 # Anger Burst
 		50 = artifact.4060 # The Blessed Sword of God
-		100 = artifact.4070 # A Relic Desecrated
+		#AGOT Disabled
+		# 100 = artifact.4070 # A Relic Desecrated
 		100 = artifact.4080 # A Master Dueler's Weapon
-		100 = artifact.4090 # A Relic and Weapon Combined
+		#AGOT Disabled
+		# 100 = artifact.4090 # A Relic and Weapon Combined
 
 		#EP1 Courtly Events
 		100 = court_yearly.1000 # Growing Debauchery
@@ -3060,8 +3390,9 @@ on_yearly_events = {
 		100 = court_yearly.7200 # Loud and Proud
 		100 = court_yearly.7030 # Foreign Merchants wish to establish a merchant quarter
 		100 = court_yearly.7040 # Courtier on a pillar
-		100 = court_yearly.4350 # Your caravans are attacked by rampaging Christian nobles!
-		100 = court_yearly.4355 # one of our nobles attacked a trading caravan!
+		#AGOT Disabled
+		# 100 = court_yearly.4350 # Your caravans are attacked by rampaging Christian nobles!
+		# 100 = court_yearly.4355 # one of our nobles attacked a trading caravan!
 		100 = court_yearly.4800 # Spread Your Wings
 		100 = court_yearly.0101 # Random Criminal Appears
 		100 = court_yearly.0102 # Executioner feels lonely
@@ -3085,34 +3416,41 @@ on_yearly_events = {
 
 		# FP2 - Fate of Iberia Events
 		180 = fp2_yearly.2020	# Horchata colonialism event
-		160 = fp2_yearly.8000	# Burning the Vineyards
-		180 = fp2_yearly.8001	# Assembling the Cortes
-		180 = fp2_yearly.8002	# A Dietary Dilemma
+		#AGOT Disabled
+		# 160 = fp2_yearly.8000	# Burning the Vineyards
+		# 180 = fp2_yearly.8001	# Assembling the Cortes
+		# 180 = fp2_yearly.8002	# A Dietary Dilemma
 		180 = fp2_yearly.8003	# Flight of Fancy
 		180 = fp2_yearly.8004	# Translation School
 		180 = fp2_yearly.8005	# Under the Stone Pine
-		180 = fp2_yearly.8006	# Saqaliba Settlers
-		180 = fp2_struggle.1002	# Xenophilic Advancment
+		#AGOT Disabled
+		# 180 = fp2_yearly.8006	# Saqaliba Settlers
+		# 180 = fp2_struggle.1002	# Xenophilic Advancment
 		160 = fp2_struggle.1050	# Dreams of Destruction
-		150 = fp2_struggle.2000	# Disorderly Market
+		#AGOT Disabled
+		# 150 = fp2_struggle.2000	# Disorderly Market
 		140 = fp2_struggle.2008	# Misdeeds of the Councillor
 		300 = fp2_struggle.2013	# The Secret to Freedom
 		130 = fp2_struggle.2015	# Letter on the Back
 		180 = fp2_yearly.2025	# Suffering from Success
 		150 = fp2_yearly.4001	# You fancy a little siesta
-		150 = fp2_yearly.4002	# A county is increasingly religiously intertwined
+		#AGOT Disabled
+		# 150 = fp2_yearly.4002	# A county is increasingly religiously intertwined
 		150 = fp2_yearly.4003	# The road to Santiago is under threat from bandits
-		150 = fp2_yearly.4007 	# Finding a shell on the road to Santiago
+		#AGOT Disabled
+		# 150 = fp2_yearly.4007 	# Finding a shell on the road to Santiago
 		150 = fp2_yearly.4008 	# Folk stories around the fireside
-		300 = fp2_yearly.4009 	# Visiting the Malato Tree
+		#AGOT Disabled
+		# 300 = fp2_yearly.4009 	# Visiting the Malato Tree
 		150 = fp2_yearly.4010 	# Finding a Verraco
-		300 = fp2_yearly.3000 	# Neighboring Muslims are growing rice, adopt the practice yourself?
-		150 = fp2_yearly.3001 	# Choosing your epitaph
+		#AGOT Disabled
+		# 300 = fp2_yearly.3000 	# Neighboring Muslims are growing rice, adopt the practice yourself?
+		# 150 = fp2_yearly.3001 	# Choosing your epitaph
 		150 = fp2_yearly.3002 	# And They Were Roommates
 		150 = fp2_yearly.3003 	# A Flavorful Evening
 		180 = fp2_struggle.2003 # Band of Lost Birds
 
-		#BP1 - Bontent Pack One Events
+		#BP1 Events
 		100 = bp1_yearly.1000 # Best friend introduces you to a new hobby
 		200 = bp1_yearly.1010 # A friend offers to mediate with your HoF who has excommunicated you
 		500 = bp1_yearly.1020 # A friend visits you on your dying bed
@@ -3139,8 +3477,8 @@ on_yearly_events = {
 		100 = bp1_yearly.3007 # Spouse's family member wants you to sponsor their inspiration
 		100 = bp1_yearly.3100 # Your vassal/friend/family member offers you a skilled courtier
 		20 = bp1_yearly.3101 # Friend offers to sell you a county you have a claim on
-		100 = bp1_yearly.3201 #Fake feast invite from rival/nemesis
-		100 = bp1_yearly.3300 # Remembering a pilgrimage
+		100 = bp1_yearly.3201 # Fake feast invite from rival/nemesis
+		100 = bp1_yearly.3300 # Remembering a pilgrimage 
 		200 = bp1_yearly.3301 # Remembering a pilgrimage w/ a friend
 		100 = bp1_yearly.4000 # Reflect over a family memory
 		100 = bp1_yearly.4010 # Spouse demands their child gets a better guardian
@@ -3156,61 +3494,64 @@ on_yearly_events = {
 		200 = bp1_yearly.5705 # Your friend tries to talk you out of a bad relationship
 		100 = bp1_yearly.5706 # You sleep with your rival's offspring
 		400 = bp1_yearly.5707 # Your rival catches you sleeping with their offspring
-		200 = bp1_yearly.5708 #You empathise with a friend's faith
-		100 = bp1_yearly.5709 #Tempers flare between you and your rival
-		100 = bp1_yearly.5713 #Your lover asks for money
-		100 = bp1_yearly.5715 #You and a friend argue about pronunciation
-		100 = bp1_yearly.5716 #Your zealous wife burns books
-		100 = bp1_yearly.5717 #Your rival and your friend get into a drunken brawl
-		100 = bp1_yearly.5719 #Your disloyal vassal is trying to embezzle
-		100 = bp1_yearly.5720 #You and your rival armwrestle
-		200 = bp1_yearly.5722 #Your nemesis launches your pet out of a catapult
-		100 = bp1_yearly.5725 #You search for Khutulun
-		100 = bp1_yearly.5728 #Rival steals and burns one of your artifacts
-		10 = bp1_yearly.5740 #Scrambling for Answers
-		80 = bp1_yearly.5800 #You make a perfume
-		125 = bp1_yearly.6000 #Attacked by Rival's Child / Family Feud
-		100 = bp1_yearly.7000 #Go on a picnic
-		100 = bp1_yearly.7001 #Go fishing
-		10 = bp1_yearly.7002 #Throw chamberpot at rival
-		25 = bp1_yearly.7003 #Orgy Tapestry
-		100 = bp1_yearly.7004 #Friend offers to talk about bad memory
-		100 = bp1_yearly.7010 #Loyalty test
-		100 = bp1_yearly.7050 #Memory of a war
-		100 = bp1_yearly.7051 #Memory of Battle
-		100 = bp1_yearly.7052 #Telling a story of a memory
-		100 = bp1_yearly.7053 #A memory of revenge
-		100 = bp1_yearly.7054 #Forgetting a memory
-		100 = bp1_yearly.7055 #Recording a memory
-		100 = bp1_yearly.7056 #Intimidating someone
-		150 = bp1_yearly.7057 #Yearning
-		100 = bp1_yearly.7058 #Friend eats all your food
-		100 = bp1_yearly.8000 #Claimant moving towards rivalry
-		200 = bp1_yearly.8010 #Best friend offers you a negotiated alliance
-		100 = bp1_yearly.8020 #Rival of your rival offers friendship
-		100 = bp1_yearly.8040 #Friend with conflicting personality falls out with you
+		200 = bp1_yearly.5708 # You empathise with a friend's faith
+		100 = bp1_yearly.5709 # Tempers flare between you and your rival
+		70 = bp1_yearly.5713 # Your lover asks for money
+		100 = bp1_yearly.5715 # You and a friend argue about pronunciation
+		#AGOT Disabled
+		# 100 = bp1_yearly.5716 # Your zealous wife burns books
+		100 = bp1_yearly.5717 # Your rival and your friend get into a drunken brawl
+		100 = bp1_yearly.5719 # Your disloyal vassal is trying to embezzle
+		100 = bp1_yearly.5720 # You and your rival armwrestle
+		200 = bp1_yearly.5722 # Your nemesis launches your pet out of a catapult
+		100 = bp1_yearly.5725 # You search for Khutulun
+		50 = bp1_yearly.5728 # Rival steals and burns one of your artifacts
+		10 = bp1_yearly.5740 # Scrambling for Answers
+		80 = bp1_yearly.5800 # You make a perfume
+		125 = bp1_yearly.6000 # Attacked by Rival's Child / Family Feud
+		100 = bp1_yearly.7000 # Go on a picnic
+		100 = bp1_yearly.7001 # Go fishing
+		10 = bp1_yearly.7002 # Throw chamberpot at rival
+		25 = bp1_yearly.7003 # Orgy Tapestry
+		100 = bp1_yearly.7004 # Friend offers to talk about bad memory
+		#AGOT Disabled
+		# 100 = bp1_yearly.7010 # Loyalty test
+		100 = bp1_yearly.7050 # Memory of a war
+		100 = bp1_yearly.7051 # Memory of Battle
+		100 = bp1_yearly.7052 # Telling a story of a memory
+		100 = bp1_yearly.7053 # A memory of revenge
+		100 = bp1_yearly.7054 # Forgetting a memory
+		100 = bp1_yearly.7055 # Recording a memory
+		100 = bp1_yearly.7056 # Intimidating someone
+		150 = bp1_yearly.7057 # Yearning
+		100 = bp1_yearly.7058 # Friend eats all your food
+		100 = bp1_yearly.8000 # Claimant moving towards rivalry
+		200 = bp1_yearly.8010 # Best friend offers you a negotiated alliance
+		100 = bp1_yearly.8020 # Rival of your rival offers friendship
+		100 = bp1_yearly.8040 # Friend with conflicting personality falls out with you
 		25 = bp1_yearly.8100 #Sycophant/favoritism chain start
-		100 = bp1_yearly.9001 #Bully/guardian destroys your favourite toy
-		100 = bp1_yearly.9005 #You get revenge for your destroyed toy
-		100 = bp1_yearly.9006 #Becoming friends over a common sin
-		10 = bp1_yearly.9007 #You find a peasant who looks exactly like you
-		50 = bp1_yearly.9016 #Uppity second-in-line wants the throne
-		50 = bp1_yearly.9017 #Uppity child is insecure about culture
-		200 = bp1_yearly.9018 #Illegitimate child feels excluded
-		100 = bp1_yearly.9019 #Spouse proposes a gay threesome
-		200 = bp1_yearly.9020 #Spouse wants to do something kinky
-		100 = bp1_yearly.9021 #Rival spouse is good in the bedroom
-		100 = bp1_yearly.9022 #Friend holds an intervention
-		200 = bp1_yearly.9023 #You realise you don't speak the same language
-		100 = bp1_yearly.9024 #A friend visits you while you're sick
-		150 = bp1_yearly.9025 #You realise you hate your friend
-		100 = bp1_yearly.9026 #You're haunted by an old friend who convinces you to make ammends before you die
+		100 = bp1_yearly.9001 # Bully/guardian destroys your favourite toy
+		100 = bp1_yearly.9005 # You get revenge for your destroyed toy
+		100 = bp1_yearly.9006 # Becoming friends over a common sin
+		10 = bp1_yearly.9007 # You find a peasant who looks exactly like you
+		50 = bp1_yearly.9016 # Uppity second-in-line wants the throne
+		50 = bp1_yearly.9017 # Uppity child is insecure about culture
+		200 = bp1_yearly.9018 # Illegitimate child feels excluded
+		100 = bp1_yearly.9019 # Spouse proposes a gay threesome
+		200 = bp1_yearly.9020 # Spouse wants to do something kinky
+		100 = bp1_yearly.9021 # Rival spouse is good in the bedroom
+		100 = bp1_yearly.9022 # Friend holds an intervention
+		200 = bp1_yearly.9023 # You realise you don't speak the same language
+		100 = bp1_yearly.9024 # A friend visits you while you're sick
+		150 = bp1_yearly.9025 # You realise you hate your friend
+		100 = bp1_yearly.9026 # You're haunted by an old friend who convinces you to make amends before you die
 		100 = bp1_yearly.9034 # You find a terrifying bog witch
 		100 = bp1_yearly.9037 # You find a bog corpse
 		100 = bp1_yearly.9040 # The ghost of your dead lover wants to have sex again
 		100 = bp1_yearly.9042 # Your chaplain finds a dessert that looks like HealthGodName
 		100 = bp1_yearly.9043 # Your chaplain admits to being a deviant and a cannibal who eats babies
-		10 = bp1_yearly.9046 # Your child poops themselves during their baptism
+		#AGOT Disabled
+		# 10 = bp1_yearly.9046 # Your child poops themselves during their baptism
 		100 = bp1_yearly.9047 # Lover wants you to wear their hair
 		100 = bp1_yearly.9048 # Nemesis wants to end your rivalry by wrestling
 		100 = bp1_yearly.9050 # You and a friend share war stories
@@ -3226,29 +3567,43 @@ on_yearly_events = {
 		250 = bp1_house_feud.0012 # Consider starting feud against house who cuckolded you
 
 		# FP3 - Frontier Events
-		250 = fp3_yearly.8000 # Ghazi Gone Bad
+		#AGOT Disabled
+		# 250 = fp3_yearly.8000 # Ghazi Gone Bad
 		250 = fp3_yearly.8001 # Frontier Fortress Benefactor
-		250 = fp3_yearly.8002 # Faith at the Frontier
-		350 = fp3_yearly.8003 # Exotic Espand
+		#AGOT Disabled
+		# 250 = fp3_yearly.8002 # Faith at the Frontier
+		#AGOT Disabled
+		# 350 = fp3_yearly.8003 # Exotic Espand
 		350 = fp3_yearly.8004 # The Frontier Beckons
-		350 = fp3_yearly.8009 # Caliphal Concerns
-		250 = fp3_yearly.8010 # Abode of War
-		250 = fp3_yearly.8014 # Secrets of the Teapot
+		#AGOT Disabled
+		# 350 = fp3_yearly.8009 # Caliphal Concerns
+		#AGOT Disabled
+		# 250 = fp3_yearly.8010 # Abode of War
+		#AGOT Disabled
+		# 250 = fp3_yearly.8014 # Secrets of the Teapot
 		250 = fp3_yearly.8016 # Forgotten Stones & Hyrcanian Havoc
-		500 = fp3_yearly.8018 # Heavenly Horses
+		#AGOT Disabled
+		# 500 = fp3_yearly.8018 # Heavenly Horses
 		100 = fp3_yearly.8888 #A Grazing Grievance (start of the Nomads Story Cycle)
 
 		# FP3 - Heritage Events
-		250 = fp3_yearly.8019 # Refuge of Light
-		250 = fp3_yearly.8020 # The Lady of the Land
+		#AGOT Disabled
+		# 250 = fp3_yearly.8019 # Refuge of Light
+		#AGOT Disabled
+		# 250 = fp3_yearly.8020 # The Lady of the Land
 		350 = fp3_yearly.8021 # An Acidic Accident
-		500 = fp3_yearly.8024 # The Return to the Sky
+		#AGOT Disabled
+		# 500 = fp3_yearly.8024 # The Return to the Sky
 		350 = fp3_yearly.8027 # Nine-Hundred Ninety Chapters of Gold
-		250 = fp3_yearly.8033 # Frozen Delights
-		550 = fp3_yearly.8034 # The Hephthalite Hoard
-		250 = fp3_yearly.8035 # The Heart and the Creator
+		#AGOT Disabled
+		# 250 = fp3_yearly.8033 # Frozen Delights
+		#AGOT Disabled
+		# 550 = fp3_yearly.8034 # The Hephthalite Hoard
+		#AGOT Disabled
+		# 250 = fp3_yearly.8035 # The Heart and the Creator
 		250 = fp3_yearly.8036 # The City of the Mouthless
-		500 = fp3_yearly.8037 # A Cure for Acedia (the Melancholia Chain)
+		#AGOT Disabled
+		# 500 = fp3_yearly.8037 # A Cure for Acedia (the Melancholia Chain)
 		300 = fp3_scholarship.1000	# Request Indian mathematician courtiers
 		200 = fp3_scholarship.8500
 		200 = fp3_scholarship.8600
@@ -3270,7 +3625,8 @@ on_yearly_events = {
 
 		# Pilgrimage / Hajj
 		50 = pilgrimage.0500 # Promise your dying religious relative to go on a Pilgrimage
-		50 = hajj.0500 # Promise your dying Hajjaj relative to go on the Hajj
+		#AGOT Disabled
+		#50 = hajj.0500 # Promise your dying Hajjaj relative to go on the Hajj
 
 		#BP2 - Bontent Pack Two Events
 		50 = pet_rock.0001 #You find a neat-looking rock
@@ -3349,7 +3705,8 @@ on_yearly_events = {
 		100 = bp2_yearly_extra.0001 #My favorite councilor
 
 		#FP3 - Clan Events
-		250 = fp3_clan.8000 # Usury against Unity, by Ola Jentzsch
+		#AGOT Disabled
+		#250 = fp3_clan.8000 # Usury against Unity, by Ola Jentzsch
 		250 = fp3_clan.8001 # Clan Quarrel, by Ola Jentzsch
 		250 = fp3_clan.8002 # Bonds of Faith, by Ola Jentzsch
 		250 = fp3_clan.8003 # The Power of a Name, by Ola Jentzsch
@@ -3368,17 +3725,21 @@ on_yearly_events = {
 		175 = fp3_clan.3000 # Ravaged Tulips, by Hugo Cortell
 
 		# FP3 - Eren Events
-		250 = fp3_yearly.2000 # Daylight Censors
-		250 = fp3_yearly.2001 # Public Intoxication
+		#AGOT Disabled
+		# 250 = fp3_yearly.2000 # Daylight Censors
+		#AGOT Disabled
+		# 250 = fp3_yearly.2001 # Public Intoxication
 		100 = fp3_yearly.2011 # Maunds of Wheat no royal court
 		250 = fp3_yearly.2020 # Set the Scale, Vassal Version
 		250 = fp3_yearly.2021 # Set the Scale, Liege Version
-		500 = fp3_yearly.2040 # Commander of the Faithful
+		#AGOT Disabled
+		# 500 = fp3_yearly.2040 # Commander of the Faithful
 
 		# EP3 - Byzantine Events
 		500 = ep3_emperor_yearly.2010 # Courtiers grumble about you sending an imperial prince/princess to marry abroad among barbarians
-		250 = ep3_emperor_yearly.2140 # Plunder imperial graves if in debt
-		250 = ep3_emperor_yearly.2150 # Stylite saint: is he for real or just faking it?
+		#AGOT Disabled
+		#250 = ep3_emperor_yearly.2140 # Plunder imperial graves if in debt
+		#250 = ep3_emperor_yearly.2150 # Stylite saint: is he for real or just faking it?
 		250 = ep3_emperor_yearly.2160 # Pressure from bordering nomads
 		250 = ep3_emperor_yearly.2170 # Use or disband the tunnels from a low-control county?
 		200 = ep3_emperor_yearly.2190 # Landowner (estate owner) has been hoarding grain
@@ -3386,13 +3747,15 @@ on_yearly_events = {
 		250 = ep3_emperor_yearly.2210 # Landless vassal present a prophecy to increase succession score
 		200 = ep3_emperor_yearly.2220 # Monks complain about roaming shepherds
 		250 = ep3_emperor_yearly.2230 # Riots against foreign merchants
-		250 = ep3_emperor_yearly.2240 # Annoying "scholar" keeps quoting the Classics out of place
+		#AGOT Disabled
+		#250 = ep3_emperor_yearly.2240 # Annoying "scholar" keeps quoting the Classics out of place
 		250 = ep3_emperor_yearly.2320 # HoF helps you change state faith
 		250 = ep3_emperor_yearly.8000 # Shortage of people in imperial capital
 		250 = ep3_emperor_yearly.8010 # Fake imperial letter of introduction
-		250 = ep3_emperor_yearly.8020 # Selling purple rights
-		25 = ep3_emperor_yearly.8030 # Porphyrios strikes back - rare
-		150 = ep3_emperor_yearly.8040 # Embrace Iconoclasm
+		#AGOT Disabled
+		#250 = ep3_emperor_yearly.8020 # Selling purple rights
+		#25 = ep3_emperor_yearly.8030 # Porphyrios strikes back - rare
+		#150 = ep3_emperor_yearly.8040 # Embrace Iconoclasm
 		250 = ep3_emperor_yearly.8050 # Northern raider ransom
 		250 = ep3_emperor_yearly.8060 # Border governor defects
 
@@ -3506,41 +3869,80 @@ on_yearly_events = {
 		500 = mpo_flavor_events_settled.0010 # Horse Lord at your door
 
 		# TGP - Movement Events
-		200 = tgp_movement_events.0001 # Marshal urges you to prepare for Expansion
-		200 = tgp_movement_events.0010 # Try to convince an undecided ruler to join your movement
-		200 = tgp_movement_events.0020 # Another Advancement member wants to focus on innovations
-		200 = tgp_movement_events.0030 # Movement member sends you a letter asking for support
-		200 = tgp_movement_events.0040 # Hegemon sends envoy thanking you for being Pro-Song
-		200 = tgp_movement_events.0050 # Elder takes interest in you
-		200 = tgp_movement_events.0060 # Antagonize another movement
-		200 = tgp_movement_events.0070 # Councillor of your highest skill helps you study
-		200 = tgp_movement_events.0080 # Family member asks you to focus on your family
-		200 = tgp_movement_events.0090 # Movement member wants to make amends
-		200 = tgp_movement_events.0100 # Ask a Movement Leader to abandon their Movement
-		200 = tgp_movement_events.0110 # Movement member sends you some books
-		# tgp_movement_events.0120 # Feast event - Movement member teaches you Confucianism
-		200 = tgp_movement_events.0130 # Movement member teaches you the language of the capital
-		200 = tgp_movement_events.0140 # Disciple brings you a gift
-		200 = tgp_movement_events.0150 # Shinto visitor at court
-		200 = tgp_movement_events.0160 # Promise Movement leader to not scheme against each other
+		#AGOT Disabled
+		# 200 = tgp_movement_events.0001 # Marshal urges you to prepare for Expansion
+		# 200 = tgp_movement_events.0010 # Try to convince an undecided ruler to join your movement
+		# 200 = tgp_movement_events.0020 # Another Advancement member wants to focus on innovations
+		# 200 = tgp_movement_events.0030 # Movement member sends you a letter asking for support
+		# 200 = tgp_movement_events.0040 # Hegemon sends envoy thanking you for being Pro-Song
+		# 200 = tgp_movement_events.0050 # Elder takes interest in you
+		# 200 = tgp_movement_events.0060 # Antagonize another movement
+		# 200 = tgp_movement_events.0070 # Councillor of your highest skill helps you study
+		# 200 = tgp_movement_events.0080 # Family member asks you to focus on your family
+		# 200 = tgp_movement_events.0090 # Movement member wants to make amends
+		# 200 = tgp_movement_events.0100 # Ask a Movement Leader to abandon their Movement
+		# 200 = tgp_movement_events.0110 # Movement member sends you some books
+		# # tgp_movement_events.0120 # Feast event - Movement member teaches you Confucianism
+		# 200 = tgp_movement_events.0130 # Movement member teaches you the language of the capital
+		# 200 = tgp_movement_events.0140 # Disciple brings you a gift
+		# 200 = tgp_movement_events.0150 # Shinto visitor at court
+		# 200 = tgp_movement_events.0160 # Promise Movement leader to not scheme against each other
 
 		# TGP - Dynastic Cycle Events
-		200 = tgp_dynastic_cycle_events.0001 # Tilt the scales towards Advancement
-		200 = tgp_dynastic_cycle_events.0010 # Disciple has a mental breakdown in Instability
-		200 = tgp_dynastic_cycle_events.0020 # Rowdy peasants steal food during Instability
-		200 = tgp_dynastic_cycle_events.0030 # In this time of Expansion you should become a Military Governor
-		200 = tgp_dynastic_cycle_events.0040 # Steward is interested in the Silk Road
-		200 = tgp_dynastic_cycle_events.0050 # Debate the Favoured Movement and get ahead of them
+		#AGOT Disabled
+		# 200 = tgp_dynastic_cycle_events.0001 # Tilt the scales towards Advancement
+		# 200 = tgp_dynastic_cycle_events.0010 # Disciple has a mental breakdown in Instability
+		# 200 = tgp_dynastic_cycle_events.0020 # Rowdy peasants steal food during Instability
+		# 200 = tgp_dynastic_cycle_events.0030 # In this time of Expansion you should become a Military Governor
+		# 200 = tgp_dynastic_cycle_events.0040 # Steward is interested in the Silk Road
+		# 200 = tgp_dynastic_cycle_events.0050 # Debate the Favoured Movement and get ahead of them
 
 		# TGP - Confucianism Events
-		250 = tgp_china_yearly.0001 # Charitable Acts
-		250 = tgp_china_yearly.0005 # Child mourns the loss of a father
-		250 = tgp_china_yearly.0010 # Hack poet peddles "lucky" poems
-		250 = tgp_china_yearly.0015 # Settle merchant dispute
-		250 = tgp_china_yearly.0020 # County has unpaid back-taxes
+		#AGOT Disabled
+		# 250 = tgp_china_yearly.0001 # Charitable Acts
+		# 250 = tgp_china_yearly.0005 # Child mourns the loss of a father
+		# 250 = tgp_china_yearly.0010 # Hack poet peddles "lucky" poems
+		# 250 = tgp_china_yearly.0015 # Settle merchant dispute
+		# 250 = tgp_china_yearly.0020 # County has unpaid back-taxes
+		
+		#AGOT Disabled
+		# 100 = tgp_japan_yearly_events.0001 # 0001 - Spreading Joy - furoshiki
+		# 10 = tgp_japan_yearly_events.0021 # 0021 - Among the Blossoms - Hanami (Cherry Blossoms)
+		# 20 = tgp_japan_yearly_events.0026 # 0026 - Tales of the Tengu - Tengu
+		# 10 = tgp_japan_yearly_events.0036 # 0036 - Green Thumb
+		# 50 = tgp_japan_yearly_events.1010 # 1010 - Two buddhist sects are fighting, and ask you to pick a side
+		# 5 = tgp_japan_yearly_events.1020 # 1020 - Your senses are playing tricks on you, and you encounter a new Yokai
+		# 100 = tgp_japan_yearly_events.1030 # 1030 - You pray at a shrine for future success
+		# 20 = tgp_japan_yearly_events.1050 # 1050 - You are accused of violating a dumb rule
+		# 5 = tgp_japan_yearly_events.1060 # 1060 - A prisoner requests to be mercy killed
+		# 20 = tgp_japan_yearly_events.1070 # 1070 - A temple in your realm has burned down
+		# 100 = tgp_japan_yearly_events.1080 # 1080 - Someone is fishing in the tsuri-dono
+		# 10 = tgp_japan_yearly_events.1090 # 1090 - Growing old with no heir 
+		# 20 = tgp_japan_yearly_events.1100 # 1100 - You contract Guilt Fever
+		# 100 = tgp_japan_yearly_events.1110 # 1110 - An animal is seen near the shrine of a God
+		# #5 = tgp_japan_yearly_events.1070 # 1070 A temple in your realm has burned down
+		# 10 = tgp_japan_yearly_events.1090 # 1090 - Growing old with no heir 
+		# 20 = tgp_japan_yearly_events.1100 # 1100 - You contract Guilt Fever
+		# 100 = tgp_japan_yearly_events.1110 # 1110 - An animal is seen near the shrine of a God
+		# 50 = tgp_japan_yearly_events.1130 # 1130 - Your daughter expresses an interest in poetry 
+		# 50 = tgp_japan_yearly_events.1150 # 1150 - The emperor is passing in your lands
+		# 100 = tgp_japan_yearly_events.1160 # 1160 - You are offered a concubine from a rival house
+		# 100 = tgp_japan_yearly_events.1170 # 1170 - The prose that you're reading is of an unknown language
+		# 50 = tgp_japan_yearly_events.1180 # 1180 - You've been gifted a Bonsai tree for your garden
+		# 20 = tgp_japan_yearly_events.1190 # 1190 - You have a bad trait and you're making some decisions at night
+		# 200 = tgp_japan_yearly_events.1200 # 1200 - Congestion in the Capital
+		# 200 = tgp_japan_yearly_events.1210 # 1210 - Fit to Lead 
+		# 200 = tgp_japan_yearly_events.1225 # 1225 - A Poetic Life
+		# 25 = tgp_japan_yearly_events.1220 # 1220 - You've witnessed a miracle made by a Buddhist monk
+		# 25 = tgp_japan_yearly_events.1230 # 1230 - Fear of a low durability artifact coming to life (Yokai)
+		# 100 = tgp_japan_yearly_events.1240 # 1240 - A traveler poet visits court and can't read from right to left
+		# 100 = tgp_japan_yearly_events.1260 #1260 - Begin a journey of poetic discovery 
+
 
 		# TGP- Mandala Events
-		100 = tgp_east_asia_mandala_events.9000 #Freak accident makes you seem inclined to divinity
+		#AGOT Disabled
+		# 10000 = tgp_east_asia_mandala_events.9000 #Freak accident makes you seem inclined to divinity
+		# ^ this big 10000 number is intended, it's Wanua-only and kinda fun
 		100 = devaraja.0002
 		100 = devaraja.0003
 		100 = devaraja.0004
@@ -3564,17 +3966,44 @@ on_yearly_events = {
 		100 = tgp_ceremonial_liege_events.0020 # The liege/regent is in an activity which you were not invited to (Liege/Regent)
 		50 = tgp_ceremonial_liege_events.0030 # A scholar writes about you two and the liege is clearly favored (Liege/Regent)
 		75 = tgp_ceremonial_liege_events.0040 # Someone is questioning why you are even ruled over by your vassal at all (Regent)
+		
+		# Elder events
+		400 = elder_events.1000 # Withering Mind - Relative forgets your name
+		400 = elder_events.1100 # Fragile Bones - Trip and fall down the stairs
+		400 = elder_events.1200 # Faltering Heart / Infirm - Have a mini-stroke
+		400 = elder_events.1300 # Withering mind - Forget your education
+		800 = elder_events.1400 # Faltering heart - Chance of death from sex
+		1200 = elder_events.1500 # Faltering heart - Chance to kill your spouse if you're young and they are old
+		1600 = elder_events.1600 # Faltering heart/Fragile bones/Infirm - Lose athletic
+
+		#AGOT Added, moved from struggle events
+		100 = fp2_struggle.1001
+		50 = fp2_struggle.1010
+		50 = fp2_struggle.2003
+		50 = fp2_struggle.2004
+		25 = fp2_struggle.2009
+		10 = fp2_struggle.3001
+		50 = fp2_struggle.3011
+
+		#AGOT Added, moved from Golden Age of Jewish Science decisions
+		25 = iberia_north_africa.2001
+		10 = iberia_north_africa.2002
+		25 = iberia_north_africa.2003
+
+		#AGOT Added, New Health Events
+		50 = agot_health_events.1000 # Old Character begins to lose sight
 	}
 }
 
-on_yearly_tutorial_events = {
-	trigger = {
-		always = no # TODO[Ruler Objectives]: Make generally available once ready for it
-		is_ai = no
-		has_global_variable = tutorial_completed
-	}
-	random_events = {
-		chance_to_happen = 100
-		1 = tutorial.1001
-	}
-}
+#AGOT Disabled
+# on_yearly_tutorial_events = {
+# 	trigger = {
+# 		always = no # TODO[Ruler Objectives]: Make generally available once ready for it
+# 		is_ai = no
+# 		has_global_variable = tutorial_completed
+# 	}
+# 	random_events = {
+# 		chance_to_happen = 100
+# 		1 = tutorial.1001
+# 	}
+# }

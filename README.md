@@ -10,7 +10,7 @@
 
 Thronebreaker is under active development. The core systems listed below are functional and have been playtested through a 450-year AGOT campaign (Century of Blood bookmark through full Valyrian restoration). Several systems are planned but not yet implemented - see the [Roadmap](#roadmap) section.
 
-**Important:** This mod has been developed and balanced exclusively against **CK3: A Game of Thrones (AGOT)** with a heavy mod stack (~100 mods). It has **not been optimized for vanilla CK3**. The opinion penalties, faction thresholds, and inheritance nerfs are tuned to counteract AGOT's and its submods' positive opinion stacking, dragon mechanics, and Valyrian breeding programs. Running Thronebreaker on vanilla CK3 without AGOT may result in penalties that feel excessively harsh. Balancing for vanilla will be performed once the mod is feature complete and feels satisfying to me.
+**Important:** Thronebreaker is now an **AGOT-native** overhaul. It is developed and balanced against **CK3: A Game of Thrones (AGOT)** with a heavy mod stack (~100 mods), and is no longer intended to support vanilla CK3 as a separate target.
 
 ---
 
@@ -18,12 +18,11 @@ Thronebreaker is under active development. The core systems listed below are fun
 
 | Mod | Purpose |
 |-----|---------|
-| **thronebreaker** | Core mod - opinion system, factions, scheming, trait fluidity, battle events, pruning, congenital inheritance |
-| **thronebreaker_agot** | AGOT compatibility patch - dragon pruning, AGOT death reasons, inheritance defines override, scorpion rebalance |
+| **thronebreaker** | Core AGOT mod - opinion system, factions, scheming, trait fluidity, battle events, pruning, dragon pruning, AGOT death reasons, scorpion rebalance |
 | **thronebreaker_hf** | House Founders bugfix - fixes infinite event firing, adds AI culture conversion weights |
-| **thronebreaker_ab** | Ancient Birthright patch - exotic Valyrian beauty trait tier degradation, blood mage rebalance |
+| **thronebreaker_ab** | Ancient Birthright patch - blood mage rebalance and AB trait compatibility |
 
-All moddable files are prefixed `zzzzTB_` for load order priority and easy identification.
+Most additive files are prefixed `zzzzTB_` for load order priority and easy identification. Full-file AGOT overrides keep their original filenames where CK3 requires it.
 
 ---
 
@@ -99,31 +98,6 @@ Population control through narrative events rather than silent deletion. Charact
 - **5-year cooldown on miss** for protected and extended tiers
 - **Mercy toggle** decision available to the player
 
-### Congenital Trait Inheritance Nerf
-
-CK2-inspired inheritance probabilities that make breeding programs meaningful instead of trivial:
-
-| Parents | Active Chance | Carrier Chance | Nothing |
-|---------|:---:|:---:|:---:|
-| Both Active | 40% | 24% | 36% |
-| Active + Carrier | 20% | 21% | 59% |
-| Active + None | 8% | 8% | 84% |
-| Both Carriers | 3% | 8% | 89% |
-| Carrier + None | 1% | 5% | 94% |
-
-**Tier reinforcement** (upgrade to higher tier when both parents contribute) reduced to 20% (vanilla 50%).
-
-### Congenital Tier Degradation
-
-The engine doesn't model regression to the mean - two Genius parents either stamp out another Genius or the child gets nothing. Thronebreaker adds post-birth tier correction:
-
-- **Tier 3** (Genius, Beautiful, Herculean): 60% degrade to tier 2, 15% to tier 1, 25% keep
-- **Tier 2** (Intelligent, Pretty/Handsome, Robust): 40% degrade to tier 1, 60% keep
-
-Two Genius parents now typically produce Intelligent children, with Genius being the rare jackpot - not the default outcome.
-
-Ancient Birthright's 4-tier exotic Valyrian beauty system gets the same treatment in the thronebreaker_ab patch.
-
 ### Battle Events (Phase 1)
 
 Multi-stage battle events for commanders leading armies, with trait-gated triggers, skill checks, and meaningful consequences. Phase 2 (deeper event chains with duel integration) is planned.
@@ -131,14 +105,6 @@ Multi-stage battle events for commanders leading armies, with trait-gated trigge
 ### Dragon Combat Rebalance (AGOT)
 
 - **Scorpion effectiveness**: Dragon kill chance per battle tick raised from ~1% to ~6% when enemy has scorpions. Over a full battle (2-3 ticks), that's roughly 12-17% - making scorpions a genuine strategic consideration
-### Miscellaneous Defines Tweaks
-
-- Long reign bonus: slower scaling, later start, lower caps
-- Prestige/piety opinion: reduced top-end values
-- Same dynasty opinion: reduced from 5 to 3
-- Powerful vassal flat penalty: zeroed out (replaced by stacking system)
-
----
 
 ## Roadmap
 

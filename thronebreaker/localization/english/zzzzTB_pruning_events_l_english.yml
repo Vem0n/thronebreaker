@@ -54,3 +54,10 @@
  zzzzTB_pruning.1014.t:0 "Trampled"
  zzzzTB_pruning.1014.desc:0 "Something startles the horse — a snake in the grass, a shadow, nothing at all. The beast lurches sideways with a shriek, and I go down hard, one foot twisted in the stirrup, dragged two strides across the packed earth before the leather snaps free.\n\nThen the hooves come down. The first blow catches my hip and spins me onto my back. The second finds my leg, and I hear the bone give way — a wet, splintering crack that I feel in my teeth before the pain arrives. When it does, it is white and total and absolute, a fire that swallows every thought.\n\nI lie in the dirt, staring at the sky, and I understand with perfect clarity that I will never stand again."
  zzzzTB_pruning.1014.a:0 "I cannot feel my legs..."
+
+ death_tb_dragon_smoking_sea:0 "never returned from the Smoking Sea"
+ death_tb_dragon_flew_east:0 "flew east past Asshai and was never seen again"
+ death_tb_dragon_flew_west:0 "flew west into the Sunset Sea and vanished"
+ death_tb_dragon_sothoryos:0 "was lost in the jungles of Sothoryos"
+ death_tb_dragon_ulthos:0 "disappeared somewhere over Ulthos"
+ death_tb_dragon_torn_apart:0 "was torn apart by something larger"

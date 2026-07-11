@@ -54,14 +54,15 @@
 			}
 			add = 15
 		}
-		if = {
-			limit = {
-				top_participant_group:dynastic_cycle ?= {
-					participant_group_type = pro_hegemon_movement
-				}
-			}
-			add = 250
-		}
+		#AGOT Disabled
+		# if = {
+		# 	limit = {
+		# 		top_participant_group:dynastic_cycle ?= {
+		# 			participant_group_type = pro_hegemon_movement
+		# 		}
+		# 	}
+		# 	add = 250
+		# }
 		if = {
 			limit = {
 				culture = {
@@ -73,7 +74,9 @@
 		if = {
 			limit = {
 				culture = {
-					has_innovation = innovation_heraldry
+					#AGOT Modified
+					#has_innovation = innovation_heraldry
+					has_innovation = innovation_agot_heraldry
 				}
 			}
 			multiply = 1.2
@@ -215,14 +218,15 @@ glory_hound = {
 			}
 			add = 15
 		}
-		if = {
-			limit = {
-				top_participant_group:dynastic_cycle ?= {
-					participant_group_type = conservative_movement
-				}
-			}
-			add = 250
-		}
+		#AGOT Disabled
+		# if = {
+		# 	limit = {
+		# 		top_participant_group:dynastic_cycle ?= {
+		# 			participant_group_type = conservative_movement
+		# 		}
+		# 	}
+		# 	add = 250
+		# }
 		if = {
 			limit = {
 				culture = {
@@ -391,14 +395,15 @@ parochial = {
 			}
 			add = 30
 		}
-		if = {
-			limit = {
-				top_participant_group:dynastic_cycle ?= {
-					participant_group_type = advancement_movement
-				}
-			}
-			add = 250
-		}
+		#AGOT Disabled
+		# if = {
+		# 	limit = {
+		# 		top_participant_group:dynastic_cycle ?= {
+		# 			participant_group_type = advancement_movement
+		# 		}
+		# 	}
+		# 	add = 250
+		# }
 		if = {
 			limit = {
 				culture = {
@@ -631,14 +636,15 @@ zealot = {
 			}
 			multiply = 1.2
 		}
-		if = {
-			limit = {
-				culture = {
-					has_innovation = innovation_reconquista
-				}
-			}
-			multiply = 1.2
-		}
+		#AGOT Disabled
+		# if = {
+		# 	limit = {
+		# 		culture = {
+		# 			has_innovation = innovation_reconquista
+		# 		}
+		# 	}
+		# 	multiply = 1.2
+		# }
 		if = {
 			limit = {
 				culture = {
@@ -647,14 +653,15 @@ zealot = {
 			}
 			multiply = 1.2
 		}
-		if = {
-			limit = {
-				culture = {
-					has_innovation = innovation_primogeniture
-				}
-			}
-			multiply = 1.2
-		}
+		#AGOT Disabled
+		# if = {
+		# 	limit = {
+		# 		culture = {
+		# 			has_innovation = innovation_primogeniture
+		# 		}
+		# 	}
+		# 	multiply = 1.2
+		# }
 		if = {
 			limit = {
 				ai_zeal >= 0
@@ -788,15 +795,24 @@ zealot = {
 		}
 	}	
 }
-
-minority = {
-	score = {
 		# TB: Lock stance once assigned
 		if = {
 			limit = { has_vassal_stance = minority }
 			add = 1000000
 		}
+
+minority = {
+	#AGOT Modified
+	#score = 1000
+	score = {
 		value = 1000
+		#AGOT Added
+		if = {
+			limit = {
+				liege.culture ?= { has_cultural_tradition = tradition_agot_high_valyrian }
+			}
+			add = -800
+		}
 	}
 	heir_score = {
 		value = ai_honor
@@ -813,32 +829,35 @@ minority = {
 							}
 						}
 						NOR = {
-							AND = {
-								scope:liege.faith.religion = religion:islam_religion
-								faith = {
-									has_doctrine = tenet_islamic_syncretism
-								}
-							}
-							AND = {
-								scope:liege.faith.religion = religion:judaism_religion
-								faith = {
-									has_doctrine = tenet_jewish_syncretism
-								}
-							}
-							AND = {
-								scope:liege.faith.religion = religion:christianity_religion
-								faith = {
-									has_doctrine = tenet_christian_syncretism
-								}
-							}
-							AND = {
-								scope:liege.faith = {
-									has_doctrine_parameter = unreformed
-								}
-								faith = {
-									has_doctrine = tenet_unreformed_syncretism
-								}
-							}
+							#AGOT Disabled
+							# AND = {
+							# 	scope:liege.faith.religion = religion:islam_religion
+							# 	faith = {
+							# 		has_doctrine = tenet_islamic_syncretism
+							# 	}
+							# }
+							# AND = {
+							# 	scope:liege.faith.religion = religion:judaism_religion
+							# 	faith = {
+							# 		has_doctrine = tenet_jewish_syncretism
+							# 	}
+							# }
+							# AND = {
+							# 	scope:liege.faith.religion = religion:christianity_religion
+							# 	faith = {
+							# 		has_doctrine = tenet_christian_syncretism
+							# 	}
+							# }
+							# AND = {
+							# 	scope:liege.faith = {
+							# 		has_doctrine_parameter = unreformed
+							# 	}
+							# 	faith = {
+							# 		has_doctrine = tenet_unreformed_syncretism
+							# 	}
+							# }
+							#AGOT Added, aithnea to do syncretic
+							always = no #AGOT TODO
 						}
 					}
 					AND = {
@@ -928,32 +947,35 @@ minority = {
 					}
 				}
 				NOR = {
-					AND = {
-						scope:liege.faith.religion = religion:islam_religion
-						faith = {
-							has_doctrine = tenet_islamic_syncretism
-						}
-					}
-					AND = {
-						scope:liege.faith.religion = religion:judaism_religion
-						faith = {
-							has_doctrine = tenet_jewish_syncretism
-						}
-					}
-					AND = {
-						scope:liege.faith.religion = religion:christianity_religion
-						faith = {
-							has_doctrine = tenet_christian_syncretism
-						}
-					}
-					AND = {
-						scope:liege.faith = {
-							has_doctrine_parameter = unreformed
-						}
-						faith = {
-							has_doctrine = tenet_unreformed_syncretism
-						}
-					}
+					#AGOT Disabled
+					# AND = {
+					# 	scope:liege.faith.religion = religion:islam_religion
+					# 	faith = {
+					# 		has_doctrine = tenet_islamic_syncretism
+					# 	}
+					# }
+					# AND = {
+					# 	scope:liege.faith.religion = religion:judaism_religion
+					# 	faith = {
+					# 		has_doctrine = tenet_jewish_syncretism
+					# 	}
+					# }
+					# AND = {
+					# 	scope:liege.faith.religion = religion:christianity_religion
+					# 	faith = {
+					# 		has_doctrine = tenet_christian_syncretism
+					# 	}
+					# }
+					# AND = {
+					# 	scope:liege.faith = {
+					# 		has_doctrine_parameter = unreformed
+					# 	}
+					# 	faith = {
+					# 		has_doctrine = tenet_unreformed_syncretism
+					# 	}
+					# }
+					#AGOT Added, aithnea to do syncretic
+					always = no #AGOT TODO
 				}
 			}
 			AND = {
@@ -985,17 +1007,17 @@ minority = {
 
 barons_and_minor_landholders = {
 	score = {
+		# TB: Lock stance once assigned
+		if = {
+			limit = { has_vassal_stance = barons_and_minor_landholders }
+			add = 1000000
+		}
 		value = 0
 		if = {
 			limit = {
 				highest_held_title_tier = tier_barony
 			}
 			add = 1000
-		}
-		# TB: Lock stance once assigned
-		if = {
-			limit = { has_vassal_stance = barons_and_minor_landholders }
-			add = 1000000
 		}
 	}
 	heir_score = {
@@ -1142,14 +1164,15 @@ belligerent = {
 			}
 			add = 150
 		}
-		if = {
-			limit = {
-				top_participant_group:dynastic_cycle ?= {
-					participant_group_type = expansion_movement
-				}
-			}
-			add = 250
-		}
+		#AGOT Disabled
+		# if = {
+		# 	limit = {
+		# 		top_participant_group:dynastic_cycle ?= {
+		# 			participant_group_type = expansion_movement
+		# 		}
+		# 	}
+		# 	add = 250
+		# }
 		if = {
 			limit = {
 				culture = {
